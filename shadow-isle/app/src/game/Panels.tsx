@@ -1,3 +1,4 @@
+import { useDialogue } from "../audio/narration";
 import {Room} from "../world/Rooms";
 import { Toolkit } from "../menu/Toolkit";
 import { Notebook } from "../world/Notebook";
@@ -133,11 +134,13 @@ function LabPanel() {
 
 function BribePanel() {
   const [reply,ask]=useState("");
+  const offer = "Governor Fatwell sends 50 GOLD. Vote the right way tomorrow, detective.";
+  useDialogue(reply || offer, "jack");
   const { busy, acceptBribe, declineBribe } = useGame();
   return (
     <>
       <Head who="jack">Finale · An offer at the Saloon</Head>
-      <p>“Governor Fatwell sends 50 GOLD. Vote the right way tomorrow, detective.”</p>
+      <p>“{offer}”</p>
       <p className="handle">
         The GOLD lands as an encrypted balance (ERC-7984). Your vote stays secret either way: there is no receipt you
         could show the man who paid you.

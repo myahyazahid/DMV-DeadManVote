@@ -38,7 +38,7 @@ export type Collider = { x: number; z: number; w: number; d: number; h?: number;
 export const playerPos = { x: 0, y: 0, z: 6, facing: Math.PI, yaw: Math.PI };
 
 type Response = {label:string; lines:string[]; meal?:boolean; run?:()=>void};
-export type Talk = { choices?: Response[]; meal?: boolean; reaction?: Reaction; id: string; who?: CastId; name: string; lines: string[]; i: number };
+export type Talk = { playerOpens?: boolean; choices?: Response[]; meal?: boolean; reaction?: Reaction; id: string; who?: CastId; name: string; lines: string[]; i: number };
 
 type WorldState = {
   location: LocationId;
@@ -82,7 +82,7 @@ export const useWorld = create<WorldState>((set) => ({
     const talk=useWorld.getState().talk;
     const reply=talk?.choices?.[index];
     if(!talk||!reply||talk.i!==talk.lines.length-1)return;
-    set({talk:{...talk,i:0,choices:undefined,lines:reply.lines,meal:reply.meal,reaction:undefined}});
+    set({talk:{...talk,i:0,choices:undefined,playerOpens:true,lines:[reply.label,...reply.lines],meal:reply.meal,reaction:undefined}});
     reply.run?.();
   },
   nextLine: () => set((s) => ({ talk: s.talk && s.talk.i + 1 < s.talk.lines.length ? { ...s.talk, i: s.talk.i + 1 } : null })),

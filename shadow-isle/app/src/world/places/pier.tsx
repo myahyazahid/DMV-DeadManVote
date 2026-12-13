@@ -10,7 +10,7 @@ import type { Collider } from "../store";
 import { G, M, bake, flat, lathe, noCast, box, cylinder } from "../toon/geo";
 import * as P from "../toon/props";
 import * as B from "../toon/things";
-import { doIt, Flame, Moving, read, solids, trunks, spot, Static, toast } from "./kit";
+import { callOut, doIt, Flame, Moving, read, solids, trunks, spot, Static, toast } from "./kit";
 import { onDock, PIER_BUTTES, PIER_LAND, pierWild, shore } from "./wild-pier";
 import { buttes, explore } from "./wild-kit";
 
@@ -202,7 +202,7 @@ export const pier = explore({
       burst({ x: 18.6, y: 0.5, z: 0.6, color: ["#fff6df"], n: 6, up: 1.8 });
       toast("“To whoever reads this: please vote. Also, please send a boat.”");
     }, 1.6),
-    doIt("bait", "Knock at Bait & Tackle", 14.5, -10.3, () => (sfx("knock"), toast("“Gone fishing.” For a bait shop, that is fair.")), 1.6),
+    doIt("bait", "Knock at Bait & Tackle", 14.5, -10.3, () => (sfx("knock"), callOut("coral", "Bait & Tackle", "Gone fishing.")), 1.6),
     doIt("loft", "Knock at the net loft", -9, -11.3, () => (sfx("knock"), toast("Something inside goes “arf”.")), 1.6),
     read("pier-end", "Read the sign", 0, 11, ["END OF BUDGET. The other third of this pier is a very nice carriage."], 1.2),
     read("pier-fire", "Warm your hands", 21.4, -6.4, ["Driftwood burns blue and green. The sea does not care who wins. Lucky sea."], 2),

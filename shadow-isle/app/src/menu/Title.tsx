@@ -1,6 +1,6 @@
 ﻿import { useEffect, useRef, useState } from "react";
 import Extras from "../audio/Extras";
-import { canNarrate, toggleNarration, useNarration } from "../audio/narration";
+import { toggleNarration, useNarration } from "../audio/narration";
 import { sfx, toggleSound, useSound } from "../audio/sound";
 import { begin, openingSeen, useCutscene } from "../cutscene/store";
 import { useGame } from "../game/store";
@@ -25,7 +25,7 @@ export function Settings() {
   }, []);
   return <>
     <label>Sound<input type="checkbox" checked={sound} onChange={toggleSound}/></label>
-    {canNarrate && <label>Voice narration<input type="checkbox" checked={voice} onChange={toggleNarration}/></label>}
+    <label>English voices<input type="checkbox" checked={voice} onChange={toggleNarration}/></label>
     {([["master", "Master volume"], ["music", "Music"], ["effects", "Effects & ambience"], ["sensitivity", "Mouse sensitivity"]] as const).map(([key, label]) =>
       <label key={key}>{label}
         <input type="range" min={key === "sensitivity" ? 0.25 : 0} max={key === "sensitivity" ? 2 : 1}

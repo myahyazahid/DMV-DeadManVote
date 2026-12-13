@@ -1,82 +1,111 @@
-import { preferences } from "../menu/preferences";
+import { Howl } from "howler";
+import { useLayoutEffect } from "react";
 import { create } from "zustand";
+import { preferences } from "../menu/preferences";
 import { duckMusic, speak, useSound } from "./sound";
 import type { Reaction } from "./reactions";
 
 const KEY = "shadowisle.narration.v1";
-const synth = window.speechSynthesis;
-export const canNarrate = !!synth && typeof SpeechSynthesisUtterance !== "undefined";
-export const useNarration = create(() => ({ on: canNarrate && localStorage.getItem(KEY) !== "off" }));
+export const useNarration = create(() => ({ on: localStorage.getItem(KEY) !== "off" }));
 export function toggleNarration() {
   const on = !useNarration.getState().on;
   localStorage.setItem(KEY, on ? "on" : "off");
   useNarration.setState({ on });
 }
 
-if (canNarrate) synth.getVoices(); // mulai memuat daftar sebelum Play
-function chooseVoice(who: string) {
-  const female = who === "ada" || who === "maize" || who === "ruby";
-  const preferred = female ? /aria|jenny|sonia|zira|samantha|hazel|susan|victoria|female/i
-    : /guy|brian|ryan|david|mark|daniel|alex|george|\bmale\b/i;
-  const rank = (v: SpeechSynthesisVoice) =>
-    (/natural|enhanced|premium/i.test(v.name) ? 8 : 0) +
-    (preferred.test(v.name) ? 4 : 0) + (/en[-_]US/i.test(v.lang) ? 2 : 0) + Number(v.default);
-  return synth.getVoices().filter(v => /^en\b|^en_/i.test(v.lang)).sort((a, b) => rank(b) - rank(a))[0];
+// FNV-1a over the exact subtitle. Only the speaker and clip ID go over the wire.
+export function voiceFile(who: string, text: string) {
+  let hash = 2166136261;
+  for (const c of text) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619);
+  return who + "-" + (hash >>> 0).toString(36) + ".mp3";
 }
 
-let active: SpeechSynthesisUtterance | undefined;
-export const isNarrating = () => !!active;
+let stopActive: (() => void) | undefined;
+export const isNarrating = () => !!stopActive;
 
-/** Hanya naskah cutscene yang sudah tampil di layar. Jangan kirim data kasus ke mesin suara. */
-export function narrate(text: string, who: string, fallback?: Reaction) {
-  if (document.hidden || !useSound.getState().on) return;
-  const utterance = new SpeechSynthesisUtterance(text);
-  const voice = chooseVoice(who);
-  if (voice) utterance.voice = voice;
-  utterance.lang = voice?.lang || "en-US";
-  utterance.volume = preferences.getState().master;
-  utterance.rate = who === "narrator" ? 0.94 : 1;
-  active = utterance;
-  let cancelled = false;
-  let started = false;
+function narrate(text: string, who: string, fallback?: Reaction) {
+  if (document.hidden) return;
+  stopActive?.();
+  let clip: Howl | undefined;
+  let utterance: SpeechSynthesisUtterance | undefined;
   let timer: number;
-  let stopFallback: (() => void) | undefined;
+  let stopReaction: (() => void) | undefined;
 
-  function finish(cancel: boolean, failed = false) {
-    if (active !== utterance) return;
-    active = undefined;
+  function stop() {
+    if (stopActive !== stop) return;
+    stopActive = undefined;
     clearTimeout(timer);
     document.removeEventListener("visibilitychange", hide);
-    utterance.onstart = utterance.onend = utterance.onerror = null;
-    if (cancel) synth.cancel();
+    clip?.unload();
+    if (utterance) {
+      utterance.onend = utterance.onerror = null;
+      window.speechSynthesis.cancel();
+    }
     duckMusic(1);
-    if (failed && !started && fallback) stopFallback = speak(fallback);
   }
   function hide() {
-    if (document.hidden) finish(true);
+    if (document.hidden) stop();
   }
-  document.addEventListener("visibilitychange", hide);
-  utterance.onstart = () => {
-    started = true;
+  function failed() {
+    if (stopActive !== stop) return;
+    stop();
+    if (fallback) stopReaction = speak(fallback);
+  }
+  function localSpeech() {
+    if (stopActive !== stop || !clip) return;
+    const old = clip;
+    clip = undefined;
+    old.unload();
     clearTimeout(timer);
-    timer = window.setTimeout(() => finish(true), 5000 + text.length * 120);
-  };
-  utterance.onend = () => finish(false);
-  utterance.onerror = () => finish(false, true);
-  // Tunggu pemasangan komponen selesai agar StrictMode tidak membaca baris dua kali.
+    // Never pass case dialogue to a remote speech service.
+    const synth = window.speechSynthesis;
+    const english = synth?.getVoices().filter(v => v.localService && /^en[-_]/i.test(v.lang));
+    if (!english?.length) return failed();
+    const female = /^(ada|maize|ruby|penny|annie|coral|marina|sol|button|pip)$/.test(who);
+    const preferred = english.filter(v => /zira|aria|samantha|jenny|hazel|susan|female/i.test(v.name) === female);
+    const pool = preferred.length ? preferred : english;
+    const id = [...who].reduce((n, c) => n * 31 + c.charCodeAt(0), 0);
+    utterance = new SpeechSynthesisUtterance(text);
+    utterance.voice = pool[id % pool.length];
+    utterance.lang = utterance.voice.lang;
+    utterance.volume = preferences.getState().master;
+    utterance.pitch = .85 + (id % 31) / 100;
+    utterance.rate = (text.includes("!") ? 1.04 : .9) + (id % 12) / 100;
+    utterance.onend = stop;
+    utterance.onerror = failed;
+    timer = window.setTimeout(stop, 5000 + text.length * 120);
+    try { synth.speak(utterance); } catch { failed(); }
+  }
+
+  stopActive = stop;
+  document.addEventListener("visibilitychange", hide);
+  // Wait for StrictMode cleanup before loading the line.
   queueMicrotask(() => {
-    if (cancelled || active !== utterance) return;
-    duckMusic(0.25);
-    timer = window.setTimeout(() => finish(true, true), 3500);
-    try {
-      synth.speak(utterance);
-    } catch {
-      finish(false, true);
-    }
+    if (stopActive !== stop) return;
+    duckMusic(.25);
+    timer = window.setTimeout(localSpeech, 5000);
+    clip = new Howl({
+      src: [import.meta.env.BASE_URL + "audio/en/" + voiceFile(who, text)],
+      onloaderror: localSpeech,
+      onplayerror: localSpeech,
+      onplay() {
+        if (!clip || stopActive !== stop) return;
+        clearTimeout(timer);
+        timer = window.setTimeout(stop, clip.duration() * 1000 + 2000);
+      },
+      onend: stop,
+    });
+    clip.play();
   });
-  return () => {
-    cancelled = true;
-    finish(true);
-    stopFallback?.();
-  };
+  return () => { stop(); stopReaction?.(); };
+}
+
+export function useDialogue(text?: string, speaker?: string, reaction?: Reaction) {
+  const read = useNarration(s => s.on);
+  const sound = useSound(s => s.on);
+  useLayoutEffect(() => {
+    if (!sound || !text) return;
+    if (speaker && read) return narrate(text, speaker, reaction);
+    if (reaction) return speak(reaction);
+  }, [text, speaker, reaction, sound, read]);
 }

@@ -321,7 +321,7 @@ export default function World({
 function TalkBox() {
   const talk = useWorld((s) => s.talk);
   useEffect(()=>{
-    if(!talk?.who || !book.getState().key) return;
+    if(!talk?.who || (talk.playerOpens && !talk.i) || !book.getState().key) return;
     const talks=book.getState().notes.talks??{};
     const line=talk.lines[talk.i];
     const past=talks[talk.who]??[];
@@ -331,16 +331,19 @@ function TalkBox() {
   if (["notices","gazette","pier-end","telescope","scope-coyote","wreck-name"].includes(talk.id))
     return <Reading key={talk.id} talk={talk} onPage={()=>sfx("page")}/>;
   const raw = talk.lines[talk.i];
-  const voice = !talk.who || raw.startsWith("*") ? undefined
-    : talk.i === 0 && talk.reaction ? talk.reaction : talkReaction(talk.who, talk.i, raw);
+  const player = talk.playerOpens && talk.i === 0;
+  const who = player ? "kotak" : talk.who;
+  const speaker = raw.startsWith("*") ? (who ? "narrator" : undefined) : who;
+  const voice = player || !talk.who || raw.startsWith("*") ? undefined
+    : talk.i === 0 && talk.reaction ? talk.reaction : talkReaction(talk.who, talk.i - Number(!!talk.playerOpens), raw);
   const last = talk.i + 1 >= talk.lines.length;
   return (
     <div className="talk" onClick={() => useWorld.getState().nextLine()}>
       <div className="cut-line" aria-live="polite">
-        {talk.who && <Portrait who={talk.who} size={76} />}
+        {who && <Portrait who={who} size={76} />}
         <div>
-          <strong>{talk.name}</strong>
-          <Typed key={`${talk.id}${talk.i}${raw}`} text={raw.replace(/^\*/, "")} voice={voice} />
+          <strong>{player ? "Kotak" : talk.name}</strong>
+          <Typed key={`${talk.id}${talk.i}${raw}`} speaker={speaker} text={raw.replace(/^\*/, "")} voice={voice} />
         </div>
         {last && talk.choices && <div className="answers">{talk.choices.map((a,i)=><button key={a.label} onClick={e=>{e.stopPropagation();useWorld.getState().answer(i)}}>{i+1} · {a.label}</button>)}</div>}
         <span className="next">

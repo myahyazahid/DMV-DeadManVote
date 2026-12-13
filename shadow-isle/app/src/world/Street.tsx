@@ -28,6 +28,7 @@ const scenes = [
   ["Help stack supplies", "These crates are for the dock. Much obliged."],
   ["Examine the lantern", "A cold wick. Whoever left this was walking in the dark."],
 ] as const;
+const speakers: CastId[] = ["barley", "barley", "barley", "ruby", "barley", "coral", "kotak", "barley", "kotak"];
 export function streetTune() {
   [330, 392, 440, 494, 440, 392, 330, 294, 262, 330, 392, 330, 294, 247, 262].forEach((f, i) => tone(f, i * 0.23, 0.31, 0.11));
 }
@@ -120,7 +121,7 @@ export function Street({ night }: { night: boolean }) {
       if (event === 2) localStorage.setItem("dmv.carrot", "1");
       if (event !== 4) award(label);
       burst({ x: streetX, z: streetZ, y: 1, color: ["#ffca53", "#ffefb3"] });
-      w.startTalk({ id: "street", name: label, lines: [line] });
+      w.startTalk({ id: "street", who: speakers[event], name: label, lines: [line] });
       engage(true);
     };
     addEventListener("keydown", key);

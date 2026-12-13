@@ -14,7 +14,7 @@ import { flat, G } from "../toon/geo";
 import * as P from "../toon/props";
 import { DIG_HIT, digSwing } from "../toon/rig";
 import * as B from "../toon/things";
-import { along, doIt, Flame, inside, Moving, read, solids, spot, Static, toast } from "./kit";
+import { along, callOut, doIt, Flame, inside, Moving, read, solids, spot, Static, toast } from "./kit";
 import { CREEK, MINE_BUTTES, MINE_LAND, mineWild } from "./wild-mine";
 import { buttes, explore } from "./wild-kit";
 
@@ -287,7 +287,7 @@ export const mine = explore({
       burst({ x: -5.7, y: 2, z: -6.6, color: ["#ffd84f"], n: 5, speed: 0.4, up: 1.2, gravity: 1, life: 1 });
       toast("Tweet! The canary is fine, so the air is fine.");
     }, 1.4),
-    doIt("assay", "Knock at the assay office", 21.5, -0.9, () => (sfx("knock"), toast("“We weigh gold. We do not weigh votes. Go away.”")), 1.6),
+    doIt("assay", "Knock at the assay office", 21.5, -0.9, () => (sfx("knock"), callOut("mandor", "Assay office", "We weigh gold. We do not weigh votes. Go away.")), 1.6),
     read("mine-fire", "Listen at the campfire", 6.8, 16, ["The miners sing a song about a Governor who counted to nine hundred. It has nine hundred verses."], 2),
   ],
   Scene: () => (

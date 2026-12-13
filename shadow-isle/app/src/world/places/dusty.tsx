@@ -2,7 +2,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import type { Group } from "three";
-import { bell, piano, sfx, splash, speak } from "../../audio/sound";
+import { bell, piano, sfx, splash } from "../../audio/sound";
 import { Phase } from "../../game/types";
 import { ForgeWork } from "../ActionObjects";
 import { Square } from "../Square";
@@ -15,7 +15,7 @@ import * as P from "../toon/props";
 import * as B from "../toon/things";
 import { DUSTY_BUTTES, DUSTY_LAND, dustyWild } from "./wild-dusty";
 import { buttes, explore } from "./wild-kit";
-import { corralWalls, doIt, Flame, inside, Moving, read, solids, spot, Static, swing, toast } from "./kit";
+import { corralWalls, callOut, doIt, Flame, inside, Moving, read, solids, spot, Static, swing, toast } from "./kit";
 
 const PI = Math.PI;
 const CACTI = [[14.5, -11.4, 1.1], [-15, -11, 1.4], [-20.5, 12.4, 1.3], [33, 14, 1.4], [10.5, 22.5, 1.1], [-31, 22, 1.5], [-9.6, 19.5, 1]];
@@ -300,9 +300,9 @@ export const dusty = explore({
       burst({ x: 13.1, y: 1.6, z: -7.8, color: ["#b3263e", "#f2c14e", "#1f8a7d"], n: 6, speed: 0.5, up: 1.6, gravity: 1, life: 1.2 });
       toast("It is missing three keys. So is the mayor.");
     }),
-    doIt("bank", "Knock at the bank", 17.8, -3.4, () => (sfx("knock"), speak("noNo"), toast("A voice behind the door: “"+CLOSED.bank+"”")), 1.6),
-    doIt("hotel", "Knock at the hotel", 26.6, -3.5, () => (sfx("knock"), speak("helloThere"), toast("The innkeeper calls: “"+CLOSED.hotel+"”")), 1.6),
-    doIt("store", "Knock at the store", -6.9, 5, () => (sfx("knock"), speak("heyThere"), toast("“Come on in!” someone calls through the shutters.")), 1.5),
+    doIt("bank", "Knock at the bank", 17.8, -3.4, () => (sfx("knock"), callOut("pete", "Banker Pete", CLOSED.bank)), 1.6),
+    doIt("hotel", "Knock at the hotel", 26.6, -3.5, () => (sfx("knock"), callOut("birch", "Innkeeper", CLOSED.hotel)), 1.6),
+    doIt("store", "Knock at the store", -6.9, 5, () => (sfx("knock"), callOut("barley", "Shopkeeper", "Come on in!")), 1.5),
     doIt("cans", "Shoot a tin can", -18, 10.6, shootCan, 2.2),
     doIt("anvil", "Hit the anvil", 14.15, 9.35, () => {
       toast("Clang! You bent it. Safira pretends not to see.");
@@ -312,7 +312,7 @@ export const dusty = explore({
       shake();
       splashAt(19, 20, 20);
       setTimeout(splash, 200);
-      toast("Drip. Drip. Someone shouts: “Hey! I was showering!”");
+      callOut("annie", "A shout from upstairs", "Hey! I was showering!");
     }, 1.2),
     doIt("hay-dusty", "Search the hay", -18, 17.6, () => (dust(-18, 0.8, 16.5, "#e3b94e"), sfx("step3"), toast("You found a needle. Finally.")), 1.7),
     read("gazette", "Read the front page", -18, -3, ["DUSTY GAZETTE. Mayor: “Fire at the count was an accident.” Fire: “No comment.”", "Weather: hot. Election: hotter."]),

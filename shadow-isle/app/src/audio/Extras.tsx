@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { canNarrate, toggleNarration, useNarration } from "./narration";
+import { toggleNarration, useNarration } from "./narration";
 import { CREDITS } from "./credits";
 import { toggleSound, useSound } from "./sound";
 
@@ -21,12 +21,10 @@ export default function Extras({ creditsOnly = false }: { creditsOnly?: boolean 
       >
         Sound: {on ? "on" : "off"}
       </button>
-      {canNarrate && (
-        <button className="ghost" aria-pressed={narration} title="Read cutscenes aloud using your browser's English voice"
+        <button className="ghost" aria-pressed={narration} title="Play English dialogue and narration"
           onClick={(e) => { e.currentTarget.blur(); toggleNarration(); }}>
-          Narration: {narration ? "on" : "off"}
+          Voices: {narration ? "on" : "off"}
         </button>
-      )}
       </>}
       <button className="ghost" onClick={() => dialog.current?.showModal()}>
         Credits
@@ -34,7 +32,7 @@ export default function Extras({ creditsOnly = false }: { creditsOnly?: boolean 
       <dialog ref={dialog} className="credits" onClick={(e) => e.target === dialog.current && dialog.current?.close()}>
         <div>
           <h2>Credits</h2>
-          <p>Every character, building, and prop is modelled in code for this game. Cutscene narration uses your browser?s speech engine. Turn narration off to hear recorded reactions instead.</p>
+          <p>Every character, building, and prop is modelled in code for this game. English character voices and narration were generated with Kokoro. Subtitles stay on when voices are off.</p>
           {CREDITS.map((g) => (
             <section key={g.title}>
               <h3>{g.title}</h3>

@@ -190,7 +190,7 @@ export function Room() {
       useGame.getState().setPanel(null);
       useWorld
         .getState()
-        .startTalk({ id: "maize", name: "Granny Maize", who: "maize", meal: true, lines: [text, "Stay as long as you like."] });
+        .startTalk({ id: "maize", name: "Granny Maize", who: "maize", meal: true, lines: ["*" + text, "Stay as long as you like."] });
       return;
     }
     sfx("page");
