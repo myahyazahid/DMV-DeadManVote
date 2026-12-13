@@ -7,7 +7,7 @@ import { onLand, type Land } from "../toon/land";
 import * as N from "../toon/nature";
 import * as P from "../toon/props";
 import * as B from "../toon/things";
-import { doIt, Moving, read, solids, spot, toast } from "./kit";
+import { doIt, Moving, read, solids, trunks, spot, toast } from "./kit";
 import { buttes, land, plant, rim, scatter, solidButtes, view, type Butte, type Wild } from "./wild-kit";
 
 const PI = Math.PI;
@@ -111,7 +111,7 @@ export const pierWild: Wild = {
     // laut dalam di kiri kanan dermaga
     spot(-46, 9, 89.4, 11), spot(46, 9, 89.4, 11),
     ...solidButtes(PIER_BUTTES),
-    ...solids(TREES, 0.6), ...solids(PALMS, 0.5), ...solids(HOLLOW, 0.5), ...solids(ROCKS, 1.1, 0.62),
+    ...trunks(TREES, 0.6), ...trunks(PALMS, 0.5), ...trunks(HOLLOW, 0.5), ...solids(ROCKS, 1.1, 0.62),
     spot(WRECK[0], WRECK[1], 9.6, 4.4), spot(48.6, -5.2, 0.8, 0.8, 0.8), spot(59.6, -5, 0.7, 0.7, 0.82), spot(-49.4, -4.4, 2, 2, 0.4),
     spot(-61.4, -39.6, 1.5, 0.5, 0.5), spot(-64, -42.4, 0.7), spot(77.6, -17.6, 1.5, 0.5, 0.5), spot(79.4, -17.8, 0.6),
   ],

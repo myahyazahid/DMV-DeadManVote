@@ -32,7 +32,7 @@ export type Interactable = {
 };
 
 /** Penghalang kotak di bidang XZ (pusat + ukuran). `h` = tinggi: kalau diisi, bisa dilompati dan dinaiki. */
-export type Collider = { x: number; z: number; w: number; d: number; h?: number };
+export type Collider = { x: number; z: number; w: number; d: number; h?: number; crown?: number };
 
 /** Posisi pemain terkini, dibaca NPC tiap frame tanpa memicu render React. */
 export const playerPos = { x: 0, y: 0, z: 6, yaw: Math.PI };

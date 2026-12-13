@@ -6,7 +6,7 @@ import { onLand } from "../toon/land";
 import * as N from "../toon/nature";
 import * as P from "../toon/props";
 import * as B from "../toon/things";
-import { doIt, read, solids, spot, toast } from "./kit";
+import { doIt, read, solids, trunks, spot, toast } from "./kit";
 import { buttes, land, plant, rim, scatter, solidButtes, view, type Butte, type Wild } from "./wild-kit";
 
 const PI = Math.PI;
@@ -79,7 +79,7 @@ export const dustyWild: Wild = {
     ...solidButtes(DUSTY_BUTTES),
     // kaki lengkungan batu; di antaranya bisa dilewati
     spot(ARCH[0] - 5.4, ARCH[1], 3.4), spot(ARCH[0] + 5.4, ARCH[1], 3.4),
-    ...solids(CACTI, 0.7), ...solids(GARDEN, 0.7), ...solids(ROCKS, 1.1, 0.62), ...solids(PALMS, 0.5),
+    ...solids(CACTI, 0.7), ...solids(GARDEN, 0.7), ...solids(ROCKS, 1.1, 0.62), ...trunks(PALMS, 0.5),
     spot(-58, -36.6, 1.5, 0.5, 0.5), spot(-60.2, -39.2, 0.7), spot(-56, -37.6, 0.6),
     spot(-49.5, 31, 0.5, 1.5, 0.5), spot(46.2, -20.8, 0.9), spot(-15.5, 50, 1.9, 0.7, 0.58),
   ],

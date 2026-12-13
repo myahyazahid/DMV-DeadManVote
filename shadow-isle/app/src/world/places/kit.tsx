@@ -1,12 +1,12 @@
 // Alat bersama untuk merakit tempat: bagian diam, penghalang, dan benda bergerak kecil.
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type ReactNode } from "react";
-import { Group, type Object3D } from "three";
+import { Color, Float32BufferAttribute, Group, IcosahedronGeometry, MeshBasicMaterial, type Object3D } from "three";
 import { chat, type Person } from "../Character";
 import { petSpot, type FlockDef, type Pet } from "../Critter";
 import { since } from "../fx";
 import { playerPos, useWorld, type Collider, type Interactable } from "../store";
-import { bake, blob, detail, glow, M } from "../toon/geo";
+import { bake, detail, glow, lathe, M, noCast } from "../toon/geo";
 import type { Land } from "../toon/land";
 import type { Bounds } from "../toon/props";
 
@@ -53,6 +53,8 @@ export const read = (id: string, label: string, x: number, z: number, lines: str
 
 export const spot = (x: number, z: number, w = 0.8, d = w, h?: number): Collider => ({ x, z, w, d, h });
 /** Penghalang untuk sederet batu/pohon/kaktus: [x, z, ukuran]. */
+// Tajuk hanya membatasi kamera, pemain tetap bisa lewat di bawah cabang.
+export const trunks = (list: number[][], k: number) => list.map(([x, z, s = 1]) => ({ ...spot(x, z, s * k), crown: s }));
 export const solids = (list: number[][], k: number, h?: number) => list.map(([x, z, s = 1]) => spot(x, z, s * k, s * k, h && h * s));
 /** Dinding tipis dari pagar lurus (sejajar sumbu). */
 export const wall = (a: [number, number], b: [number, number]): Collider =>
@@ -104,16 +106,46 @@ export function Moving({ make, at, move }: { make: () => Object3D; at: [number, 
     </group>
   );
 }
+const fireColor = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
 const flame = () => {
   const g = new Group();
-  for (const [s, c, y] of [[0.36, "#ff7a2c", 0.42], [0.25, "#ffb43c", 0.36], [0.13, "#fff0a8", 0.3]] as const) M(g, blob(s, [], [0.75, 1.5, 0.75], 4), glow(c), [0, y, 0.02 * s]).castShadow = false;
-  return bake(g);
+  const tongue = lathe([[0, 0], [.22, .1], [.23, .28], [.145, .56], [.08, .73], [0, 1]], { seg: 16, n: 20 });
+  const pos = tongue.attributes.position;
+  const colors: number[] = [];
+  const gold = new Color("#fff6aa"), orange = new Color("#ff951b"), red = new Color("#fc4815");
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i);
+    pos.setX(i, pos.getX(i) + .15 * y * Math.sin(7 * y - 1));
+    colors.push(...gold.clone().lerp(orange, Math.min(1, y * 1.9)).lerp(red, y * y).toArray());
+  }
+  tongue.setAttribute("color", new Float32BufferAttribute(colors, 3));
+  for (let i = 0; i < 6; i++) {
+    const a = i * Math.PI * .4, r = i ? .21 : 0;
+    noCast(M(g, tongue, fireColor, [r * Math.sin(a), 0, r * Math.cos(a)], [0, a, 0]));
+  }
+  const spark = new IcosahedronGeometry(.023);
+  for (let i = 0; i < 9; i++) noCast(M(g, spark, glow(i % 2 ? "#ffb535" : "#ffe485")));
+  return g;
 };
-/** Api unggun yang bergoyang, dengan cahaya hangat. */
+function flicker(group: Object3D, t: number) {
+  group.children[0].children.forEach((o, i) => {
+    const phase = t * 6.2 + i * 2.4;
+    if (i < 6) {
+      const h = (i ? .52 : 1.04) + .115 * Math.sin(phase) + .07 * Math.cos(phase * 1.81);
+      o.scale.set(i ? .64 : 1, h, i ? .64 : 1);
+      o.rotation.z = .16 * Math.sin(phase * .7);
+    } else {
+      const u = (t * (.51 + i * .013) + i * .38) % 1;
+      o.position.set(.23 * Math.sin(i * 4 + u * 3) + u * u * .32, .44 + u * 1.35, .22 * Math.cos(i + u * 5));
+      o.scale.setScalar(Math.sin(u * Math.PI));
+      o.scale.y *= 1.65;
+    }
+  });
+}
 export function Flame({ x, z, light = true }: { x: number; z: number; light?: boolean }) {
   return (
     <>
-      <Moving make={flame} at={[x, 0.1, z]} move={(o, t) => (o.scale.set(1 + Math.sin(t * 11) * 0.08, 1 + Math.sin(t * 8.3) * 0.16 + Math.sin(t * 17) * 0.06, 1), (o.rotation.y = t * 2))} />
+      <Moving make={flame} at={[x, .29, z]} move={flicker} />
       {light && <pointLight position={[x, 1.1, z]} color="#ff9a4a" intensity={7} distance={6} />}
     </>
   );

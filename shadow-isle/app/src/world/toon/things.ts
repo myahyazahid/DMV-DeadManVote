@@ -1,7 +1,7 @@
 // Benda-benda untuk menghidupkan peta: kemah, kuburan, kincir, mercusuar, perahu, dan benda yang bisa disentuh.
 import * as T from "three";
 import { G, M, V, bake, blob, extrude, flat, glow, lathe, metal, noCast, random, rrect, tube, box, capsule, cylinder, torus } from "./geo";
-import { crate, fence, post, signBoard } from "./props";
+import { crate, fence, post, rock, signBoard } from "./props";
 
 const PI = Math.PI;
 const WOOD = "#7a4a2b";
@@ -35,11 +35,21 @@ export function tent(parent: T.Object3D, x: number, z: number, rot = 0, color = 
 }
 /** Lingkaran batu dan kayu; apinya sendiri bergerak (lihat Flame di places/kit.tsx). */
 export function firepit(parent: T.Object3D, x: number, z: number) {
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * 2 * PI;
-    M(parent, blob(0.17, [], [1.1, 0.8, 1], 3), flat(i % 2 ? "#9a9288" : "#b3aa9c"), [x + Math.sin(a) * 0.62, 0.08, z + Math.cos(a) * 0.62], [0, a, 0]);
+  const g = G(parent, [x, 0, z]);
+  M(g, cylinder(.64, .68, .055, 18), flat("#513932"), [0, .027, 0]);
+  for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * 2 * PI;
+    rock(g, Math.sin(a) * .68, Math.cos(a) * .68, .31 + .048 * Math.cos(i * 7),
+      ["#88756b", "#655451", "#a58e7d"][i % 3], [1.13, .94, 1]);
   }
-  for (let i = 0; i < 3; i++) M(parent, cylinder(0.09, 0.09, 1, 10), flat(i % 2 ? WOOD : "#8a5632"), [x, 0.14 + i * 0.05, z], [PI / 2, 0, i * 1.05]);
+  for (let i = 0; i < 4; i++) {
+    const log = G(g, [0, .17 + .165 * Math.floor(i / 2), 0], [0, .36 + Math.floor(i / 2) * PI / 2, 0]);
+    const offset = i % 2 ? .16 : -.16;
+    M(log, cylinder(.11, .095, 1.01, 9), flat("#512c20"), [offset, 0, 0], [PI / 2, 0, 0]);
+    for (const s of [-1, 1]) M(log, cylinder(.076, .076, .02, 9), flat("#c27842"), [offset, 0, s * .51], [PI / 2, 0, 0]);
+  }
+  for (let i = 0; i < 12; i++) noCast(M(g, new T.IcosahedronGeometry(.062), glow(i % 3 ? "#f04a19" : "#ffac39"),
+    [.39 * Math.cos(i * 2.4), .105, .39 * Math.sin(i * 2.4)]));
 }
 /** Kayu gelondong untuk duduk. */
 export const log = (parent: T.Object3D, x: number, z: number, rot: number) => {

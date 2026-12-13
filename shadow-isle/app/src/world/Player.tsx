@@ -11,7 +11,7 @@ import { isDown } from "./input";
 import { cellPos, type LocationDef } from "./locations";
 import { look } from "./look";
 import { playerPos, useWorld, type Interactable } from "./store";
-import { ease, seeThrough } from "./toon/geo";
+import { ease } from "./toon/geo";
 
 const WALK = 4;
 const RUN = 8;
@@ -27,8 +27,17 @@ function clearDistance(x: number, y: number, z: number, dx: number, dy: number, 
     const [px, pz] = [x + dx * d, z + dz * d];
     const above = y + dy * d - def.land.at(px, pz);
     if (above < 0.3) return Math.max(1, d - 0.4);
-    if (above > 4.6) continue; // sudah di atas atap
-    if (near(def, px, pz).some((c) => c.h === undefined && Math.min(c.w, c.d) > 2 && Math.abs(px - c.x) < c.w / 2 + 0.25 && Math.abs(pz - c.z) < c.d / 2 + 0.25)) return Math.max(1.2, d - 0.4);
+    for (const c of near(def, px, pz)) {
+      const rx = Math.abs(px - c.x), rz = Math.abs(pz - c.z);
+      if (c.crown) {
+        const h = (y + dy * d - def.land.at(c.x, c.z)) / c.crown;
+        const radius = h > 1.8 ? 1.55 : .34;
+        if (h < 4.25 && Math.hypot(rx, rz) < radius * c.crown + .18) return Math.max(1.15, d - .4);
+      } else if (rx < c.w / 2 + .2 && rz < c.d / 2 + .2 &&
+        (c.h === undefined ? above < 4.6 && Math.max(c.w, c.d) > 1.5 : y + dy * d < c.top + .1)) {
+        return Math.max(1.2, d - .4);
+      }
+    }
   }
   return want;
 }
@@ -41,7 +50,7 @@ export function Player({ def, onInteract }: { def: LocationDef; onInteract: (i: 
   const body = useRef<Group>(null);
   const speed = useRef(0);
   const flight = useRef(0);
-  const air = useRef({ v: 0, up: false, eye: EYE, dist: look.dist });
+  const air = useRef({ v: 0, up: false, eye: EYE, dist: look.dist, side: 0, tilt: 0 });
   const { camera } = useThree();
   const spawn = useWorld((s) => s.spawn);
   const location = useWorld((s) => s.location);
@@ -59,9 +68,8 @@ export function Player({ def, onInteract }: { def: LocationDef; onInteract: (i: 
     look.yaw = yaw;
     look.pitch = Math.atan2(height - EYE, back);
     look.dist = Math.hypot(height - EYE, back);
-    air.current = { v: 0, up: false, eye: EYE + def.land.at(...spawn), dist: look.dist };
+    air.current = { v: 0, up: false, eye: EYE + def.land.at(...spawn), dist: look.dist, side: 0, tilt: 0 };
   }, [location, spawn, def]);
-  useEffect(() => () => void (seeThrough.value = 0), []);
   // topi baru = model baru: kembalikan ke tempatnya berdiri
   useEffect(() => void body.current?.position.set(playerPos.x, playerPos.y, playerPos.z), [golden]);
 
@@ -179,12 +187,44 @@ export function Player({ def, onInteract }: { def: LocationDef; onInteract: (i: 
       look.yaw += dt * 0.09;
       look.pitch += (0.13 - look.pitch) * (1 - Math.exp(-dt * 1.5));
     }
-    const flat = Math.cos(look.pitch);
-    const rise = Math.sin(look.pitch);
-    let want = clearDistance(p.x, a.eye, p.z, -fx * flat, rise, -fz * flat, w.scenic && !w.arriving ? 13 : look.dist, def);
+    // Cari jalur di bawah atau di samping tajuk sebelum mendekat ke Kotak.
+    const range = w.scenic && !w.arriving ? 13 : look.dist;
+    const probe = (angle: number, pitch: number) => clearDistance(p.x, a.eye, p.z,
+      -Math.sin(look.yaw + angle) * Math.cos(pitch), Math.sin(pitch),
+      -Math.cos(look.yaw + angle) * Math.cos(pitch), range, def);
+    let offset = 0, pitch = look.pitch;
+    const direct = probe(0, pitch);
+    if (direct < 4.6 && near(def, p.x, p.z).some(c => c.crown && Math.hypot(c.x - p.x, c.z - p.z) < 6.5)) {
+      const low = Math.min(.045, pitch);
+      let score = direct;
+      for (const angle of [0, .34, -.34, .68, -.68, 1.06, -1.06]) {
+        const value = Math.min(6, probe(angle, low)) - Math.abs(angle) * 1.55 + (angle * a.side > 0 ? .45 : 0);
+        if (value > score) {
+          score = value;
+          offset = angle;
+          pitch = low;
+        }
+      }
+    }
+    const follow = 1 - Math.exp(-dt * 9);
+    a.side += (offset - a.side) * follow;
+    a.tilt += (pitch - look.pitch - a.tilt) * follow;
+    const elevation = look.pitch + a.tilt;
+    const want = probe(a.side, elevation);
     a.dist = want < a.dist ? want : a.dist + (want - a.dist) * (1 - Math.exp(-dt * 5));
-    camera.position.set(p.x - fx * flat * a.dist, a.eye + rise * a.dist, p.z - fz * flat * a.dist);
-    camera.lookAt(p.x, a.eye, p.z);
+    const angle = look.yaw + a.side;
+    const back = Math.cos(elevation) * a.dist;
+    const cx = Math.sin(angle), cz = Math.cos(angle);
+    // Di celah yang terlalu sempit untuk kamera, pandang dari mata pemain.
+    const tight = a.dist < (g.visible ? 2.3 : 2.8) && !w.arriving;
+    g.visible = !tight;
+    if (tight) {
+      camera.position.set(p.x, a.eye, p.z);
+      camera.lookAt(p.x + fx, a.eye - Math.tan(look.pitch), p.z + fz);
+    } else {
+      camera.position.set(p.x - cx * back, a.eye + Math.sin(elevation) * a.dist, p.z - cz * back);
+      camera.lookAt(p.x, a.eye, p.z);
+    }
     if (w.arriving) {
       // baru masuk game: turun melengkung dari atas bukit ke posisi kamera biasa
       flight.current += dt / ARRIVE_S;
@@ -198,7 +238,6 @@ export function Player({ def, onInteract }: { def: LocationDef; onInteract: (i: 
         useWorld.setState({ arriving: false, scenic: false });
       }
     }
-    seeThrough.value = w.scenic ? 0 : Math.max(0, a.dist - 1.15);
 
     playerPos.x = p.x;
     playerPos.y = p.y;

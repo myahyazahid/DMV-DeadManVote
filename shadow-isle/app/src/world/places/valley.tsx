@@ -11,7 +11,7 @@ import type { CastId } from "../toon/cast";
 import { G, M, blob, flat } from "../toon/geo";
 import * as P from "../toon/props";
 import * as B from "../toon/things";
-import { along, doIt, Flame, inside, Moving, read, solids, spot, Static, toast, wall } from "./kit";
+import { along, doIt, Flame, inside, Moving, read, solids, trunks, spot, Static, toast, wall } from "./kit";
 import { BROOK, onDock, VALLEY_LAND, valleyWild } from "./wild-valley";
 import { explore } from "./wild-kit";
 
@@ -34,7 +34,7 @@ const core: Collider[] = [
   spot(7, -8.2, 8.6, 0.4),
   spot(7, -6.2, 7, 0.8), // barisan 4 NPC
   spot(-12.6, -4.2, 0.95, 1, 0.98), spot(-12.4, -4.4, 0.9, 0.9, 1.84), // jerami bertumpuk
-  ...solids(WILLOWS, 0.9), ...solids(TREES, 0.7), ...solids(ROCKS, 1.1, 0.5),
+  ...trunks(WILLOWS, 0.9), ...trunks(TREES, 0.7), ...solids(ROCKS, 1.1, 0.5),
 ];
 const farm: Collider[] = [
   spot(-21.5, 9, 4.6, 5), // pondok Maize
@@ -44,7 +44,7 @@ const farm: Collider[] = [
   spot(-25.6, -3.4, 3.4, 4.2, 1.9), spot(-19.9, -3.4, 4.6, 4.2, 1.9), spot(-25.6, 1.4, 3.4, 2.4, 1.9), spot(-19.9, 1.4, 4.6, 2.4, 1.9),
   wall([17, -9.5], [29, -9.5]), wall([29, -9.5], [29, -1]), wall([22, -1], [29, -1]), wall([17, -9.5], [17, -6.4]), wall([17, -3.8], [17, -1]), // padang rumput berpagar
   spot(24.5, -8.6, 1.9, 0.7, 0.58),
-  ...solids(APPLES, 0.7),
+  ...trunks(APPLES, 0.7),
   spot(-4.5, 18.6, 0.7), spot(-3, 19.4, 0.7), // sarang lebah
   spot(26, 17, 1.2, 1.2), spot(27.8, 16.6, 0.6, 1.6, 0.5),
   spot(16.9, 6.6, 1.5, 0.5, 0.5), // bangku kolam

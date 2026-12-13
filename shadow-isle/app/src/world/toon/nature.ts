@@ -1,5 +1,6 @@
 // Alam liar di luar kota: pohon, batu, air terjun, dan peninggalan. Semua fungsi menambahkan mesh ke `parent` di titik asalnya.
 import * as T from "three";
+import { stone } from "./stone";
 import { G, M, V, blob, box, capsule, cylinder, flat, glow, joint, lathe, noCast, random, torus, tube, type P3 } from "./geo";
 
 const PI = Math.PI;
@@ -169,10 +170,10 @@ export function fallCliff(g: T.Object3D, w: number, h: number, rock: string, ban
   // [sisi, mundur, jari-jari, tinggi, ujung]: satu di belakang tirai air, sisanya mengapit selebar tirai
   const R = w * 0.9 + 0.4;
   for (const [x, z, q, H, tip] of [[0, -R * 0.96, R, h + 0.15, 0.9], [-w * 0.5 - R * 0.74, -0.4, R * 0.84, h + 1.3, 0.62], [w * 0.5 + R * 0.78, -0.7, R * 0.88, h + 2.1, 0.62], [-w * 0.5 - R * 1.75, 0.9, R * 0.7, h * 0.62, 0.62], [w * 0.5 + R * 1.85, 1, R * 0.74, h * 0.7, 0.62]]) {
-    M(g, lathe([[0, -2], [q * 1.08, -2], [q * 1.02, 0.2], [q * 0.94, H * 0.5], [q * 0.92, H * 0.86], [q * tip, H], [0, H]], { seg: 18, n: 14 }), flat(rock, 1), [x, 0, z], [0, r() * 6, 0]);
-    if (x) M(g, lathe([[q * 0.8, -0.35], [q * 0.99, -0.25], [q * 1.02, 0], [q * 0.99, 0.25], [q * 0.8, 0.35]], { seg: 18, n: 8 }), flat(band, 1), [x, H * 0.55, z]);
+    M(g, stone(x + H, true), flat(rock, 1), [x, 0, z], [0, r() * 6, 0], [q, H, q]);
+    if (x) M(g, stone(x, true), flat(band, 1), [x, 0, z + q * .62], [0, x, 0], [q * .54, H * tip, q * .52]);
   }
-  for (let i = 0; i < 7; i++) M(g, blob(0.45 + r() * 0.4, [], [1.2, 0.8, 1], 4), flat("#b9b8ae"), [(i - 3) * w * 0.42, 0.05, 1.5 + r() * 0.5]);
+  for (let i = 0; i < 7; i++) M(g, stone(i + 1), flat("#b9b8ae"), [(i - 3) * w * .42, -.1, 1.5 + r() * .5], [0, i, 0], [.77, .4 + r() * .35, .66]);
 }
 /** Tirai air yang mengalir. `flow()` menggeser riaknya. */
 export function fallSheet(w: number, h: number) {

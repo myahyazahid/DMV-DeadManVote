@@ -142,6 +142,7 @@ const STREAM = CREEK.map(([x, z]): [number, number] => [z, x]); // [z, x]
 
 const colliders: Collider[] = [
   spot(0, -12.6, 12, 3), // mulut tambang
+  ...[-1, 1].map(s => spot(s * 4.3, -10.55, 4.8, 1.65, 1.65)), // batu di samping rel
   spot(-9, -12, 8, 4.6), spot(9, -12, 8, 4.6), spot(-15, -11, 6, 4), spot(15.4, -11, 6, 4),
   spot(9, 4, 1.6, 1.9, 1.3), // gerobak
   spot(-7.2, -2, 0.75, 0.75, 0.9),

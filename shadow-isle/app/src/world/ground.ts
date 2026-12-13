@@ -15,9 +15,10 @@ export function near(def: LocationDef, x: number, z: number) {
   if (!m) {
     m = new Map();
     for (const c of def.colliders) {
+      const pad = Math.max(1, (c.crown ?? 0) * 1.65);
       const top = c.h === undefined ? Infinity : c.h + Math.max(0, def.land.at(c.x, c.z)); // benda di pantai berdiri setinggi kota, bukan di dasar air
-      for (let i = Math.floor((c.x - c.w / 2 - 1) / SIZE); i <= Math.floor((c.x + c.w / 2 + 1) / SIZE); i++)
-        for (let j = Math.floor((c.z - c.d / 2 - 1) / SIZE); j <= Math.floor((c.z + c.d / 2 + 1) / SIZE); j++) {
+      for (let i = Math.floor((c.x - c.w / 2 - pad) / SIZE); i <= Math.floor((c.x + c.w / 2 + pad) / SIZE); i++)
+        for (let j = Math.floor((c.z - c.d / 2 - pad) / SIZE); j <= Math.floor((c.z + c.d / 2 + pad) / SIZE); j++) {
           const k = `${i},${j}`;
           m.set(k, [...(m.get(k) ?? []), { ...c, top }]);
         }

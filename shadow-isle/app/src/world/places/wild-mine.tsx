@@ -7,7 +7,7 @@ import { onLand, type XZ } from "../toon/land";
 import * as N from "../toon/nature";
 import * as P from "../toon/props";
 import * as B from "../toon/things";
-import { doIt, read, solids, spot, toast } from "./kit";
+import { doIt, read, solids, trunks, spot, toast } from "./kit";
 import { buttes, cliffAt, land, plant, rim, scatter, solidButtes, Steam, view, Waterfall, type Butte, type Wild } from "./wild-kit";
 
 const PI = Math.PI;
@@ -15,7 +15,7 @@ const PI = Math.PI;
 export const CREEK: XZ[] = [[-25, -47], [-24.6, -34], [-22.4, -22], [-20.5, -14], [-21.6, -4], [-20, 6], [-22.4, 16], [-21, 30], [-24, 42], [-26, 53]];
 const SPRINGS: [number, number, number][] = [[-54, 32, 4], [-60.5, 39, 2.8], [-49.5, 41, 2.4]];
 export const MINE_LAND = land({
-  core: [-28, 27, -10.6, 25],
+  core: [-28, 27, -17, 25],
   walk: [-90, 90, -84, 90],
   hill: 3,
   peaks: [[2, -37, 15, 10], [66, -58, 18, 9], [-72, -44, 17, 8], [52, 78, 18, 7]],
@@ -61,7 +61,7 @@ function build(g: Group) {
     N.crystal(p, [-0.4 * s, -0.1, 0.1], s * 0.45, c, [-0.2, i, 0.5]);
   });
   N.bones(onLand(g, L, ...BONES, 0, 0.1));
-  P.grass(g, 320, [-90, 90, -84, 90], "#b79a52", (x, z) => Math.abs(x) < 31 && z > -13 && z < 28, 43, L.at);
+  P.grass(g, 320, [-90, 90, -84, 90], "#b79a52", (x, z) => Math.abs(x) < 31 && z > -17 && z < 28, 43, L.at);
   P.grass(g, 160, [-48, -8, -54, 72], "#8aa84c", (x, z) => (z > -12 && z < 28) || L.toWater(x, z) < 0.6 || L.toWater(x, z) > 6, 47, L.at);
   N.blooms(g, scatter(L, 70, 65, { gap: 2, ok: (x, z) => L.toWater(x, z) < 12 }).map(([x, z]) => [x, z]), "#ffb74a", L.at);
   // puncak di atas tambang
@@ -90,7 +90,7 @@ export const mineWild: Wild = {
     ...solidButtes(MINE_BUTTES),
     spot(0, -16.8, 10, 8), spot(-10, -13.4, 7, 6), spot(10.2, -13.4, 7, 6), // punggung tebing tambang
     spot(-25, -56.4, 24, 5), spot(-34.6, -52.6, 5, 5), spot(-15.4, -52.6, 5, 5), // tebing air terjun
-    ...solids(ROCKS, 1.1, 0.62), ...solids(CACTI, 0.7), ...solids(PINES, 0.5), ...solids(GEMS, 0.95),
+    ...solids(ROCKS, 1.1, 0.62), ...solids(CACTI, 0.7), ...trunks(PINES, 0.5), ...solids(GEMS, 0.95),
     spot(BONES[0], BONES[1], 2.4, 2.4), spot(54.5, 39.5, 2.3), spot(43, 41, 0.8, 0.8, 0.8),
     spot(2, -34.6, 1.5, 0.5, 0.5), spot(4.6, -37.4, 0.7), spot(-0.4, -36, 0.4),
   ],

@@ -10,7 +10,7 @@ import type { Collider } from "../store";
 import { G, M, bake, flat, lathe, noCast, box, cylinder } from "../toon/geo";
 import * as P from "../toon/props";
 import * as B from "../toon/things";
-import { doIt, Flame, Moving, read, solids, spot, Static, toast } from "./kit";
+import { doIt, Flame, Moving, read, solids, trunks, spot, Static, toast } from "./kit";
 import { onDock, PIER_BUTTES, PIER_LAND, pierWild, shore } from "./wild-pier";
 import { buttes, explore } from "./wild-kit";
 
@@ -90,7 +90,7 @@ const colliders: Collider[] = [
   spot(-6.8, -3.4, 1.5, 2.6, 0.8),
   spot(17.4, -9.8, 0.75, 0.75, 0.9), spot(18.3, -10, 0.65, 0.65, 0.76), spot(10.8, -10.4, 0.82, 0.82, 0.85),
   spot(24.6, -16.6, 4.2, 1.2),
-  ...solids(TREES, 0.7), ...solids(ROCKS, 1.1, 0.62), ...solids(EXTRA_ROCKS, 1.1, 0.62),
+  ...trunks(TREES, 0.7), ...solids(ROCKS, 1.1, 0.62), ...solids(EXTRA_ROCKS, 1.1, 0.62),
 ];
 
 /** Kilau ombak kecil yang naik turun di tepi pantai. */

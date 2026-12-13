@@ -1,5 +1,6 @@
 // Bangunan, tanaman, batu, dan properti gaya kartun bulat. Semua fungsi menambahkan mesh ke `parent`.
 import * as T from "three";
+import { stone } from "./stone";
 import { G, M, V, blob, canvasTex, ease, extrude, flat, frame, glow, lathe, metal, noCast, planks, random, rrect, star, tube, type P3, box, capsule, cylinder, sphere, torus } from "./geo";
 
 const PI = Math.PI;
@@ -77,17 +78,22 @@ export function cactus(parent: T.Object3D, x: number, z: number, s = 1, flower =
   if (flower) for (const [fx, fy] of [[0, 1.98], [0.62, 1.66]]) M(c, blob(0.12, [], [1.2, 0.7, 1.2], 4), flat("#ff7fa0"), [fx, fy, 0]);
 }
 export function rock(parent: T.Object3D, x: number, z: number, s = 1, c = "#c99a70", sc: P3 = [1.25, 0.85, 1]) {
-  const r = random(Math.round(Math.abs(x * 31 + z * 17)) + 3);
-  const bumps = Array.from({ length: 3 }, (): [T.Vector3, number, number] => [V(r() - 0.5, r() * 0.8, r() - 0.5).normalize(), 0.12 + r() * 0.16, 4]);
-  M(parent, blob(s * 0.6, bumps, sc, 6), flat(c), [x, s * 0.2 * sc[1], z], [0, r() * 6, 0]);
+  const seed = x * 31 + z * 17 + s;
+  M(parent, stone(seed), flat(c), [x, 0, z], [0, seed, 0], [sc[0] * s * .62, sc[1] * s * .77, sc[2] * s * .62]);
 }
 export function tree(parent: T.Object3D, x: number, z: number, { s = 1, leaf = "#63a84f", willow = false } = {}) {
   const t = G(parent, [x, 0, z], [0, x, 0]);
   t.scale.setScalar(s);
   M(t, lathe([[0, 0], [0.42, 0], [0.26, 0.25], [0.2, 1.2], [0.24, 2.2], [0, 2.3]], { seg: 14, n: 12 }), flat(WOOD));
+  for (const side of [-1, 1]) {
+    M(t, tube([V(0, 1.32, 0), V(side * .29, 1.78, .06), V(side * .8, 2.25, .12)], .115, false, 5, 7), flat(WOOD));
+  }
   const m = flat(leaf, 0.9);
   const puffs = willow ? [[0, 3.1, 0, 1.25], [0.85, 2.8, 0.2, 0.85], [-0.8, 2.85, -0.2, 0.9], [0.1, 2.8, 0.85, 0.85], [0, 2.8, -0.85, 0.8]] : [[0, 3.2, 0, 1.15], [0.75, 2.7, 0.25, 0.8], [-0.75, 2.75, 0.1, 0.85], [0.1, 2.6, 0.75, 0.75], [0, 2.7, -0.7, 0.8]];
-  for (const [a, b, c, q] of puffs) M(t, blob(q, [], [1, 0.82, 1], 6), m, [a, b, c]);
+  for (const [a, b, c, q] of puffs) {
+    const lobes: [T.Vector3, number, number][] = [[V(.7, .6, .4).normalize(), .19, 9], [V(-.8, .1, .6).normalize(), .18, 7]];
+    M(t, blob(q, lobes, [1, .86, 1], 6), m, [a, b, c], [0, a * 3 + c, 0]);
+  }
   if (willow)
     for (let i = 0; i < 14; i++) {
       const a = (i / 14) * 2 * PI;
@@ -126,26 +132,21 @@ export function flower(parent: T.Object3D, x: number, z: number, c: string) {
   for (let i = 0; i < 5; i++) M(g, blob(0.06, [], [1, 0.5, 1], 2), flat(c), [Math.cos(i * 1.257) * 0.075, 0.32, Math.sin(i * 1.257) * 0.075]);
   M(g, blob(0.045, [], [1, 0.8, 1], 2), flat("#f2c14e"), [0, 0.34, 0]);
 }
-/** Menara batu berlapis: badan melebar di bawah, pita warna, puncak datar membulat. */
+/** Punggung tebing dengan tonjolan batu yang tingginya berbeda. */
 export function butte(parent: T.Object3D, x: number, z: number, r: number, h: number, c: string, band: string, far = false) {
-  const g = G(parent, [x, -0.2, z], [0, x * 0.7 + z, 0]);
-  const wobble = (geo: T.BufferGeometry) => {
-    const p = geo.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const a = Math.atan2(p.getZ(i), p.getX(i));
-      const k = 1 + 0.09 * Math.sin(a * 3 + x) + 0.05 * Math.sin(a * 7 + z);
-      p.setXYZ(i, p.getX(i) * k, p.getY(i), p.getZ(i) * k);
-    }
-    geo.computeVertexNormals();
-    return geo;
-  };
-  const seg = far ? 24 : 44;
-  const body = M(g, wobble(lathe([[0, -0.45], [1.16, -0.45], [1.12, 0], [1.0, 0.18], [0.92, 0.42], [0.88, 0.7], [0.86, 0.9], [0.74, 0.985], [0.45, 1], [0, 1]], { seg, n: 26 })), flat(c, 1), [0, 0, 0], [0, 0, 0], [r, h, r * 0.9]);
-  for (const [y, q, w] of [[0.34, 0.965, 0.07], [0.66, 0.9, 0.05]]) {
-    const b = M(g, wobble(lathe([[0.8, -w], [q, -w * 0.7], [q + 0.015, 0], [q, w * 0.7], [0.8, w]], { seg, n: 8 })), flat(band, 1), [0, h * y, 0], [0, 0, 0], [r, h, r * 0.9]);
-    if (far) noCast(b);
+  const seed = x * .7 + z;
+  const g = G(parent, [x, -.14, z], [0, seed, 0]);
+  const rnd = random(1 + Math.abs(Math.round(seed * 173)));
+  const count = far ? 4 : 3;
+  for (let i = 0; i <= count; i++) {
+    const a = i * 2 * PI / count + rnd() * .5;
+    const d = i ? r * .63 : 0;
+    const size = i ? .27 + rnd() * .19 : 1;
+    const rise = i ? .22 + rnd() * .58 : 1;
+    const face = M(g, stone(seed + i, true), flat(i && i % 3 === 0 ? band : c, 1),
+      [d * Math.sin(a), 0, d * Math.cos(a)], [0, a, 0], [r * size, h * rise, r * size * .92]);
+    if (far) noCast(face);
   }
-  if (far) noCast(body);
 }
 
 // ---------------------------------------------------------------- bangunan
@@ -401,33 +402,53 @@ export function fence(parent: T.Object3D, a: [number, number], b: [number, numbe
 
 // ---------------------------------------------------------------- tambang & lembah
 export function mineEntrance(parent: T.Object3D) {
-  const cliff2 = "#b06a45";
-  for (const [x, z, r, h] of [[-5.4, -14.2, 3.0, 6.2], [5.5, -14.2, 3.0, 5.6], [0, -16.6, 4.4, 7.6], [-10, -13, 3.1, 4.4], [10.2, -13, 3.2, 4.9], [-14.6, -11.5, 2.7, 3.1], [15, -11.6, 2.7, 3.3]])
-    butte(parent, x, z, r, h, "#cc7d52", "#e09a68");
-  for (const [x, z, s] of [[-7.2, -10.3, 1.5], [6.9, -10.2, 1.3], [-12, -9.6, 1.2], [12, -9.4, 1.4]]) rock(parent, x, z, s, "#b9704a");
-  // terowongan
-  const arch = (w: number, h: number) => {
-    const s = new T.Shape();
-    s.moveTo(-w, 0);
-    s.lineTo(w, 0);
-    s.lineTo(w, h - w);
-    s.absarc(0, h - w, w, 0, PI, false);
-    s.closePath();
-    return s;
-  };
-  const hole = arch(2, 3.6);
-  noCast(M(parent, new T.ShapeGeometry(hole, 20), flat("#1a0f0b", 1), [0, 0, -11.35]));
-  const outer = arch(2.75, 4.35);
-  outer.holes.push(new T.Path(arch(2, 3.6).getPoints(16)));
-  M(parent, extrude(outer, 1.3, 0.12, 16), flat(cliff2, 1), [0, 0, -12.5]);
+  // Dua bahu tebing mengapit lorong. Sisakan ruang di tengah sampai dinding belakang.
+  for (const [x, z, r, h] of [[-6.3, -14, 3.8, 7.6], [6, -14, 3.4, 6.4], [-1, -19, 4.6, 8.7],
+    [-10, -13, 3.1, 4.4], [10.2, -13, 3.2, 4.9], [-14.6, -11.5, 2.7, 3.1], [15, -11.6, 2.7, 3.3]])
+    butte(parent, x, z, r, h, "#ad6042", "#d58352");
+  const g = G(parent, [0, 0, -10.9]);
+  const slab = (x: number, y: number, z: number, w: number, h: number, d: number, c: string) =>
+    M(g, stone(x + z * 11 + y, true), flat(c), [x, y, z], [0, x * 2, 0], [w, h, d]);
+  slab(.15, 4.45, -2.7, 4.65, 3.2, 2.9, "#b86743");
   for (const s of [-1, 1]) {
-    M(parent, box(0.42, 3.5, 0.42, 0.12), flat(WOOD), [s * 2.15, 1.75, -10.95], [0, 0, s * 0.05]);
-    M(parent, box(0.3, 1.2, 0.3, 0.1), flat(WOOD), [s * 1.75, 3.05, -10.95], [0, 0, s * 0.8]);
-    lanternHead(parent, [s * 1.45, 2.55, -10.6], 1.1);
+    slab(s * 3.9, 0, -1.85, 1.93, s < 0 ? 5.9 : 5.2, 2.22, "#a35941");
+    slab(s * 3.35, 3.86, -1.54, 1.52, 2.04, 1.62, "#ce8052");
+    slab(s * 1.48, 4.42, -1.74, 2.16, 1.93, 1.45, "#bd704d");
+    for (const [x, z, size] of [[4.3, .13, 1.55], [3.25, .5, 1.08], [5.8, .2, .84], [2.66, .61, .58], [7, .6, 1.32], [12, 1.25, 1.2]])
+      rock(g, s * x, z, size, x < 4 ? "#815042" : "#98593f", [1.35, 1.22, 1.12]);
+    for (const [x, y, z, size] of [[3.5, 1, .45, .62], [3.04, .82, .77, .39], [3.9, .95, .82, .31], [5.3, .42, .72, .26]])
+      gem(g, [s * x, y, z], size, [.22, x, s * (x - 3.75)]);
   }
-  M(parent, box(5.2, 0.46, 0.48, 0.14), flat(WOOD), [0, 3.62, -10.95]);
-  signBoard(parent, "OLD RUBY MINE", 3.5, [0, 4.35, -10.8]);
-  for (const s of [-1, 1]) M(parent, box(0.1, 0.5, 0.1, 0.03), flat(WOOD_DARK), [s * 1.4, 3.95, -10.85]);
+  // Dinding dan lantai makin gelap ke dalam. Rel berakhir sebelum petak gali.
+  M(g, box(5, 4.5, .35), flat("#160f1c"), [0, 2, -4.6]);
+  for (let i = 0; i < 3; i++) {
+    const z = -i * 1.55;
+    const wall = flat(["#583637", "#35232a", "#211822"][i]);
+    M(g, box(5, .1, 1.6), wall, [0, .003, z - .76]);
+    M(g, box(5.4, 1.28, 1.7), wall, [0, 4.13, z - .76]);
+    for (const s of [-1, 1]) {
+      M(g, box(.6, 4.1, 1.66), wall, [s * 2.42, 1.95, z - .76]);
+      const wood = flat(["#814634", "#593125", "#331f21"][i]);
+      M(g, box(.39, 3.6, .45), wood, [s * 2, 1.78, z], [0, 0, s * .046]);
+      M(g, box(.29, 1.42, .38), wood, [s * 1.43, 2.96, z], [0, 0, s * .81]);
+      if (!i) {
+        for (const y of [.27, .53, 2.48, 3.66]) {
+          const x = s * (2.08 - y * .046);
+          M(g, box(.46, .15, .52, .018), flat("#45383a"), [x, y, .02]);
+          M(g, cylinder(.05, .05, .055, 6), metal("#bea275"), [x, y, .3], [PI / 2, 0, 0]);
+        }
+        M(g, cylinder(.025, .025, .54, 7), flat(WOOD_DARK), [s * 1.49, 2.9, .32]);
+        lanternHead(g, [s * 1.49, 2.31, .32], 1.26);
+      }
+    }
+    M(g, box(4.96, .4, .47), flat(["#8b5032", "#492827", "#301d1f"][i]), [0, 3.66, z]);
+  }
+  for (let i = 0; i < 12; i++) M(g, box(1.75, .095, .21), flat(i < 6 ? "#392629" : "#72422b"), [0, .094, -4.3 + i * .64]);
+  for (const s of [-1, 1]) {
+    M(g, box(.095, .1, 7.64, .018), flat("#706467"), [s * .57, .175, -.62]);
+    M(g, box(.16, .86, .21), flat(WOOD_DARK), [s * 1.3, 4, .29]);
+  }
+  signBoard(g, "OLD RUBY MINE", 3.65, [0, 4.28, .5], { ink: "#ffe4ab", bg: "#622334", edge: "#d09a54" });
 }
 export const gem = (parent: T.Object3D, p: P3, s: number, r: P3 = [0, 0, 0]) =>
   M(parent, new T.OctahedronGeometry(1, 0), new T.MeshStandardMaterial({ color: "#e0244a", emissive: "#a3102e", emissiveIntensity: 0.55, roughness: 0.15, flatShading: true }), p, r, [s * 0.8, s, s * 0.8]);

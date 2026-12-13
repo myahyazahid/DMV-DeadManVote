@@ -211,28 +211,11 @@ export const joint = <O extends T.Object3D>(o: O): O => {
 /** Material warna polos dilebur jadi satu material; warnanya pindah ke tiap titik. Kuncinya ada di `userData.tint`. */
 type Tint = "flat" | "shiny" | "soft";
 const tinted: Partial<Record<Tint, T.Material>> = {};
-/** Benda di antara kamera dan pemain dibuat berlubang, sampai kedalaman ini (meter dari kamera, 0 = mati). */
-export const seeThrough = { value: 0 };
-function peek<M extends T.Material>(m: M): M {
-  m.onBeforeCompile = (s) => {
-    s.uniforms.uReach = seeThrough;
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uReach;").replace(
-      "#include <clipping_planes_fragment>",
-      `#include <clipping_planes_fragment>
-      if (vViewPosition.z < uReach) {
-        vec2 off = vec2(vViewPosition.x, vViewPosition.y * (vViewPosition.y > 0.0 ? 1.8 : 1.0)); // di bawah garis pandang lebih sempit
-        float hole = 1.0 - smoothstep(1.1, 1.9, length(off));
-        if (hole > 0.03 + 0.94 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))))) discard;
-      }`,
-    );
-  };
-  return m;
-}
 const tintedMat = (k: Tint) =>
   (tinted[k] ??=
     k === "soft"
       ? new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.58, sheen: 0.7, sheenRoughness: 0.5, sheenColor: new T.Color("#b08f7c"), shadowSide: T.DoubleSide })
-      : peek(new T.MeshStandardMaterial({ vertexColors: true, roughness: k === "flat" ? 0.88 : 0.42 })));
+      : new T.MeshStandardMaterial({ vertexColors: true, roughness: k === "flat" ? 0.88 : 0.42 }));
 
 /**
  * Gabungkan semua mesh diam jadi sesedikit mungkin (hemat draw call): satu mesh per material,

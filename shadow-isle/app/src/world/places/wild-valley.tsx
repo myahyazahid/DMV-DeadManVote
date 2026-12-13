@@ -6,7 +6,7 @@ import { onLand, type XZ } from "../toon/land";
 import * as N from "../toon/nature";
 import * as P from "../toon/props";
 import * as B from "../toon/things";
-import { doIt, Moving, read, solids, spot, toast } from "./kit";
+import { doIt, Moving, read, solids, trunks, spot, toast } from "./kit";
 import { cliffAt, land, plant, scatter, view, Waterfall, type Wild } from "./wild-kit";
 
 const PI = Math.PI;
@@ -96,7 +96,7 @@ export const valleyWild: Wild = {
   ],
   colliders: [
     spot(-85.6, 18, 5, 24), spot(-81.8, 27.6, 5, 5), spot(-81.8, 8.4, 5, 5), // tebing air terjun
-    ...solids(FOREST, 0.45), ...solids(WOODS, 0.6), ...solids(OLD_TREES, 0.7), ...solids(ROCKS, 1.1, 0.5),
+    ...trunks(FOREST, 0.45), ...trunks(WOODS, 0.6), ...trunks(OLD_TREES, 0.7), ...solids(ROCKS, 1.1, 0.5),
     spot(GRAND[0], GRAND[1], 1.9), spot(45.4, -43.6, 1.2, 1.2, 0.5), spot(54, 7.4, 1.2, 1.2, 0.5), spot(-50.6, 44.4, 1.2, 1.2, 0.5),
     ...STUMPS.map(([x, z]) => spot(x, z, 0.8, 0.8, 0.5)), spot(20, 75.4, 0.7),
   ],
