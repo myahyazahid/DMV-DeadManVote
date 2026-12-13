@@ -5,6 +5,7 @@ import type { Group } from "three";
 import { bell, piano, sfx, splash } from "../../audio/sound";
 import { Phase } from "../../game/types";
 import { ForgeWork } from "../ActionObjects";
+import { springGarden, spring, townHallSign } from "../toon/zama";
 import { Square } from "../Square";
 import type { Person } from "../Character";
 import type { Pet } from "../Critter";
@@ -42,6 +43,7 @@ const square: Collider[] = [
   ...[[-3.2, -1.6], [3.2, -1.6], [-6.4, 10.5], [7, 1.5]].map(([x, z]) => spot(x, z, 0.4)),
 ];
 const outskirts: Collider[] = [
+  spot(...spring, 2.6),
   { ...spot(17.8, -7, 6, 5), porch: "z" }, { ...spot(26.6, -7.4, 8, 5.6), porch: "z" }, // bank, hotel
   { ...spot(-18, -6.5, 6, 5), porch: "z" }, spot(-27.5, -7.5, 5.6, 6), // koran, kapel
   spot(15.4, 10.5, 1.8, 1.4, 1.02), // tungku
@@ -68,7 +70,7 @@ export function buildDusty(g: Group) {
   P.path(g, [[-3.9, 27], [-3.9, 11], [-3.9, 7], [0, 4], [0, -5]], 4.6, "#dfb072");
   P.path(g, [[-34.5, -1.8], [-16, -1.4], [-6, -1.2], [2, -1.6], [12, -1.2], [24, -2.2], [34.5, -1.8]], 3.4, "#dfb072", 0.018);
   P.building(g, { x: -8, z: -6, w: 6, d: 5, h: 3.9, wall: "#d98452", trim: "#7a3b24", door: "#5a7f9c", name: "SHERIFF", top: "step", extra: "star" });
-  P.building(g, { x: 0, z: -8, w: 7, d: 5, h: 4.5, wall: "#f2d9a0", trim: "#1f8a7d", door: "#b8452f", name: "TOWN HALL", top: "bell", entry: "double", extra: "clock" });
+  P.building(g, { x: 0, z: -8, w: 7, d: 5, h: 4.5, wall: "#f2d9a0", trim: "#1f8a7d", door: "#b8452f", name: "TOWN HALL", top: "bell", entry: "double", extra: "clock", facadeSign: townHallSign });
   P.building(g, { x: 8, z: -6, w: 6, d: 5, h: 4, wall: "#c4506a", trim: "#f0c987", door: "#8a3048", name: "SALOON", top: "arch", entry: "swing", extra: "lantern" });
   P.building(g, { x: -10, z: 5, w: 5, d: 4, h: 3.6, rot: PI / 2, wall: "#7fb5a4", trim: "#fff0d0", door: "#c4632f", name: "STORE", top: "bell", awning: ["#d8402f", "#fff3dc"], flowers: "#ff8fb0" });
   P.path(g, [[-8, 14], [-4, 14], [0, 12], [0, 4]], 2.8, "#dfb072", 0.017);
@@ -92,6 +94,7 @@ export function buildDusty(g: Group) {
   P.grass(g, 130, [-37, 37, -15, 29], "#c9b45c", (x, z) => Math.abs(x) < 3 || Math.abs(z + 1.6) < 2.6 || inside(square, x, z, 2) || inside(outskirts, x, z, 0.6), 5, DUSTY_LAND.at);
 }
 function buildEast(g: Group) {
+  springGarden(g);
   P.building(g, { x: 17.8, z: -7, w: 6, d: 5, h: 4.2, wall: "#8fa4a0", trim: "#f2c14e", door: "#33403a", name: "BANK", top: "step", entry: "double" });
   P.building(g, { x: 26.6, z: -7.4, w: 8, d: 5.6, h: 5, wall: "#e8b46a", trim: "#8a3048", door: "#1f8a7d", name: "GRAND HOTEL", top: "bell", entry: "double", awning: ["#8a3048", "#fff3dc"], flowers: "#ffd166" });
   P.lampPost(g, 21.9, -2.6);
@@ -273,6 +276,10 @@ export const dusty = explore({
   pets,
   flocks: [{ kind: "vulture", n: 3, x: -22, z: 4, y: 15, r: 13, speed: 0.25 }],
   interactables: [
+    read("zama-monument", "Inspect the Zama fountain", ...spring, [
+      "Five coins for five keepers. Two stayed in Dusty Hollow. The others went to the mine, the valley and the pier.",
+      "Find all five to earn the Golden Zama cowboy hat. Check your collection in the notebook.",
+    ], 2.75),
     read("rest-bench", "Sit on the bench", 9, 8.6, ["For once, the whole town can wait."], 1.6),
     { id: "townhall", label: "Enter Town Hall", x: 0, z: -4.2, radius: 1.6, action: { kind: "door", name: "Town Hall" } },
     { id: "saloon", label: "Enter the Saloon", x: 8, z: -2.2, radius: 1.6, action: { kind: "door", name: "Saloon" } },

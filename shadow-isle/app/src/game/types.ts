@@ -13,6 +13,16 @@ export const NPC_NAMES = ["Rusty", "Ruby", "Pebble", "Tibbs"] as const;
 export const DUEL_MOVES = ["Shoot", "Dodge", "Reload"] as const;
 export const HINTS = ["cold", "warm", "hot", "FOUND"] as const;
 export const MAX_DIGS = 12;
+export const MINE_TARGET = 3;
+
+export function mineDone(cs: Pick<CaseState, "duelRound" | "digsUsed">, evidence: number | null) {
+  return cs.duelRound > 0 || cs.digsUsed >= MAX_DIGS || (evidence ?? 0) >= MINE_TARGET;
+}
+
+export function mineNext(count: number) {
+  const left = MINE_TARGET - count;
+  return left <= 0 ? "Travel to Dusty Hollow" : `Find ${left} more ${left === 1 ? "box" : "boxes"}`;
+}
 
 /** Status kasus yang terbaca publik dari chain (tanpa nilai rahasia). */
 export type CaseState = {

@@ -4,7 +4,9 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { Group } from "three";
 import { useGame } from "../game/store";
-import { MAX_DIGS, Phase } from "../game/types";
+import { mission } from "../game/mission";
+import { Phase } from "../game/types";
+import { book } from "./casebook";
 import { BALLOTS, useBallots } from "./ballots";
 import { nearbyDog } from "./BallotDog";
 import { usePlaces } from "./discover";
@@ -13,7 +15,8 @@ import type { LocationDef } from "./places/kit";
 import { playerPos, useWorld, type LocationId } from "./store";
 import { M, bake, glow, lathe } from "./toon/geo";
 
-type Goal = { at: LocationId; x: number; z: number };
+type Goal = { at: LocationId; x: number; z: number; field?: boolean };
+const atField = (goal: Goal) => goal.field && Math.hypot(playerPos.x - goal.x, playerPos.z - goal.z) < 10;
 const of = (at: LocationId, id: string): Goal => {
   const i = LOCATION_DEFS[at].interactables.find((q) => q.id === id)!;
   return { at, x: i.x, z: i.z };
@@ -22,28 +25,21 @@ const of = (at: LocationId, id: string): Goal => {
 export function useGoal(global = false): Goal | null {
   const cs = useGame((s) => s.cs);
   const evidence = useGame((s) => s.evidence);
-  const declined = useGame((s) => s.known.bribeDeclined);
+  const clues = useGame(s => s.known.clues);
+  const tail = book(s => s.tail);
   const here = useWorld((s) => s.location);
   return useMemo(() => {
-    let g: Goal;
-    switch (cs?.phase) {
-      case Phase.Digging:
-        g = cs.duelRound > 0 || cs.digsUsed >= MAX_DIGS || (evidence ?? 0) >= 3 ? of("dusty", "sheriff") : { at: "mine", x: 0, z: -2 };
-        break;
-      case Phase.Nights:
-        g = cs.interrogations < cs.nightsDone && cs.nightsDone <= 3 ? { at: "valley", x: 7, z: -5.2 } : of("valley", "lab");
-        break;
-      case Phase.Finale:
-        g = cs.bribeTaken || declined ? of("dusty", "townhall") : of("dusty", "saloon");
-        break;
-      case Phase.Voted:
-        g = of("dusty", "townhall");
-        break;
-      default:
-        return null;
+    const { area, target } = mission(cs, evidence);
+    if (!area || !target) return null;
+    if (!global && area !== here) return of(here, "station");
+    if (target === "field") return { at: area, x: 0, z: -2, field: true };
+    if (target === "suspects") {
+      const available = [0, 1, 2, 3].filter(i => i !== tail);
+      const next = available.find(i => !clues.some(c => c.npc === i)) ?? available[0];
+      return of(area, "npc-" + next);
     }
-    return global || g.at === here ? g : of(here, "station");
-  }, [cs, evidence, declined, here, global]);
+    return of(area, target);
+  }, [cs, evidence, clues, tail, here, global]);
 }
 
 export function Beacon() {
@@ -57,7 +53,7 @@ export function Beacon() {
   useFrame(({ clock }) => {
     if (!ref.current || !goal) return;
     const near = Math.hypot(playerPos.x - goal.x, playerPos.z - goal.z);
-    ref.current.visible = near > 2.4;
+    ref.current.visible = near > 2.4 && !atField(goal);
     ref.current.position.set(goal.x, 3.5 + Math.abs(Math.sin(clock.elapsedTime * 2.6)) * 0.5, goal.z);
     ref.current.rotation.y = clock.elapsedTime * 1.5;
     ref.current.scale.setScalar(Math.max(0.8, Math.min(2.2, near / 12)));
@@ -75,6 +71,7 @@ const K = 2.6; // piksel per meter
 /** Peta kecil di sekitar pemain: bangunan, air, jalan, tokoh (titik putih), hewan (titik cokelat), tujuan (kuning), dan tempat yang belum ditemukan (?). */
 export function Minimap() {
   const here = useWorld((s) => s.location);
+  const offer = useGame(s => s.cs?.phase === Phase.Finale && !s.cs.bribeTaken && !s.known.bribeDeclined);
   const goal = useGoal();
   const found = useBallots((s) => s.found);
   const places = usePlaces((s) => s.found);
@@ -137,12 +134,17 @@ export function Minimap() {
         c.fillStyle = "#fff9ec";
         c.fillText(known ? "★" : "?", px, pz + 0.5);
       }
+      if (offer && here === "dusty") {
+        const saloon = of("dusty", "saloon");
+        dot(X(saloon.x), Z(saloon.z), 4, "#175184");
+        dot(X(saloon.x), Z(saloon.z), 2.8, "#a8dcff");
+      }
       const pin=waypoint.getState().pin;
       if(pin?.at===here){
         const [x,y]=edge(pin.x,pin.z);
         dot(x,y,5,"#fff4db");dot(x,y,3.8,"#9040cb");
       }
-      if (goal) {
+      if (goal && !atField(goal)) {
         const [px, pz] = edge(goal.x, goal.z);
         const s = Math.sin(performance.now() / 220) * 1.2;
         dot(px, pz, 4.5 + s, "#3a2318");
@@ -167,7 +169,7 @@ export function Minimap() {
     draw();
     const id = setInterval(draw, 90);
     return () => clearInterval(id);
-  }, [def, goal, here, found, places, base]);
+  }, [def, goal, here, found, places, base, offer]);
   return <canvas ref={canvas} className={`minimap ${here}`} aria-label="Small map of this place" role="img" />;
 }
 /** Bagian peta yang tidak berubah, digambar sekali dengan kerapatan dua kali. */

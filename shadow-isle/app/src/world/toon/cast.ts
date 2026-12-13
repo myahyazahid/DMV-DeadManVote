@@ -1,4 +1,5 @@
 // Daftar tokoh DMV: Dead Men Vote versi kartun bulat. Deskripsi tokoh: CERITA-PEMILU.md bagian 4.
+import { seal } from "./zama";
 import * as T from "three";
 import { G, M, V, bake, blob, canvasTex, detail, dir, flat, joint, metal, noCast, soft, star, stick, tube, cylinder, rounded, torus } from "./geo";
 import {
@@ -362,6 +363,11 @@ export const CAST = {
   kotak: () => kotak(),
   /** hadiah mengumpulkan semua surat suara hangus: topi emas */
   juniper:()=>kotak("#22705c","#ffca57"),plum:()=>kotak("#713e76","#e8b753"),
+  zama: () => {
+    const r = kotak("#ffcb24", "#271b21");
+    seal(r.hat!, [0,.18,.54], .155);
+    return r;
+  },
   goldie: () => kotak("#f5c93f", "#b3263e"),
   ada, rusty, ruby, pebble, tibbs, petugas, mandor, maize, fatwell, jack,
   sol, digby, birch, marina,
@@ -385,7 +391,7 @@ export function buildBallotBox() {
   for (const y of [0.04, 0.43]) M(g, rounded(0.68, 0.09, 0.52, 3, 0.03), flat("#8a5128"), [0, y, 0]);
   M(g, rounded(0.3, 0.02, 0.07, 2, 0.008), flat("#1c100a"), [0, 0.475, 0]);
   M(g, rounded(0.2, 0.22, 0.012, 2, 0.005), soft("#fff6df"), [0.02, 0.56, 0], [0, 0, 0.1]);
-  M(g, blob(0.07, [], [1, 1, 0.4], 4), metal("#e8b04a"), [0, 0.24, 0.24]);
+  seal(g, [0, .24, .24], .105);
   M(g, tube([V(-0.04, 0.29, 0.25), V(0, 0.35, 0.25), V(0.04, 0.29, 0.25)], 0.012, false, 10, 6), metal("#c9ccd2"));
   return bake(g);
 }

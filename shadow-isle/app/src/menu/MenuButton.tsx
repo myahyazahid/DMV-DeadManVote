@@ -2,6 +2,7 @@
 import Extras from "../audio/Extras";
 import { isPlaying, play } from "../cutscene/store";
 import { useGame } from "../game/store";
+import { mineDone, Phase } from "../game/types";
 import { useWorld } from "../world/store";
 import { useLook } from "../world/look";
 import { weather } from "../world/Weather";
@@ -67,9 +68,11 @@ export function MenuButton({ time }: { time: string }) {
   const locked = useLook(s => s.locked);
   const [hint, setHint] = useState(true);
   const here = useWorld(s => s.location);
+  const mineTip = useGame(s => s.cs?.phase !== Phase.Digging ? "M to travel" :
+    mineDone(s.cs, s.evidence) ? "M for Dusty Hollow · Meet Rusty" : "E to dig · N to review clues");
   const tip = {
     dusty: "WASD move · Click to look · C recenter",
-    mine: "E to dig · N to review clues",
+    mine: mineTip,
     pier: "E to interact · M to travel",
     valley: "V for detective lens · N for notes",
   }[here];

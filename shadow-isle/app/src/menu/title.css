@@ -71,3 +71,43 @@ main.wide:has(.title-screen) { padding: 0; height: 100dvh; }
   .title-layout footer { grid-column: span 2; }
   .title-layout nav button:where(:not(dialog button)) { min-height: 32px; padding-block: 5px; }
 }
+
+.zama-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: .48em;
+  margin-top: .55em;
+  padding: .19em .55em;
+  border: 3px double #edbb65;
+  border-radius: .18em;
+  background: #123c39;
+  box-shadow: 0 3px #63351e, 0 5px 9px #210d1780;
+  color: #ffda79;
+  font: bold clamp(22px, min(3.4vw, 4.6vh), 42px)/1.05 Georgia, serif;
+  letter-spacing: .035em;
+  text-shadow: 0 .045em #955022;
+}
+.zama-credit::before, .zama-credit::after { content: "✦"; font-size: .52em; }
+.zama-finale b {
+  color: #ffd078;
+  font: bold 1.1em Georgia, serif;
+  letter-spacing: .045em;
+}
+.zama-stage, .zama-finale {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 9%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .85em;
+  color: #ffedcf;
+  text-align: center;
+  font: 500 clamp(12px, 1.25vw, 20px) Georgia, serif;
+  text-shadow: 0 1px 3px #2d1511;
+}
+.zama-finale b { padding-right: .85em; border-right: 1px solid #f2cb8666; }
+@media (max-width: 480px) {
+  .zama-finale { flex-direction: column; gap: .2em; }
+  .zama-finale b { padding: 0; border: none; }
+}

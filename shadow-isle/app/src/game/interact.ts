@@ -3,6 +3,7 @@ import { useWorld, type Interactable } from "../world/store";
 import type { CastId } from "../world/toon/cast";
 import { useGame } from "./store";
 import { MAX_DIGS, Phase } from "./types";
+import { duelScore } from "./mission";
 
 const toast = (t: string) => useWorld.getState().showToast(t);
 /** Tokoh menjawab lewat kotak dialog, bersuara. */
@@ -34,13 +35,17 @@ export function handleInteract(i: Interactable): boolean {
       toast("The dig site is closed.");
       return true;
     }
+    if ((g.evidence ?? 0) >= 3) {
+      toast("All 3 boxes collected · Press M for Dusty Hollow and meet Rusty.");
+      return true;
+    }
     if (cs && cs.digsUsed >= MAX_DIGS) {
       toast("You have used all 12 digs. Time to challenge Rusty at the Sheriff's Office.");
       return true;
     }
     const key = `${i.action.x},${i.action.y}`;
     if (g.known.cells[key] !== undefined) {
-      toast("You already dug here.");
+      toast(g.known.cells[key] === 3 ? "✓ Evidence already collected. Dig another brown tile." : "Already dug · Press N to review clues.");
       return true;
     }
     void g.dig(i.action.x, i.action.y);
@@ -53,7 +58,8 @@ export function handleInteract(i: Interactable): boolean {
       if (phase === Phase.Digging) g.setPanel("duel");
       else say("rusty", "Sheriff Rusty", g.known.duelWon === true
         ? "Fair and square, detective. I'll tip my hat to that."
-        : g.known.duelWon === false ? "Still my town, detective. Better luck next time." : "Our duel is over, detective.");
+        : duelScore(g.known.duel, g.known.duelWon).outcome === "Lost" ? "Still my town, detective. Better luck next time."
+        : duelScore(g.known.duel).outcome === "Draw" ? "Even score, detective. We’ll call it a draw." : "Our duel is over, detective.");
       return true;
     case "lab":
       if (phase === Phase.Nights) {

@@ -1,3 +1,4 @@
+import { preferences } from "../menu/preferences";
 import { useEffect, useRef, useState } from "react";
 import type { Reaction } from "../audio/reactions";
 import { useDialogue } from "../audio/narration";
@@ -62,6 +63,7 @@ export function Arrival() {
 /** Lapisan 2D cutscene: letterbox, dialog, teks besar, dan tombol lewati. */
 export function Overlay() {
   const active = useCutscene((s) => s.active);
+  const reduced = preferences(s => s.reduced);
   const [holding, setHolding] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const on = active !== null;
@@ -112,8 +114,11 @@ export function Overlay() {
     <div className="cut" onClick={() => next()}>
       <div className="cut-bar top" />
       <div className="cut-bar bottom" />
-      {active.id==="fiveKeepers"&&active.shot===0&&<div className="sealedSlip" aria-hidden><span>✕</span></div>}
-      {shot.fx==="fireworks"&&<div className="confetti" aria-hidden>{Array.from({length:38},(_,i)=><i key={i} style={{left:(i*37%100)+"%",background:["#f49d37","#3fe1ba","#e44848","#fef6c3"][i%4],animationDelay:(i%8)*.19+"s"}}/>)}</div>}
+      {active.id === "fiveKeepers" && !shot.big &&
+        <div className="zama-stage">ZAMA FHE · {active.shot === 0 ? "Sealed ballots" : "Adding encrypted votes"}</div>}
+      {(active.id === "endingMaize" || active.id === "endingFatwell") && shot.fx === "fireworks" &&
+        <div className="zama-finale"><b>Zama FHE</b>Every vote counted. Every choice private.</div>}
+      {shot.fx==="fireworks"&&!reduced&&<div className="confetti" aria-hidden>{Array.from({length:18},(_,i)=><i key={i} style={{left:(i*37%100)+"%",background:["#ecc078","#3f9583","#db8356","#fff4c0"][i%4],animationDelay:(i%8)*.19+"s"}}/>)}</div>}
       {shot.fx === "flash" && <div key={`f${active.shot}`} className="cut-flash" />}
       {shot.big && (
         <div key={`b${active.shot}`} className="cut-big">

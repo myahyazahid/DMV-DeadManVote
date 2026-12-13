@@ -215,6 +215,7 @@ export type BuildingOpts = {
   awning?: [string, string];
   flowers?: string;
   extra?: "star" | "clock" | "lantern";
+  facadeSign?: (parent: T.Object3D, name: string, front: number) => void;
 };
 /** Bangunan western: badan + fasad melengkung + teras. Pintu menghadap +z sebelum diputar `rot`. */
 export function building(parent: T.Object3D, o: BuildingOpts) {
@@ -254,7 +255,8 @@ export function building(parent: T.Object3D, o: BuildingOpts) {
   const rim = s.getPoints(12).filter((p) => p.y > 0.05).map((p) => V(p.x, p.y, f - 0.04));
   M(g, tube(rim, 0.1, false, 64, 8), flat(o.trim));
   for (const q of [-1, 1]) M(g, box(0.22, h + 0.1, 0.2, 0.08), flat(o.trim), [q * (x - 0.04), h / 2, f - 0.06]);
-  signBoard(g, o.name, Math.min(w * 0.62, 3.6), [0, o.top === "gable" ? h + 0.62 : h + 0.5, f + 0.06]);
+  if (o.facadeSign) o.facadeSign(g, o.name, f);
+  else signBoard(g, o.name, Math.min(w * 0.62, 3.6), [0, o.top === "gable" ? h + 0.62 : h + 0.5, f + 0.06]);
   if (o.top === "gable") {
     // atap lumbung dan jendela loteng
     const back = extrude(s, d - 0.5, 0.04, 8);

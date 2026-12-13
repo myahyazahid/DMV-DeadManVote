@@ -47,7 +47,7 @@ function collect(b: Ballot) {
   hintTone(3);
   burst({ x: b.at[0], y: b.at[1] + 0.6, z: b.at[2], color: ["#8f5bff", "#f3e2bd", "#ffd257"], n: 16, up: 3 });
   useWorld.getState().showToast(
-    hasAllBallots(found) ? "All 12 burned ballots found! Every voice counts. Enjoy your golden hat." : `Burned ballot ${found.length} of ${ALL}: ${b.text}`,
+    hasAllBallots(found) ? "Optional collection complete · Golden hat unlocked!" : `Optional · Burned ballot ${found.length}/${ALL} · ${b.text}`,
   );
 }
 

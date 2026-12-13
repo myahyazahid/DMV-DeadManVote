@@ -6,7 +6,8 @@ import { burst, pulse } from "../world/fx";
 import type { Hex } from "viem";
 import { play, playDuring } from "../cutscene/store";
 import { useWorld } from "../world/store";
-import { HINTS, MAX_DIGS, NPC_NAMES, Phase, type CaseFile, type CaseState, type GameApi, type TxInfo } from "./types";
+import { HINTS, MAX_DIGS, mineNext, NPC_NAMES, Phase, type CaseFile, type CaseState, type GameApi, type TxInfo } from "./types";
+import { mission } from "./mission";
 import { runChecks, type Check } from "./verify";
 
 export type Panel = "pause" | "room" | "book" | "duel" | "lab" | "bribe" | "vote" | "file" | null;
@@ -16,6 +17,7 @@ export type Known = {
   cells: Record<string, number>;
   duel: { round: number; move: number; result: number }[];
   duelWon?: boolean;
+  beforeDuel?: number;
   clues: { night: number; npc: number; nervous: boolean }[];
   fundOk?: boolean;
   accused?: { npc: number; correct: boolean };
@@ -111,6 +113,10 @@ export const useGame = create<GameState>((set, get) => {
       await get()
         .refresh()
         .catch(() => undefined);
+      const cs = get().cs;
+      if (cs && cs.phase >= Phase.Voted && !cs.electionRecorded) {
+        set({ error: "Your vote is saved. Record the count to finish the election.", retry: null });
+      }
     } finally {
       set({ busy: null, digProgress: null });
     }
@@ -152,7 +158,10 @@ export const useGame = create<GameState>((set, get) => {
       if (prev?.caseNumber !== cs.caseNumber) {
         // kasus berganti (atau baru dimuat): ambil catatan pribadi dari localStorage
         const raw = (api.kind === "chain" ? localStorage:sessionStorage).getItem(keyFor(api, cs.caseNumber));
-        set({ known: raw ? (JSON.parse(raw) as Known) : emptyKnown(), file: null, checks: null });
+        const known = raw ? (JSON.parse(raw) as Known) : emptyKnown();
+        const collected = Object.values(known.cells).filter(hint => hint === 3).length;
+        set({ known, file: null, checks: null, evidence: cs.phase === Phase.Digging &&
+          Object.keys(known.cells).length === cs.digsUsed ? collected : null });
         const pending = api.pendingDig?.();
         if (pending) offerResume(pending);
         else if (cs.phase !== Phase.None) {
@@ -205,7 +214,11 @@ export const useGame = create<GameState>((set, get) => {
         set({ lastTx: r.tx, evidence: r.evidence, cs: r.state ?? get().cs });
         patch({ cells: { ...get().known.cells, [key]: r.hint } });
         api.finishDig?.();
-        toast(r.hint === 3 ? `FOUND! You now have ${r.evidence} evidence.` : `Clue: ${HINTS[r.hint].toUpperCase()} — ${["try 3+ squares away","try two squares away","check adjacent squares, including diagonals"][r.hint]}`);
+        const used = r.state?.digsUsed ?? (get().cs?.digsUsed ?? 0) + 1;
+        const next = used >= MAX_DIGS || r.evidence >= 3 ? "Chapter complete · M for Dusty Hollow" : mineNext(r.evidence);
+        toast(r.hint === 3 ? `✓ Evidence collected (${r.evidence}/3) · ${next}`
+          : used >= MAX_DIGS ? `No digs left · ${next}`
+          : `Clue: ${HINTS[r.hint].toUpperCase()} — ${["try 3+ squares away","try two squares away","check adjacent squares, including diagonals"][r.hint]}`);
       }, true);
     },
 
@@ -221,10 +234,11 @@ export const useGame = create<GameState>((set, get) => {
             "Too slow, stranger. My move was locked before you woke up.",
           ][r.result],
         }));
+        const beforeDuel = get().evidence;
         set({ lastTx: r.tx, ...(r.evidence !== undefined ? { evidence: r.evidence } : {}) });
         patch({
           duel: [...get().known.duel, { round, move, result: r.result }],
-          ...(r.finished ? { duelWon: r.won } : {}),
+          ...(r.finished ? { duelWon: r.won, beforeDuel: beforeDuel ?? undefined } : {}),
         });
         toast(["A draw!", "You won this round!", "Rusty won this round."][r.result]);
       });
@@ -233,8 +247,8 @@ export const useGame = create<GameState>((set, get) => {
     nightDeposit: () =>
       act("Night falls and the four suspects pay in", async (api) => {
         const r = await api.nightDeposit();
-        set({ lastTx: r.tx });
-        toast("All four paid into the Honest Campaign Fund. Is one of them stealing?");
+        set({ lastTx: r.tx, panel: null });
+        toast("Night complete · Press E beside one suspect to question them.");
       }),
 
     interrogate: (npc) =>
@@ -263,8 +277,10 @@ export const useGame = create<GameState>((set, get) => {
         toast(r.ok ? "News: the campaign fund is FULL." : "News: the campaign fund is SHORT. There is a thief!");
       }),
 
-    accuse: (npc) =>
-      act(`Accusing ${NPC_NAMES[npc]}`, async (api) => {
+    accuse: async (npc) => {
+      const cs = get().cs;
+      if (cs?.phase !== Phase.Nights || cs.nightsDone < 3 || cs.interrogations < 3) return;
+      return act(`Accusing ${NPC_NAMES[npc]}`, async (api) => {
         const r = await api.accuse(npc);
         set({ lastTx: r.tx, evidence: r.evidence, panel: null });
         patch({ accused: { npc, correct: r.correct } });
@@ -275,12 +291,9 @@ export const useGame = create<GameState>((set, get) => {
             ? `You were right. ${NPC_NAMES[npc]} was the Insider. That gives us two more pieces of evidence.`
             : `It was not ${NPC_NAMES[npc]}. The real Insider slipped away with the fund.`,
         });
-        toast(
-          r.correct
-            ? `Correct! ${NPC_NAMES[npc]} was the Insider. +2 evidence.`
-            : "Wrong person. The Insider got away with the fund.",
-        );
-      }),
+        toast(r.correct ? "Correct · +2 evidence" : "Wrong suspect · Evidence unchanged");
+      });
+    },
 
     acceptBribe: () =>
       act("Taking the 50 GOLD", async (api) => {
@@ -296,8 +309,10 @@ export const useGame = create<GameState>((set, get) => {
       toast("You turned down the bribe.");
     },
 
-    vote: (maize) =>
-      act("The Five Keepers open the result", async (api) => {
+    vote: async (maize) => {
+      if (get().cs?.phase !== Phase.Finale) return;
+      return act("The Five Keepers open the result", async (api) => {
+        if (get().cs?.phase !== Phase.Finale) return;
         const score = (r: { maize: number; fatwell: number }) => ({ maize: String(r.maize), fatwell: String(r.fatwell) });
         const r = await playDuring("fiveKeepers", api.vote(maize), score);
         set({ lastTx: r.tx, busy: "Filing the signed count at Town Hall" });
@@ -306,7 +321,8 @@ export const useGame = create<GameState>((set, get) => {
         rec.catch(() => undefined); // ditangani di await bawah, setelah cutscene
         await play(r.maize > r.fatwell ? "endingMaize" : "endingFatwell", score(r));
         set({ lastTx: (await rec).tx });
-      }),
+      });
+    },
 
     finishElection: () =>
       act("Opening the election result", async (api) => {
@@ -331,23 +347,9 @@ export const useGame = create<GameState>((set, get) => {
 });
 
 /** Tujuan saat ini, untuk HUD. */
-export function objective(cs: CaseState | null): string {
-  if (!cs || cs.phase === Phase.None) return "Press Start Case to open your first case.";
-  switch (cs.phase) {
-    case Phase.Digging:
-      return cs.duelRound > 0
-        ? `Chapter 2: finish the duel at the Sheriff's Office (round ${cs.duelRound + 1} of 3).`
-        : `Chapter 1: dig for evidence in Old Ruby Mine (${MAX_DIGS - cs.digsUsed} digs left). Then challenge Rusty at the Sheriff's Office in Dusty Hollow.`;
-    case Phase.Nights:
-      return cs.nightsDone < 3
-        ? `Chapter 3: in Willow Valley, enter Dr. Ada's lab to pass night ${cs.nightsDone + 1} of 3. Question one suspect each night.`
-        : "Chapter 3: the three nights are over. Enter Dr. Ada's lab to accuse the Insider.";
-    case Phase.Finale:
-      return "Finale: someone is waiting for you at the Saloon. Then vote at Town Hall.";
-    case Phase.Voted:
-      return "The election is over. Go to Town Hall for the result and the Case File.";
-    case Phase.Revealed:
-      return "Case closed. Every secret is open in the Case File.";
-  }
-  return "";
+export function objective(cs: CaseState | null, evidence: number | null): string {
+  const task = mission(cs, evidence);
+  if (task.target === "field") return "At Old Ruby Mine, red means adjacent (including diagonals), yellow means two tiles away and blue means three or more. Green means collected.";
+  const location = task.area ? { dusty: "Dusty Hollow", valley: "Willow Valley", mine: "Old Ruby Mine" }[task.area] : "";
+  return [location, task.goal, task.tip].filter(Boolean).join(" · ");
 }

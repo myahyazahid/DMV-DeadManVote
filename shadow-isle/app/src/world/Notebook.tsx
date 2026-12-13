@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { ALIBIS, objective, useGame } from "../game/store";
 import {Souvenirs} from "./Keepsakes";
-import { HINTS } from "../game/types";
+import { HINTS, mineDone } from "../game/types";
+import { duelScore } from "../game/mission";
 import { book, ezra, lead, writeNotes } from "./casebook";
 import { BALLOTS, useBallots } from "./ballots";
 import { usePlaces } from "./discover";
@@ -100,7 +101,7 @@ export function Notebook() {
           <Portrait who="kotak" size={106}/>
           <h3>Case timeline</h3>
           {["Old Ruby Mine","Sheriff's Office","Willow Valley","Election day","Case closed"].map((name,i)=>{
-            const progress=cs?.phase===1 ? Number(!!cs.duelRound || (evidence??0)>=3) : cs?.phase===4?3:cs?.phase??0;
+            const progress=cs?.phase===1 ? Number(mineDone(cs, evidence)) : cs?.phase===5 && cs.electionRecorded ? 4 : Math.min(cs?.phase??0,3);
             return <p key={name} className={i===progress?"current":""}>{i<progress?"✓":i===progress?"◆":"○"} {name}</p>;
           })}
           {cs?.phase===5&&<b className="stamp">Completed</b>}
@@ -128,15 +129,15 @@ export function Notebook() {
         {page === 0 && (
           <>
             <h3>Next lead</h3>
-            <p>{objective(cs)}</p>
+            <p>{objective(cs, evidence)}</p>
             {cs && <ol>
               <li>Ruby Mine · {cs.digsUsed} digs</li>
-              <li>Sheriff’s Office · {known.duelWon===undefined?cs.duelRound+" rounds":known.duelWon?"Won":"Lost"}</li>
-              <li>Willow Valley · {cs.nightsDone}/3 nights</li>
-              <li>Town Hall · {cs.electionRecorded?"Count complete":"Awaiting results"}</li>
+              <li>Sheriff’s Office · {known.duelWon===undefined?cs.duelRound+" rounds":duelScore(known.duel, known.duelWon).outcome}</li>
+              <li>Willow Valley · {cs.nightsDone}/3 nights · {cs.interrogations}/3 interviews</li>
+              <li>Town Hall · {cs.electionRecorded?"Count complete":cs.phase>=4?"Vote cast · Record result":"Voting ahead"}</li>
             </ol>}
             <p>
-              {evidence ?? 0} official evidence · {papers.length}/12 burned ballots · {places.length} landmarks
+              {evidence ?? "?"} case evidence · Optional collections · {papers.length}/12 burned ballots · {places.length} landmarks
             </p>
             <p>
               Press V outside to look for ink, footprints and cart tracks. Follow the tracks south from Town Hall. Look for Ezra’s
@@ -191,7 +192,8 @@ export function Notebook() {
                 return <span key={k}>{HINTS[known.cells[k]] ?? "·"}</span>;
               })}
             </div>
-            <h3>Recovered papers</h3>
+            <h3>Optional · Burned ballots</h3>
+            <p>Collect all 12 for a golden hat. They do not add case evidence or change the vote.</p>
             {!papers.length && <p>Find a burned ballot to inspect it here.</p>}
             {Object.entries(BALLOTS).map(([id, list]) =>
               list

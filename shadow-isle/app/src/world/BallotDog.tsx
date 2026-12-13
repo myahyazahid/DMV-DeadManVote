@@ -14,6 +14,8 @@ import { playerPos, useWorld, type Interactable, type LocationId } from "./store
 import { animateBeast, buildBeast } from "./toon/animals";
 
 const key = "dmv.ballot.friend";
+const followDistance = 2.6;
+const stayDistance = 4;
 const friend = () => localStorage.getItem(key) === "1";
 const spot: Interactable = {
   id: "dog",
@@ -28,7 +30,7 @@ const spot: Interactable = {
       pulse("dog");
       CALLS.dog(1);
       hearts(spot.x, playerPos.y + 1.15, spot.z);
-      useWorld.getState().showToast("Ballot is your partner. Press F near him to play fetch.");
+      useWorld.getState().showToast("Ballot · F to play fetch · R to stay or follow");
     },
   },
 };
@@ -41,6 +43,8 @@ export function BallotDog({ at, def }: { at: LocationId; def: LocationDef }) {
   const s = useRef({
     first: true,
     joined: friend(),
+    staying: false,
+    retreat: 0,
     x: 2,
     z: 10.5,
     stuck: 0,
@@ -57,7 +61,9 @@ export function BallotDog({ at, def }: { at: LocationId; def: LocationDef }) {
         w = useWorld.getState(),
         g = useGame.getState();
       if (
-        e.code !== "KeyF" ||
+        (e.code !== "KeyF" && e.code !== "KeyR") ||
+        e.ctrlKey || e.altKey || e.metaKey ||
+        (e.target as HTMLElement)?.closest?.("input,textarea,[contenteditable=true]") ||
         e.repeat ||
         !m.joined ||
         m.fetch ||
@@ -68,14 +74,23 @@ export function BallotDog({ at, def }: { at: LocationId; def: LocationDef }) {
         w.digging ||
         g.panel ||
         g.judgeOpen ||
-        g.busy ||
-        Math.hypot(m.x - playerPos.x, m.z - playerPos.z) > 3
+        g.busy
       )
         return;
       const { x, z, yaw } = playerPos;
+      if (e.code === "KeyR") {
+        m.staying = !m.staying;
+        m.retreat = m.staying ? 1.5 : 0;
+        m.stuck = 0;
+        CALLS.dog(0.7);
+        return w.showToast(m.staying ? "Ballot will wait here. Press R to call him." : "Ballot is following you.");
+      }
+      if (Math.hypot(m.x - x, m.z - z) > 3) return;
       let r = 0.25;
       for (; r <= 6; r += 0.25) if (!safe(x + r * Math.sin(yaw), z + r * Math.cos(yaw))) break;
       if (r < 2.5) return w.showToast("Face an open stretch of ground first.");
+      m.staying = false;
+      m.retreat = 0;
       m.fetch = { x: x + (r - 0.25) * Math.sin(yaw), z: z + (r - 0.25) * Math.cos(yaw), fromX: x, fromZ: z, age: 0, back: false };
       CALLS.dog(0.7);
     }
@@ -95,17 +110,17 @@ export function BallotDog({ at, def }: { at: LocationId; def: LocationDef }) {
       return;
     }
     let d = Math.hypot(m.x - x, m.z - z);
-    if (m.joined && (m.first || d > 13 || m.stuck > 2.5)) {
+    if (m.joined && !m.staying && (m.first || d > 13 || m.stuck > 2.5)) {
       for (let i = 0; i < 16; i++) {
         const a = yaw + 1.6 + i * 0.4,
-          nx = x + 1.65 * Math.sin(a),
-          nz = z + 1.65 * Math.cos(a);
+          nx = x + followDistance * Math.sin(a),
+          nz = z + followDistance * Math.cos(a);
         if (safe(nx, nz)) {
           m.x = nx;
           m.z = nz;
           m.stuck = 0;
           m.fetch = null;
-          d = 1.65;
+          d = followDistance;
           break;
         }
       }
@@ -118,10 +133,14 @@ export function BallotDog({ at, def }: { at: LocationId; def: LocationDef }) {
     const tz = chasing ? f.z : m.joined ? z : 10.5 + Math.cos(0.7 * t);
     const left = Math.hypot(tx - m.x, tz - m.z);
     let speed = 0;
-    const stop = chasing ? 0.3 : m.joined ? 1.38 : 0.18;
-    if (left > stop + .02 && (m.joined || d > 2) && (happy > 1.25 || f)) {
-      const a = Math.atan2(tx - m.x, tz - m.z);
-      const step = Math.min(left - stop, dt * (m.joined ? (left > 4 ? 9 : 5) : 1.3));
+    const stop = chasing ? 0.3 : f ? 1.38 : m.joined ? followDistance : 0.18;
+    // Only back away briefly, so walking up to a waiting dog is still possible.
+    m.retreat = d >= stayDistance - .02 ? 0 : Math.max(0, m.retreat - dt);
+    const following = !m.staying && left > stop + .02 && (m.joined || d > 2) && (happy > 1.25 || f);
+    if (m.retreat || following) {
+      const a = m.retreat ? Math.atan2(m.x - x, m.z - z) : Math.atan2(tx - m.x, tz - m.z);
+      const step = m.retreat ? Math.min(stayDistance - d, dt * 4)
+        : Math.min(left - stop, dt * (m.joined ? (left > 4 ? 9 : 5) : 1.3));
       for (const angle of [a, a + 0.58, a - 0.58, a + 1.18, a - 1.18]) {
         const nx = m.x + Math.sin(angle) * step,
           nz = m.z + Math.cos(angle) * step;
@@ -166,6 +185,7 @@ export function BallotDog({ at, def }: { at: LocationId; def: LocationDef }) {
     const w = useWorld.getState();
     const clue =
       m.joined &&
+      !m.staying &&
       !f &&
       !w.talk &&
       !w.scenic &&

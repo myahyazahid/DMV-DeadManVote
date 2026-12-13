@@ -1,3 +1,4 @@
+import { PierGate } from "../world/places/pier";
 import { useGame } from "../game/store";
 import { backdrop } from "../menu/mode";
 import { preferences } from "../menu/preferences";
@@ -120,6 +121,7 @@ export function Stage() {
       }
       if(root.userData.keeperKey)root.userData.keeperKey.visible=a.id==="fiveKeepers"&&a.shot<=["maize","rusty","ruby","pebble","tibbs"].indexOf(id);
       root.userData.lit?.(p.lit);
+      root.userData.process?.(c.t, p.lit, preferences.getState().reduced);
       root.userData.flame?.scale.set(1 + Math.sin(t * 11) * 0.08, 1 + Math.sin(t * 8.3) * 0.16 + Math.sin(t * 17) * 0.07, 1);
       if (root.userData.roll) {
         root.userData.roll.rotation.x += dt * 5;
@@ -150,7 +152,7 @@ export function Stage() {
       root.position.set(o.position.x + Math.sin(o.rotation.y) * 0.62, 0.62, o.position.z + Math.cos(o.rotation.y) * 0.62);
       root.rotation.y = o.rotation.y;
     }
-    sky.group.visible = shot.fx === "fireworks";
+    sky.group.visible = shot.fx === "fireworks" && !preferences.getState().reduced;
     if (sky.group.visible) sky.update(time.elapsedTime);
 
     if (shot.gate || isNarrating()) return;
@@ -165,6 +167,7 @@ export function Stage() {
 
       </> : <Static id={set.base} build={set.build} copy />}
       {gate && view !== "office" && <group position={[0,.08,menu.z - .62]}><DockDog maize/></group>}
+      {set.base === "pier" && !(gate && view === "office") && <PierGate counted={frame.set === "pierDay"} />}
       {active.id==="farewell"&&<DockDog maize chase={active.shot>0}/>}
       {((active.id === "endingMaize" && active.shot >= 2) || (active.id === "endingFatwell" && active.shot >= 1)) &&
         <DockDog maize={active.id === "endingMaize"} />}

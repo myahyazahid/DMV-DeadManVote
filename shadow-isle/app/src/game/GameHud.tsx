@@ -11,6 +11,7 @@ import { JudgePanel } from "./JudgePanel";
 import { GamePanels } from "./Panels";
 import { objective, useGame } from "./store";
 import { MAX_DIGS, Phase } from "./types";
+import { mission } from "./mission";
 
 function DigStatus({ step, label, since }: { step: number; label: string; since: number }) {
   const [now, setNow] = useState(Date.now);
@@ -57,20 +58,27 @@ export function GameHud({ onStart, canStart, note }: { onStart: () => void; canS
   }, []);
 
   const phase = cs?.phase ?? Phase.None;
-  const prev=useRef(phase);
-  useEffect(()=>{
-    if(prev.current!==Phase.None&&phase>prev.current){
-      foundTone();
-      useWorld.getState().showToast(phase===Phase.Revealed?"Case closed · Free roam":"Chapter complete · Journal updated");
+  const task = mission(cs, evidence, known.bribeDeclined);
+  const prev = useRef({ chapter: task.chapter, id: cs?.caseNumber });
+  useEffect(() => {
+    if (busy) return;
+    const old = prev.current;
+    prev.current = { chapter: task.chapter, id: cs?.caseNumber };
+    if (!cs || old.id !== cs.caseNumber || old.chapter === task.chapter) return;
+    foundTone();
+    // The duel and election panels show the next step alongside the score.
+    if (phase === Phase.Finale) {
+      useWorld.getState().showToast(`${known.accused?.correct ? "Correct · +2 evidence" : "Evidence unchanged"} · Chapter complete · M for Dusty Hollow`);
+    } else if (phase === Phase.Revealed) {
+      useWorld.getState().showToast("Case closed · Free roam");
     }
-    prev.current=phase;
-  },[phase]);
+  }, [busy, cs, phase, task.chapter, known.accused]);
   return (
     <>
       <Tools />
       {lens && <div className="lens-hint chrome">{nearby?.startsWith("npc-") && cs?.phase===Phase.Nights && cs.nightsDone>0 ? "T - Follow this suspect" : "Lens active"}</div>}
       <Tracker>
-        <div className="objective">{objective(cs)}</div>
+        <div className="objective">{objective(cs, evidence)}</div>
         {cs && phase !== Phase.None && (
           <div className="stats">
             Case #{cs.caseNumber} · Evidence {evidence ?? "?"} · Digs {cs.digsUsed}/{MAX_DIGS}
@@ -84,12 +92,16 @@ export function GameHud({ onStart, canStart, note }: { onStart: () => void; canS
             </button>
           )}
           {cs?.electionRecorded&&<button disabled={!!busy} onClick={()=>void play("farewell")}>Sail away · Credits</button>}
-          {phase >= Phase.Voted && (
+          {phase >= Phase.Voted && !cs?.electionRecorded && (
+            <button disabled={!!busy} onClick={() => void useGame.getState().finishElection()}>Record result</button>
+          )}
+          {cs?.electionRecorded && (
             <button className="ghost" disabled={!!busy} onClick={() => (file ? setPanel("file") : reveal())}>
-              Case File
+              {phase === Phase.Revealed ? "Case File" : "Open the Case File"}
             </button>
           )}
         </div>
+        {cs?.electionRecorded && phase === Phase.Voted && <div className="handle">Opening the file makes the case secrets public.</div>}
         {note && <div className="handle">{note}</div>}
         {lastTx && api?.kind === "chain" && lastTx.seconds > 0 && (
           <a className="handle" href={`${EXPLORER}/tx/${lastTx.hash}`} target="_blank" rel="noreferrer">
@@ -109,7 +121,7 @@ export function GameHud({ onStart, canStart, note }: { onStart: () => void; canS
       )}
       {error && !busy && (
         <div className="hud-error" role="alert">
-          <strong>{pending ? `Checking square (${pending.x},${pending.y})` : "That did not go through"}</strong>
+          <strong>{pending ? `Checking square (${pending.x},${pending.y})` : cs && phase >= Phase.Voted && !cs.electionRecorded ? "Vote saved · Count pending" : "That did not go through"}</strong>
           <p>{error}</p>
           {pending?.hash && <p><a href={`${EXPLORER}/tx/${pending.hash}`} target="_blank" rel="noreferrer">View transaction ↗</a></p>}
           {retry && <button onClick={retry}>{pending ? "Check result" : "Try again"}</button>}

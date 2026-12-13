@@ -27,12 +27,18 @@ main.wide .world { margin:0; min-height:0; border-radius:0; }
 .mission-toggle small { display:block; color:var(--brass); font:800 10px/1.4 system-ui; text-transform:uppercase; letter-spacing:1.6px; }
 .mission-toggle small i { float:right; margin-left:18px; font-style:normal; }
 .mission-toggle strong { display:block; margin-top:4px; }
-.mission .evidence { display:flex; gap:6px; align-items:center; margin-top:7px; font:600 11px system-ui; }
-.evidence em { font-style:normal; margin-left:auto; padding-left:7px; color:#f5dcb9; }
-.evidence i { width:8px; height:8px; border:1px solid #ffdc92; transform:rotate(45deg); }
-.evidence i[data-found=true] { background:var(--brass); box-shadow:0 0 6px #ffbc55; }
-.mission[data-compact=true]:not(:hover,:focus-within) .evidence,
-.hud-frame[data-mode=running] .mission :is(.evidence,.mission-detail) {display:none}
+.mission .evidence { display:block; margin-top:6px; font:650 12px/1.4 system-ui; color:#ffda96; }
+.mission .side-goal { display:block; margin-top:6px; color:#a8dcff; font:600 12px/1.4 system-ui; }
+.mission-steps { list-style:none; padding:0; margin:0 0 10px; font:600 13px/1.4 system-ui; }
+.mission-steps li { display:flex; gap:7px; padding:4px 6px; align-items:baseline; color:#206443; }
+.mission-steps li span { width:16px; flex:none; text-align:center; }
+.mission-steps li[aria-current] { background:#ffdc89; color:#442607; border-radius:6px; }
+.mission-steps li[aria-current] ~ li { color:#725e50; font-weight:500; }
+.decision { background:#ffedc7; padding:12px 16px; border-left:4px solid #ad6125; border-radius:8px; }
+.decision h3 { margin:0; }
+.mission .mission-tip { display:block; margin-top:6px; font:500 12px/1.4 system-ui; color:#ffe1af; }
+.hud-frame[data-mode=running] .mission:not(:has(.mission-detail)) .mission-tip {display:none}
+.hud-frame .mission:has(.mission-detail) { z-index:4; max-height:calc(100dvh - 2 * var(--edge)); overflow:auto; }
 .mission-detail { padding:12px; background:var(--paper); color:var(--ink); border-radius:0 0 10px 0; font-size:14px; max-height:48vh; overflow:auto; }
 .mission-detail .stats { margin:7px 0; color:var(--mute); font-size:13px; }
 .mission-detail button { font-size:13px; min-height:32px; padding:6px 10px; }

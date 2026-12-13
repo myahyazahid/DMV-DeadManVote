@@ -4,7 +4,7 @@ import { toggleNarration, useNarration } from "../audio/narration";
 import { sfx, toggleSound, useSound } from "../audio/sound";
 import { begin, openingSeen, useCutscene } from "../cutscene/store";
 import { useGame } from "../game/store";
-import { Phase } from "../game/types";
+import { mineDone, Phase } from "../game/types";
 import { chooseQuality, presets, useLightMode } from "../world/quality";
 import { useReady } from "../world/warm";
 import { changeMode, DEMO, deployed, pendingStart } from "./mode";
@@ -51,7 +51,8 @@ export function Settings() {
 
 export function Guide() {
   return <>
-    <p>As Kotak, follow the trail of a stolen ballot box. Start at Old Ruby Mine and find three pieces of evidence.</p>
+    <p>As Kotak, search Old Ruby Mine for 3 evidence boxes in 12 digs. Click the mission card for your checklist. Yellow marks the main lead, blue marks optional activities, and ✓ means completed.</p>
+    <p>Finish three rounds with Rusty, interview one suspect per night in Willow Valley, then vote at Town Hall. Burned ballots are optional collectibles.</p>
     <dl>
       <dt>W A S D</dt><dd>Move. Hold Shift to sprint or X to walk.</dd>
       <dt>Mouse</dt><dd>Click to capture. Orbit freely, scroll to zoom.</dd>
@@ -88,7 +89,9 @@ export function Title({ name, tagline }: { name: string; tagline: string }) {
   const restoring = !cs && (DEMO || !!api || !!localStorage.getItem("shadowisle.burner.v1"));
   const phase = cs?.phase ?? Phase.None;
   const saved = phase !== Phase.None;
-  const chapter = phase === Phase.Digging && cs?.duelRound ? "Sheriff's office"
+  const evidence = useGame(s => s.evidence);
+  const chapter = cs?.phase === Phase.Digging && mineDone(cs, evidence) ? "Sheriff's office"
+    : cs?.phase === Phase.Voted && cs.electionRecorded ? "Case File"
     : ["", "Old Ruby Mine", "Investigation", "Election day", "Ballots cast", "Free roam"][phase];
   const seen = openingSeen();
   const resume = useCutscene(s => !!s.active?.vars.resume);
@@ -124,6 +127,7 @@ export function Title({ name, tagline }: { name: string; tagline: string }) {
       <div className="title-brand">
         <h2 aria-label={name}><b>{short}</b><span>{long}</span></h2>
         <p>{tagline}</p>
+        <div className="zama-credit"><strong>ZAMA FHE</strong></div>
       </div>
       <nav aria-label="Main menu">
         {saved && <small>Case #{cs?.caseNumber} · {chapter}</small>}

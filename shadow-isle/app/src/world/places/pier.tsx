@@ -1,4 +1,5 @@
 // Foggy Pier: dermaga yang tidak pernah jadi, mercusuar, dan kampung nelayan. Bagian intinya juga latar cutscene.
+import { cargo, festival } from "../toon/zama";
 import { useMemo } from "react";
 import * as T from "three";
 import { CALLS, foghorn, sfx, splash } from "../../audio/sound";
@@ -31,11 +32,11 @@ export function buildPier(g: T.Group) {
     M(g, box(2.6, 0.1, 0.5, 0.03), flat(["#c98f56", "#bb8148", "#d19a62"][i % 3]), [0, 0.02, 1.4 + i * 0.55], [0, i > 17 ? Math.sin(i * 3) * 0.07 : 0, 0]);
   }
   for (const z of [2, 5, 8, 11, 14]) for (const s of [-1, 1]) M(g, lathe([[0, -0.8], [0.15, -0.8], [0.13, 0.6], [0.06, 0.72], [0, 0.72]], { seg: 12, n: 10 }), flat("#7a4a2b"), [s * 1.35, 0, z]);
-  // spanduk Fatwell
+  // Gerbang dermaga
   for (const s of [-1, 1]) P.post(g, s * 3.3, -1.6, 4.2);
-  P.signBoard(g, "FATWELL: STABLE. SAFE. FOREVER.", 6.4, [0, 3.5, -1.5], { ink: "#fff3d6", bg: "#b3263e", edge: "#7a1a2a" });
   P.bunting(g, [-3.3, 4.2, -1.6], [-9, 2.8, -3.4], 0.4);
   P.bunting(g, [3.3, 4.2, -1.6], [9, 2.8, -3.4], 0.4);
+  cargo(g);
   P.crate(g, -3.4, 0, 0.9);
   P.crate(g, -4.3, -0.4, 0.75);
   P.crate(g, -3.5, 0.05, 0.6, 0.9, 0.7);
@@ -47,6 +48,19 @@ export function buildPier(g: T.Group) {
   for (const [x, z, s] of TREES) P.tree(g, x, z, { s, leaf: "#6fa85a" });
   buttes(g, PIER_BUTTES, "#dc9768", "#ecb283");
 }
+export function pierGate(g: T.Group, counted: boolean) {
+  if (counted) {
+    P.signBoard(g, "ZAMA FHE", 6.4, [0, 3.5, -1.5], { ink: "#ffda84", bg: "#21514e", edge: "#7f4c2d" });
+    festival(g, true);
+  } else {
+    P.signBoard(g, "FATWELL: STABLE. SAFE. FOREVER.", 6.4, [0, 3.5, -1.5], { ink: "#fff3d6", bg: "#b3263e", edge: "#7a1a2a" });
+  }
+}
+
+export function PierGate({ counted }: { counted: boolean }) {
+  return <Static id={counted ? "pier-counted" : "pier-campaign"} build={g => pierGate(g, counted)} copy />;
+}
+
 function buildVillage(g: T.Group) {
   P.path(g, [[0, 1], [0, -6], [0, -18.5]], 2.6, "#dcb987", 0.014);
   P.path(g, [[-26, -7], [-10, -5], [0, -5.4], [12, -5], [27, -11]], 2.2, "#dcb987", 0.016);
@@ -163,13 +177,13 @@ const pets: Pet[] = [
 import {useGame} from "../../game/store";
 function Repairs(){
  const cs=useGame(s=>s.cs);
- if(!cs?.electionRecorded)return null;
+ if(!cs?.electionRecorded)return <PierGate counted={false}/>;
  const built=cs.maizeVotes>cs.fatwellVotes;
- return <Static id={"dock-election-"+built} build={g=>{
+ return <><PierGate counted/><Static id={"dock-election-"+built} build={g=>{
    if(built){
      for(let i=0;i<8;i++)M(g, box(3,.15,.44),flat("#bd8655"),[0,-.08,12.2+i*.46]);
    }else B.billboard(g,5,-1,-.6,"FATWELL","Future site of the future pier");
- }}/>;
+ }}/></>;
 }
 export const pier = explore({
   sky: ["#8ec4d8", "#ffe9cc"],

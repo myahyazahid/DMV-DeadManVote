@@ -1,4 +1,7 @@
 // Willow Valley: lab Dr. Ada dan empat tersangka (dipakai juga oleh cutscene), pertanian Granny Maize, kolam, dan padang seberang sungai.
+import { workshop } from "../toon/zama";
+import { engine } from "../toon/engine";
+import { preferences } from "../../menu/preferences";
 import { Group } from "three";
 import { CALLS, sfx, splash } from "../../audio/sound";
 import { useGame } from "../../game/store";
@@ -31,7 +34,7 @@ const CORN = [-27, -5.4, -17.6, 2.4] as const;
 const rows = (x: number, z: number) => Math.abs(x + 23) < 0.75 || Math.abs(z + 0.6) < 1.05; // lorong menuju orang-orangan sawah
 
 const core: Collider[] = [
-  spot(-7, -7, 8, 6),
+  spot(-7, -7, 8, 6), spot(...workshop,1.2,2.05),
   spot(7, -8.2, 8.6, 0.4),
   spot(7, -6.2, 7, 0.8), // barisan 4 NPC
   spot(-12.6, -4.2, 0.95, 1, 0.98), spot(-12.4, -4.4, 0.9, 0.9, 1.84), // jerami bertumpuk
@@ -118,7 +121,12 @@ export const NPCS: { name: string; who: CastId; idle: string[] }[] = [
 function Suspects() {
   const clues = useGame((s) => s.known.clues);
   const tail=book(s=>s.tail);
-  return NPCS.map((n, i) => tail===i? null : <Npc key={n.name} p={{ id: `npc-${i}`, who: n.who, name: n.name, x: 4 + i * 2, z: -6.2 }} nervous={clues.filter((c) => c.npc === i).at(-1)?.nervous} />);
+  return NPCS.map((n, i) => {
+    if (tail === i) return null;
+    const last = clues.filter(c => c.npc === i).at(-1);
+    return <Npc key={n.name} p={{ id: `npc-${i}`, who: n.who, name: last ? `✓ ${n.name}` : n.name,
+      x: 4 + i * 2, z: -6.2 }} nervous={last?.nervous} />;
+  });
 }
 
 const ADA: Person = { id: "lab", who: "ada", name: "Dr. Ada", x: -4.2, z: -2.9, rot: 0.3 };
@@ -187,13 +195,17 @@ export const valley = explore({
     { kind: "flyingGull", n: 2, x: 4, z: 13, y: 11, r: 15 },
   ],
   interactables: [
+    read("quill-engine", "Inspect the Zama FHE machine", ...workshop, [
+      "Quill Engine · Demonstration. A sealed ballot goes in. The gold sparks represent encrypted numbers.",
+      "Zama FHE lets the machine add those numbers while they stay encrypted. The keepers open only the final totals.",
+    ], 2.15),
     {
       id: "lab", label: "Enter Dr. Ada's lab", x: -6.2, z: -2.8, radius: 2.2,
       action: {
         kind: "talk", who: "ada", name: "Dr. Ada",
         lines: (p) =>
           p === Phase.None || p === Phase.Digging
-            ? ["Shadow Ink: you can count it, but you cannot read it.", "Bring me evidence and beat the Sheriff first. Then we hunt the Insider, right here in my lab."]
+            ? ["Shadow Ink: you can count it, but you cannot read it.", "Finish all three rounds with Sheriff Rusty. Win, lose or draw, come back here to hunt the Insider."]
             : p===Phase.Finale ? ["The ink is dry. All we need now is a town brave enough to use it."] : ["The ink works, detective. The whole island voted, and not one ballot was opened.", "I may even comb my hair to celebrate."],
       },
     },
@@ -232,6 +244,15 @@ export const valley = explore({
       <Static id="valley" build={buildValley} />
       <Static id="valley-farm" build={buildFarm} />
       <Static id="valley-east" build={buildEastSide} />
+      <Moving make={engine} at={[workshop[0],0,workshop[1]]} move={(o,t) => {
+        o.rotation.y = -Math.PI / 2;
+        o.scale.setScalar(.84);
+        const machine = o.children[0];
+        const step = t % 10;
+        const keys = Math.min(5, Math.max(0, Math.floor(step)-2));
+        machine.userData.lit(keys);
+        machine.userData.process(step, keys, preferences.getState().reduced);
+      }} />
       <Suspects />
       {APPLES.map(([x,z],i)=><Moving key={x} make={appleTrees[i]} at={[x,0,z]} move={o=>{
         const u=since("tree-"+x);

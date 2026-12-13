@@ -15,7 +15,8 @@ import { Stage } from "../cutscene/Stage";
 import { isPlaying, useCutscene } from "../cutscene/store";
 import { timeline } from "../cutscene/timeline";
 import { useGame } from "../game/store";
-import { Phase } from "../game/types";
+import { HINTS, mineDone, Phase } from "../game/types";
+import { ZamaCoins } from "./Keepsakes";
 import { Ballots } from "./ballots";
 import { Npc } from "./Character";
 import { Critter, Flock } from "./Critter";
@@ -128,6 +129,7 @@ function Town({ at, hidden }: { at: LocationId; hidden: boolean }) {
           <Station id={at} />
           <Life at={at} upto={n} />
           <Ballots at={at} />
+          {!hidden && <ZamaCoins at={at} />}
         </>
       )}
     </group>
@@ -369,6 +371,36 @@ function Hud() {
   const focused = useLook(s => s.focused);
   const location = useWorld((s) => s.location);
   const nearby = useWorld((s) => s.nearby);
+  const actionStatus = useGame(s => {
+    const a = nearby?.action;
+    const cs = s.cs;
+    if (nearby && cs) {
+      if (nearby.id.startsWith("npc-") && a?.kind === "talk") {
+        if (cs.phase !== Phase.Nights) return "E · Talk to " + a.name;
+        const last = s.known.clues.filter(c => "npc-" + c.npc === nearby.id).at(-1);
+        const status = last ? `✓ Interviewed on night ${last.night} · ` : "";
+        if (cs.interrogations >= cs.nightsDone) return status + "Visit Dr. Ada’s lab";
+        return status + `E · Question ${a.name}${last ? " again" : ""}`;
+      }
+      if (nearby.id === "townhall") {
+        if (cs.phase < Phase.Finale) return "🔒 Voting opens after the investigation";
+        if (cs.phase >= Phase.Voted) return cs.electionRecorded ? "E · View election results" : "E · Record election result";
+        return "E · Vote at Town Hall";
+      }
+      if (nearby.id === "saloon") {
+        if (cs.phase < Phase.Finale) return "🔒 Optional offer on election day";
+        return cs.phase === Phase.Finale && !cs.bribeTaken && !s.known.bribeDeclined
+          ? "E · Optional Saloon offer" : "Saloon offer closed";
+      }
+      if (nearby.id === "sheriff" && cs.phase > Phase.Digging) return "✓ Duel finished · E to talk to Rusty";
+    }
+    if (a?.kind !== "dig" || !s.cs) return null;
+    if (s.cs.phase !== Phase.Digging) return "Dig site closed";
+    if (mineDone(s.cs, s.evidence)) return "M · Travel to Dusty Hollow";
+    const hint = s.known.cells[`${a.x},${a.y}`];
+    if (hint === 3) return "✓ Evidence collected · Try another brown tile";
+    return hint === undefined ? null : `Already dug · ${HINTS[hint]} · N for clues`;
+  });
   const [hideDogHint, setHideDogHint] = useState(false);
   useEffect(() => {
     setHideDogHint(false);
@@ -389,7 +421,7 @@ function Hud() {
       </button>
       {nearby && !mapOpen && !talk && !(nearby.id === "dog" && hideDogHint) && (
         <div className="hud-prompt" data-focused={focused} key={nearby.id}>
-          <kbd>E</kbd> {nearby.label} {hasRoom(nearby.id)&&<><kbd>I</kbd> Inside</>}
+          {actionStatus ?? <><kbd>E</kbd> {nearby.label}</>} {hasRoom(nearby.id)&&<><kbd>I</kbd> Inside</>}
         </div>
       )}
       {toast && !talk && <div key={toast} className="hud-toast" role="status">{toast}</div>}

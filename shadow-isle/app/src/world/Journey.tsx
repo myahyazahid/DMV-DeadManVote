@@ -2,6 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { Group, Mesh, SphereGeometry } from "three";
 import { CALLS, foghorn, footstep, sfx, splash, trainWhistle } from "../audio/sound";
+import { collection } from "./Keepsakes";
 import { hasAllBallots, useBallots } from "./ballots";
 import { LOCATIONS, playerPos, useWorld, type LocationId } from "./store";
 import { routes, type Trip } from "./routes";
@@ -52,7 +53,7 @@ function makeSet(id: LocationId) {
 // Kendaraan yang datang tetap di tempat saat kendali kembali ke pemain.
 const scenes = new Map<LocationId, ReturnType<typeof makeSet>>();
 const stations = new Map<LocationId, Group>();
-const riders = new Map<boolean, ReturnType<typeof buildCharacter>>();
+const riders = new Map<string, ReturnType<typeof buildCharacter>>();
 export function Station({ id }: { id: LocationId }) {
   if (!stations.has(id)) stations.set(id, station(id));
   if (!scenes.has(id)) scenes.set(id, makeSet(id));
@@ -71,8 +72,10 @@ export function Journey({ trip, overlay }: { trip: Trip } & Overlay) {
   if (!scenes.has(id)) scenes.set(id, makeSet(id));
   const { root, ride, particles } = scenes.get(id)!;
   const gold = useBallots((s) => hasAllBallots(s.found));
-  if (!riders.has(gold)) riders.set(gold, buildCharacter(gold ? "goldie" : "kotak"));
-  const rider = riders.get(gold)!;
+  const hat = collection(s => s.hat);
+  const who = hat === "zama" || hat === "juniper" || hat === "plum" ? hat : gold ? "goldie" : "kotak";
+  if (!riders.has(who)) riders.set(who, buildCharacter(who));
+  const rider = riders.get(who)!;
   const def = LOCATION_DEFS[id];
   const { park: [px, pz], arrival: [ax, az], length: approach } = routes[id];
   const [height, back] = def.view ?? [3.1, 8.6];

@@ -1,41 +1,19 @@
 ﻿import { useEffect, useState } from "react";
 import { sfx } from "../audio/sound";
 import { useGame } from "../game/store";
-import { MAX_DIGS, Phase } from "../game/types";
+import { mission } from "../game/mission";
+import { LOCATIONS, useWorld } from "../world/store";
 import { book } from "../world/casebook";
 
-function useMission(): [string, string] {
-  const cs = useGame(s => s.cs);
-  const count = useGame(s => s.evidence);
-  const declined = useGame(s => s.known.bribeDeclined);
-  switch (cs?.phase) {
-    case Phase.Digging:
-      if (cs.duelRound || cs.digsUsed >= MAX_DIGS || (count ?? 0) >= 3)
-        return ["Chapter 02", "Meet Rusty at the sheriff’s office"];
-      return ["Chapter 01", "Search Old Ruby Mine"];
-    case Phase.Nights:
-      return ["Chapter 03", cs.interrogations < cs.nightsDone ? "Question a suspect in Willow Valley"
-        : cs.nightsDone < 3 ? "Visit Dr. Ada’s lab" : "Name the insider at the lab"];
-    case Phase.Finale: return ["Election day", cs.bribeTaken || declined ? "Vote at Town Hall" : "Visit the saloon"];
-    case Phase.Voted: return ["Results", "Return to Town Hall"];
-    case Phase.Revealed: return ["Case closed", "Explore Shadow Isle"];
-    default: return ["Shadow Isle", "Open your first case"];
-  }
-}
-
 export function Tracker({ children }: {children: React.ReactNode}) {
-  const [chapter, goal] = useMission();
   const cs = useGame(s => s.cs);
   const demo = useGame(s => s.api?.kind === "demo");
   const count = useGame(s => s.evidence);
   const [open, set] = useState(false);
-  const [compact, fold] = useState(false);
-  const digging = cs?.phase === Phase.Digging && !cs.duelRound;
-  useEffect(() => {
-    fold(false);
-    const id = setTimeout(() => fold(true), 7500);
-    return () => clearTimeout(id);
-  }, [goal, count, cs?.digsUsed]);
+  const here = useWorld(s => s.location);
+  const declined = useGame(s => s.known.bribeDeclined);
+  const task = mission(cs, count, declined);
+  const away = task.area && here !== task.area ? LOCATIONS[task.area].name : null;
   useEffect(() => {
     if (!open) return;
     const close = (e: KeyboardEvent) => { if (e.key === "Escape") set(false); };
@@ -46,18 +24,22 @@ export function Tracker({ children }: {children: React.ReactNode}) {
     addEventListener("keydown",close);
     return () => {removeEventListener("keydown",close); removeEventListener("pointerdown", outside);};
   }, [open]);
-  return <div className="mission chrome" data-compact={compact && !!cs?.phase && !open}
-    >
+  return <div className="mission chrome">
     <button className="mission-toggle" aria-expanded={open} onClick={() => {set(!open); sfx("page");}}>
-      <small>{chapter} · {demo ? "Demo" : "Sepolia"} <i>{open ? "−" : "+"}</i></small>
-      <strong>{goal}</strong>
-      {digging && <span className="evidence" key={count}>
-        {[1,2,3].map(n => <i key={n} data-found={(count ?? 0)>=n}/>)}
-        {count ?? "?"}/3 evidence
-        <em>{MAX_DIGS-cs.digsUsed} digs left</em>
-      </span>}
+      <small>{task.chapter} · {demo ? "Demo" : "Sepolia"} <i>{open ? "−" : "+"}</i></small>
+      <strong aria-live="polite">{away ? "M · Travel to " + away : task.goal}</strong>
+      {task.progress && <span className="evidence">{task.progress}</span>}
+      <span className="mission-tip">{away ? task.goal : task.tip}</span>
+      {task.optional && <span className="side-goal">◆ Optional · {task.optional}</span>}
     </button>
-    {open && <div className="mission-detail">{children}</div>}
+    {open && <div className="mission-detail">
+      <ol className="mission-steps">
+        {task.steps.map((step, i) => <li key={step} aria-current={i === task.current ? "step" : undefined}>
+          <span aria-hidden="true">{i < task.current ? "✓" : i === task.current ? "➜" : "🔒"}</span>{step}
+        </li>)}
+      </ol>
+      {children}
+    </div>}
   </div>;
 }
 

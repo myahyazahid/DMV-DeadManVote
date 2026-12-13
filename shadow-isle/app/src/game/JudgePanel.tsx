@@ -6,6 +6,7 @@ import { zeroHash, type Hex } from "viem";
 import { EXPLORER } from "../config";
 import { isPlaying } from "../cutscene/store";
 import { useGame, type Known } from "./store";
+import { duelScore } from "./mission";
 import { NPC_NAMES, Phase, type CaseFile, type CaseState } from "./types";
 
 const CLUES = ["cold", "warm", "hot", "FOUND"];
@@ -62,7 +63,7 @@ function rowsFor(cs: CaseState, known: Known, file: CaseFile | null, evidence: n
     },
     {
       name: "Duel outcome", access:"you", handles:[h.duelWon],
-      you:known.duelWon === undefined ? "Not saved here" : known.duelWon ? "Won" : "Lost",
+      you:known.duelWon === undefined ? "Not saved here" : duelScore(known.duel, known.duelWon).outcome,
       why:"everyone could see your result.",
     },
     {

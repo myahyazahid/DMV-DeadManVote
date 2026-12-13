@@ -7,6 +7,8 @@ import {usePlaces,PLACE_TOTAL} from "../world/discover";
 import {useBallots,BALLOT_TOTAL} from "../world/ballots";
 import {book} from "../world/casebook";
 import {useGoal,drawBase} from "../world/Guide";
+import {useGame} from "../game/store";
+import {Phase} from "../game/types";
 import {Toolkit,Zoom} from "./Toolkit";
 import {waypoint} from "./waypoint";
 import {preferences} from "./preferences";
@@ -43,6 +45,8 @@ function Regional({id}:{id:LocationId}){
   const talks=book(s=>s.notes.talks);
   const pin=waypoint(s=>s.pin);
   const goal=useGoal(true);
+  const offer=useGame(s=>s.cs?.phase===Phase.Finale && !s.cs.bribeTaken && !s.known.bribeDeclined);
+  const clues=useGame(s=>s.known.clues);
   const here=useWorld(s=>s.location);
   const [label,show]=useState("Click the terrain to drop a violet pin.");
   const start=useRef([0,0]);
@@ -63,8 +67,13 @@ function Regional({id}:{id:LocationId}){
         waypoint.setState({pin:{at:id,x:x+w*(e.clientX-r.left)/r.width,z:z+h*(e.clientY-r.top)/r.height}});
         show("Waypoint saved · Violet dot on your compass");sfx("stamp");
       }}>
-      {def.interactables.filter(i=>i.action.kind==="travel"||i.action.kind==="door"||i.action.kind==="talk"&&i.action.who&&talks?.[i.action.who]).map(i=>
-        <button key={i.id} style={pos(i)} title={i.label} onClick={()=>show(i.label)}>{i.action.kind==="talk"?"●":"▪"}</button>)}
+      {def.interactables.filter(i=>i.action.kind==="travel"||i.action.kind==="door"||i.id.startsWith("npc-")||i.action.kind==="talk"&&i.action.who&&talks?.[i.action.who]).map(i=>{
+        const side = offer && i.id === "saloon";
+        const interviewed = clues.some(c => i.id === "npc-" + c.npc);
+        const text = side ? "Optional · Saloon offer before voting" : interviewed ? i.label + " · Interviewed" : i.label;
+        return <button key={i.id} style={{...pos(i),color:side?"#1459a1":interviewed?"#146341":undefined}}
+          title={text} aria-label={text} onClick={()=>show(text)}>{side?"◆":interviewed?"✓":i.action.kind==="talk"?"●":"▪"}</button>;
+      })}
       {def.landmarks.map(l=><button key={l.id} style={pos(l)} title={seen.includes(l.id)?l.name:"Undiscovered"} onClick={()=>show(seen.includes(l.id)?l.name:"Undiscovered landmark")}>{seen.includes(l.id)?"◆":"?"}</button>)}
       {goal?.at===id&&<b style={pos(goal)}>★</b>}
       {here===id&&<b style={{...pos(playerPos),color:"#b82620"}}>▲</b>}

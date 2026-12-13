@@ -520,6 +520,8 @@ export const CUTSCENES = {
         dur: 4.6,
         cam: [[-8, 3.6, 12], [0, 1.6, 0]],
         to: [[-10, 4.6, 15], [0, 2.0, 0]],
+        fx: "fireworks",
+        sfx: [["cheer", 0], ["fireworks", 0.3]],
         actors: { fatwell: { mode: "wave" } },
         line: { voice: "thinking", text: "{fatwell} votes to {maize}. The wrong man, perhaps. But the first honest count in twenty-eight years." },
       },

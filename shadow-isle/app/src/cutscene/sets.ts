@@ -1,3 +1,5 @@
+import { engine, key } from "../world/toon/engine";
+export { key };
 // Latar dan properti khusus cutscene. Dusty Hollow dan Willow Valley memakai latar yang sama dengan gameplay.
 import * as T from "three";
 import { buildDusty, buildPier, buildValley, LOCATION_DEFS } from "../world/locations";
@@ -31,49 +33,6 @@ export const SETS = {
 export type SetId = keyof typeof SETS;
 
 // ---------------------------------------------------------------- properti bergerak
-/** Quill Engine: mesin hitung kuningan dengan lima lubang kunci. */
-function engine() {
-  const g = new T.Group();
-  const body = new T.Group();
-  const brass = metal("#d9a441", 0.35);
-  M(body, box(2.3, 0.3, 1.3, 0.08), flat("#54321d"), [0, 0.15, 0]);
-  M(body, box(2.0, 1.15, 1.0, 0.14), flat("#7a4a2b"), [0, 0.85, 0]);
-  M(body, box(1.8, 0.3, 0.1, 0.04), brass, [0, 0.62, 0.5]);
-  M(body, lathe([[0, 0], [0.62, 0], [0.6, 0.12], [0.42, 0.46], [0.16, 0.66], [0, 0.68]], { seg: 28 }), brass, [0, 1.42, 0]);
-  M(body, blob(0.1, [], [1, 1, 1], 4), metal("#fff0b0"), [0, 2.16, 0]);
-  M(body, box(0.9, 0.07, 0.2, 0.03), flat("#1c100a"), [0, 1.43, 0.36]);
-  for (const s of [-1, 1]) M(body, torus(0.3, 0.06, 8, 24), brass, [s * 1.06, 0.95, 0], [0, PI / 2, 0]);
-  g.add(bake(body));
-  const lights: T.Mesh[] = [];
-  const keys: T.Object3D[] = [];
-  for (let i = 0; i < 5; i++) {
-    const x = (i - 2) * 0.36;
-    lights.push(noCast(M(g, sphere(0.085, 16, 12), glow("#3a2318"), [x, 1.08, 0.52])));
-    const k = key();
-    k.position.set(x, 0.62, 0.64);
-    k.scale.setScalar(0.62);
-    k.rotation.y = PI / 2;
-    k.visible = false;
-    g.add(k);
-    keys.push(k);
-  }
-  g.userData.lit = (n: number) => {
-    lights.forEach((l, i) => (l.material = i < n ? glow("#7dffa6") : glow("#3a2318")));
-    keys.forEach((k, i) => (k.visible = i < n));
-  };
-  g.userData.lit(0);
-  return g;
-}
-
-export function key() {
-  const g = new T.Group();
-  const m = metal("#ffd257", 0.25);
-  M(g, torus(0.17, 0.05, 10, 24), m, [0, 0, 0.3], [0, PI / 2, 0]);
-  M(g, cylinder(0.04, 0.04, 0.5, 10), m, [0, 0, -0.08], [PI / 2, 0, 0]);
-  for (const z of [-0.2, -0.3]) M(g, box(0.05, 0.14, 0.05, 0.01), m, [0, -0.09, z]);
-  return bake(g);
-}
-
 /** Lima pecahan kunci yang melayang berputar. */
 function keys() {
   const g = new T.Group();
@@ -137,41 +96,4 @@ export const PROPS = { graves, bonfire, ballot, ship, engine, keys, tumbleweed, 
 export type PropId = keyof typeof PROPS;
 export const isProp = (id: string): id is PropId => id in PROPS;
 
-/** Wadah untuk semua kembang api satu adegan: titik-titik yang meledak bergantian. */
-export function fireworks() {
-  const BURSTS = 5;
-  const N = 70;
-  const geo = new T.BufferGeometry();
-  const pos = new Float32Array(BURSTS * N * 3);
-  const col = new Float32Array(BURSTS * N * 3);
-  const dirs: T.Vector3[] = [];
-  const r = random(11);
-  const palette = ["#ffd257", "#ff7a5c", "#7de0ff", "#b6ff8a", "#ff9ad5"].map((c) => new T.Color(c));
-  for (let i = 0; i < BURSTS * N; i++) dirs.push(V(r() - 0.5, r() - 0.5, r() - 0.5).normalize().multiplyScalar(2.6 + r() * 1.2));
-  geo.setAttribute("position", new T.BufferAttribute(pos, 3));
-  geo.setAttribute("color", new T.BufferAttribute(col, 3));
-  const points = new T.Points(geo, new T.PointsMaterial({ size: 0.26, vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }));
-  points.frustumCulled = false;
-  const group = G(new T.Group());
-  group.add(points);
-  const update = (t: number) => {
-    for (let b = 0; b < BURSTS; b++) {
-      const u = ((t + b * 0.43) / 2.1) % 1;
-      const turn = Math.floor((t + b * 0.43) / 2.1);
-      const cx = Math.sin(b * 2.4 + turn * 1.7) * 8;
-      const cy = 9 + ((b * 3 + turn * 2) % 5);
-      const k = 1 - (1 - u) ** 3;
-      const fade = (1 - u) ** 1.4;
-      const c = palette[(b + turn) % palette.length];
-      for (let i = 0; i < N; i++) {
-        const d = dirs[b * N + i];
-        const j = (b * N + i) * 3;
-        pos.set([cx + d.x * k, cy + d.y * k - u * u * 1.6, -15 + d.z * k], j);
-        col.set([c.r * fade, c.g * fade, c.b * fade], j);
-      }
-    }
-    geo.attributes.position.needsUpdate = true;
-    geo.attributes.color.needsUpdate = true;
-  };
-  return { group, update };
-}
+export { fireworks } from "../world/toon/fireworks";

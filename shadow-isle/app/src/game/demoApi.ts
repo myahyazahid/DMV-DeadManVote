@@ -200,8 +200,9 @@ export function createDemoApi(delayMs = 600, storage?:Storage): GameApi {
       return { tx: await tx() };
     },
     async reveal() {
-      const t = s.phase === Phase.Revealed ? { hash: zeroHash, seconds: 0 } : await tx();
+      const alreadyRevealed = s.phase === Phase.Revealed;
       s.phase = Phase.Revealed;
+      const t = alreadyRevealed ? { hash: zeroHash, seconds: 0 } : await tx();
       const file: CaseFile = {
         evidenceSpots: s.ev,
         npcMoves: s.npcMoves,

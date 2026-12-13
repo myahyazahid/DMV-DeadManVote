@@ -1,4 +1,5 @@
 // Benda-benda untuk menghidupkan peta: kemah, kuburan, kincir, mercusuar, perahu, dan benda yang bisa disentuh.
+import { banner } from "./zama";
 import * as T from "three";
 import { G, M, V, bake, blob, extrude, flat, glow, lathe, metal, noCast, random, rrect, tube, box, capsule, cylinder, torus } from "./geo";
 import { crate, fence, post, rock, signBoard } from "./props";
@@ -386,6 +387,7 @@ export function ship() {
   M(g, cylinder(0.07, 0.1, 4.6, 10), flat("#7a4a2b"), [0, 3.2, -1.4]);
   M(g, tube([V(0, 5.3, -1.4), V(0.2, 3.4, -2.9), V(0, 1.2, -4)], 0.02, false, 12, 5), flat("#e8dcc0"));
   for (let i = 0; i < 3; i++) noCast(M(g, blob(0.4 + i * 0.17, [], [1, 0.85, 1], 4), flat("#f5f0e6", 1), [0.25 * i, 4.6 + i * 0.75, 2.0 + i * 0.5]));
+  banner(g,[0,5.46,-1.4],.2,.76);
   g.rotation.order = "YXZ";
   return bake(g);
 }

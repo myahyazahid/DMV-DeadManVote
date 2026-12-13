@@ -22,6 +22,7 @@ import { isDown } from "./input";
 import { cellPos, type LocationDef } from "./locations";
 import { look, useLook } from "./look";
 import { playerPos, useWorld, type Interactable } from "./store";
+import { spring, workshop } from "./toon/zama";
 import { ease } from "./toon/geo";
 
 import { angleDelta, damp, jumpRequested, newMotion, steer } from "./movement";
@@ -80,7 +81,7 @@ export function Player({ def, onInteract }: { def: LocationDef; onInteract: (i: 
     };
   }, [camera]);
   // topi baru = model baru: kembalikan ke tempatnya berdiri
-  useEffect(() => void body.current?.position.set(playerPos.x, playerPos.y, playerPos.z), [golden]);
+  useEffect(() => void body.current?.position.set(playerPos.x, playerPos.y, playerPos.z), [golden, hat]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -340,6 +341,16 @@ export function Player({ def, onInteract }: { def: LocationDef; onInteract: (i: 
       g.visible=true;
       camera.position.set(-15.85,2.15,6.05);
       camera.lookAt(-15.55,1,10.5);
+    } else if (w.talk?.id === "zama-monument" || w.talk?.id === "quill-engine") {
+      // Inspect the object over the dialogue panel without the player's hat in frame.
+      g.visible = false;
+      if (w.talk.id === "zama-monument") {
+        camera.position.set(spring[0]-4.6, 3.4, spring[1]-3.5);
+        camera.lookAt(spring[0], .83, spring[1]);
+      } else {
+        camera.position.set(workshop[0]-4.6, 2.06, workshop[1]+1.16);
+        camera.lookAt(workshop[0], .86, workshop[1]);
+      }
     } else if(w.talk?.who){
       const person = def.interactables.find(i=>i.id===w.talk?.id);
       if(person){
@@ -382,5 +393,5 @@ export function Player({ def, onInteract }: { def: LocationDef; onInteract: (i: 
     setNearby(act || dig || w.talk || w.scenic ? null : best);
   });
 
-  return <PlayerCharacter who={hat==="juniper"||hat==="plum"?hat:golden ? "goldie" : "kotak"} ref={body} speedRef={speed} movement={motion} />;
+  return <PlayerCharacter who={hat==="zama"||hat==="juniper"||hat==="plum"?hat:golden ? "goldie" : "kotak"} ref={body} speedRef={speed} movement={motion} />;
 }

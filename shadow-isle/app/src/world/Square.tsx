@@ -1,3 +1,6 @@
+import { festival as decorate } from "./toon/zama";
+import { fireworks } from "./toon/fireworks";
+import { preferences } from "../menu/preferences";
 import { useFrame } from "@react-three/fiber";
 import { Label } from "./Label";
 import { useMemo,useState,useEffect } from "react";
@@ -52,6 +55,18 @@ function Resident({
   return <primitive object={rig.root} dispose={null} position={[x, 0, z]} rotation={[0, yaw, 0]} />;
 }
 const voters: CastId[] = ["coral", "barley", "brine", "birch", "digby"];
+function CountCelebration() {
+  const sky = useMemo(fireworks, []);
+  const reduced = preferences(s => s.reduced);
+  useFrame(({clock}) => {
+    if (!reduced) sky.update(clock.elapsedTime);
+  });
+  return <>
+    <Static id="count-lanterns" build={decorate} />
+    <primitive object={sky.group} visible={!reduced} />
+  </>;
+}
+
 export function Square() {
   const phase = useGame((s) => s.cs?.phase ?? Phase.None);
   const evidence = useGame((s) => (s.evidence ?? 0) > 0);
@@ -82,6 +97,7 @@ export function Square() {
           )
         }
       />
+      {result && <CountCelebration />}
       {vote&&<>
         <Label p={[1.65+chant*.88,2.8,-4+chant*.92]} text={["Maize for the docks!","Who brought the rolls?","I brought the butter.","Four more years of Fatwell!"][chant]}/>
         <Static id="campaign-booths" build={g=>{
@@ -89,16 +105,9 @@ export function Square() {
           billboard(g,7,-4,-.15,"FATWELL","Trust tradition");
         }}/>
       </>}
-      {festival && (
-        <Static
-          id={"square-" + (result ?? "vote")}
-          build={(g) => {
-            bunting(g, [-10, 4.4, -3.5], [10, 4.4, -3.5], 0.94);
-            if (result !== "fatwell") bunting(g, [-8, 4, -3.5], [-8, 3.7, 4], 0.62);
-            if (result === "maize") bunting(g, [8, 4, -3.5], [8, 3.7, 4], 0.62);
-          }}
-        />
-      )}
+      {vote && <Static id="square-vote" build={g => {
+        bunting(g, [-10, 4.4, -3.5], [10, 4.4, -3.5], .94);
+      }} />}
       {phase === Phase.Digging && evidence && (
         <>
           <Resident who="barley" x={-4.1} z={2.6} yaw={1.3} act="hush" />

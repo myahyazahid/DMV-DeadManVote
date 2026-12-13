@@ -9,6 +9,7 @@ import { Portrait } from "../world/portrait";
 import type { CastId } from "../world/toon/cast";
 import { useGame } from "./store";
 import { DUEL_MOVES, NPC_NAMES, Phase } from "./types";
+import { duelScore } from "./mission";
 
 const short = (h: string) => `${h.slice(0, 10)}…${h.slice(-6)}`;
 
@@ -43,8 +44,21 @@ export function GamePanels() {
   );
 }
 
+function ConfirmChoice({ title, children, confirm, cancel }: {
+  title: string; children: ReactNode; confirm: () => void; cancel: () => void;
+}) {
+  const busy = useGame(s => s.busy);
+  return <section className="decision" aria-live="polite">
+    <h3>{title}</h3>
+    <p>{children}</p>
+    <button className="ghost" disabled={!!busy} onClick={cancel}>Go back</button>
+    <button disabled={!!busy} onClick={confirm}>Confirm</button>
+  </section>;
+}
+
 function DuelPanel() {
-  const { cs, known, busy, duel } = useGame();
+  const { cs, known, busy, duel, evidence, setPanel } = useGame();
+  const score = duelScore(known.duel, known.duelWon);
   const round = (cs?.duelRound ?? 0) + 1;
   const done = (cs?.phase ?? 0) > Phase.Digging;
   return (
@@ -52,9 +66,11 @@ function DuelPanel() {
       <Head who="rusty">Chapter 2 · Duel with Sheriff Rusty</Head>
       <p className="handle">
         Rusty&apos;s moves have been locked and encrypted since the case opened. Yours is sent encrypted too. Shoot beats
-        Reload, Reload beats Dodge, Dodge beats Shoot. Win 2 of 3 for +1 evidence. Lose and you drop 1.
+        Reload, Reload beats Dodge, Dodge beats Shoot. Play all 3 rounds. More wins than Rusty earns 1 evidence,
+        even with two draws. Fewer wins costs 1 evidence, down to zero. A tied score changes nothing.
       </p>
       {cs?.duelRound === 0 && <p className="warn">Round one closes the dig site in Old Ruby Mine.</p>}
+      {known.duel.length === cs?.duelRound && <strong>You {score.player} · Rusty {score.rusty}</strong>}
       <ul className="list">
         {known.duel.map((d) => (
           <li key={d.round}>
@@ -72,9 +88,11 @@ function DuelPanel() {
           ))}
         </>
       ) : (
-        <p className="ok">
-          {known.duelWon ? "You won the duel! +1 evidence." : "The duel is over."} Next stop: Willow Valley.
-        </p>
+        <div role="status">
+          <p><strong>{score.outcome}</strong> · Evidence {known.beforeDuel ?? "?"} → {evidence ?? "?"}</p>
+          <p>Chapter complete · Press M to travel to Willow Valley and visit Dr. Ada’s lab.</p>
+          <button onClick={() => setPanel(null)}>Continue</button>
+        </div>
       )}
     </>
   );
@@ -82,6 +100,7 @@ function DuelPanel() {
 
 function LabPanel() {
   const { cs, known, busy, nightDeposit, announceFund, accuse } = useGame();
+  const [suspect, choose] = useState<number | null>(null);
   if (!cs) return null;
   const allNights = cs.nightsDone >= 3;
   return (
@@ -103,24 +122,27 @@ function LabPanel() {
         ))}
         {known.fundOk !== undefined && <li>Public news: the fund is {known.fundOk ? "full" : "SHORT"}</li>}
       </ul>
-      {!allNights && (
-        <button disabled={!!busy || cs.interrogations < cs.nightsDone} onClick={nightDeposit}>
-          {cs.interrogations < cs.nightsDone
-            ? "Question someone first (walk up and press E)"
-            : `Pass night ${cs.nightsDone + 1}`}
-        </button>
-      )}
-      {allNights && (
+      {cs.interrogations < cs.nightsDone ? <>
+        <p>Leave the lab and press E beside any suspect. The arrow suggests someone you haven’t interviewed.</p>
+        <button disabled={!!busy} onClick={() => useGame.getState().setPanel(null)}>Go to the suspects</button>
+      </> : !allNights ? (
+        <button disabled={!!busy} onClick={nightDeposit}>Pass night {cs.nightsDone + 1}</button>
+      ) : suspect !== null ? (
+        <ConfirmChoice title={`Accuse ${NPC_NAMES[suspect]}?`} cancel={() => choose(null)}
+          confirm={() => accuse(suspect)}>
+          This ends the investigation. A correct accusation adds 2 evidence. You cannot change your choice.
+        </ConfirmChoice>
+      ) : (
         <>
           {!cs.fundAnnounced && (
             <button className="ghost" disabled={!!busy} onClick={announceFund}>
-              Announce the fund (public)
+              Optional · Announce the fund publicly
             </button>
           )}
           <div>Accuse the Insider:</div>
           <div className="choices">
             {NPC_NAMES.map((n, i) => (
-              <button key={n} className="choice" disabled={!!busy} onClick={() => accuse(i)}>
+              <button key={n} className="choice" disabled={!!busy} onClick={() => choose(i)}>
                 <Portrait who={NPCS[i].who} size={92} />
                 {n}
               </button>
@@ -139,7 +161,8 @@ function BribePanel() {
   const { busy, acceptBribe, declineBribe } = useGame();
   return (
     <>
-      <Head who="jack">Finale · An offer at the Saloon</Head>
+      <Head who="jack">Optional · An offer at the Saloon</Head>
+      <p>You can leave and vote directly at Town Hall.</p>
       <p>“{offer}”</p>
       <p className="handle">
         The GOLD lands as an encrypted balance (ERC-7984). Your vote stays secret either way: there is no receipt you
@@ -160,23 +183,30 @@ function BribePanel() {
 
 function VotePanel() {
   const { cs, known, busy, vote, reveal, finishElection, setPanel, file } = useGame();
+  const [candidate, choose] = useState<boolean | null>(null);
   if (!cs) return null;
   const tally = cs.electionRecorded ? { maize: cs.maizeVotes, fatwell: cs.fatwellVotes } : known.tally;
   return (
     <>
       <h2>Finale · Election at Town Hall</h2>
-      {cs.phase === Phase.Finale ? (
+      {cs.phase === Phase.Finale && candidate !== null ? (
+        <ConfirmChoice title={`Vote for ${candidate ? "Granny Maize" : "Governor Fatwell"}?`}
+          cancel={() => choose(null)} confirm={() => vote(candidate)}>
+          Your encrypted vote is final. You cannot switch candidates.
+          {!cs.bribeTaken && !known.bribeDeclined && " Voting also skips the optional Saloon offer."}
+        </ConfirmChoice>
+      ) : cs.phase === Phase.Finale ? (
         <>
           <p className="handle">
             Your vote is encrypted in your browser. 20 townsfolk vote too, and the more evidence you have, the more of
             them dare to pick Maize. Only the totals are ever opened.
           </p>
           <div className="choices two">
-            <button className="choice" disabled={!!busy} onClick={() => vote(true)}>
+            <button className="choice" disabled={!!busy} onClick={() => choose(true)}>
               <Portrait who="maize" size={132} />
               Granny Maize
             </button>
-            <button className="choice" disabled={!!busy} onClick={() => vote(false)}>
+            <button className="choice" disabled={!!busy} onClick={() => choose(false)}>
               <Portrait who="fatwell" size={132} />
               Governor Fatwell
             </button>
@@ -186,7 +216,7 @@ function VotePanel() {
         <>
           <p>Your vote is in, but the contract has not recorded the result yet.</p>
           <button disabled={!!busy} onClick={finishElection}>
-            Open the result
+            Record result
           </button>
         </>
       ) : (
@@ -201,7 +231,8 @@ function VotePanel() {
                 ? "Granny Maize wins! For the first time in 28 years, every vote was counted honestly."
                 : "Fatwell wins, and this time honestly. It turns out people really did vote for him."}
             </p>
-            {cs.electionRecorded && <p className="handle">Recorded on-chain after the contract checked the KMS decryption proof.</p>}
+            {cs.electionRecorded && <p className="handle">✓ Result recorded · Voting complete</p>}
+            {cs.phase !== Phase.Revealed && <p>Opening the file makes the case secrets public and closes this case.</p>}
             <button disabled={!!busy} onClick={() => (file ? setPanel("file") : reveal())}>
               Open the Case File
             </button>

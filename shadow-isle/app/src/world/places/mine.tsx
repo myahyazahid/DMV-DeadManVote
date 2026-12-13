@@ -1,4 +1,5 @@
 // Old Ruby Mine: petak galian (dipakai kontrak), kemah penambang, sungai emas, dan area peledakan.
+import { crystals } from "../toon/zama";
 import { Canary } from "../ActionObjects";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
@@ -9,8 +10,7 @@ import type { Person } from "../Character";
 import type { Pet } from "../Critter";
 import { burst, pulse, shake, since, splashAt } from "../fx";
 import { useWorld, type Collider, type Interactable } from "../store";
-import { buildBallotBox } from "../toon/cast";
-import { flat, G } from "../toon/geo";
+import { box, flat, G } from "../toon/geo";
 import * as P from "../toon/props";
 import { DIG_HIT, digSwing } from "../toon/rig";
 import * as B from "../toon/things";
@@ -35,28 +35,9 @@ const HINT_COLORS = ["#4a9fd0", "#f0b33c", "#e2543a", "#4fae6a"];
 const tileGeo = P.tile(CELL - 0.14);
 const moundGeo = P.mound(CELL - 0.2);
 
-/** Kotak suara yang muncul dari petak "ketemu". */
-function Evidence() {
-  const obj = useMemo(buildBallotBox, []);
-  const ref = useRef<Group>(null);
-  const born = useRef(-1);
-  useFrame(({ clock }) => {
-    const g = ref.current;
-    if (!g) return;
-    const t = clock.elapsedTime;
-    if (born.current < 0) born.current = t;
-    const k = Math.min(1, (t - born.current) / 0.7);
-    const pop = 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2; // sedikit melewati ukuran lalu kembali
-    g.scale.setScalar(Math.max(0.01, pop));
-    g.position.y = 0.22 + Math.sin(t * 2) * 0.06;
-    g.rotation.y = t * 0.6;
-  });
-  return (
-    <group ref={ref} position={[0, 0.2, 0]}>
-      <primitive object={obj} dispose={null} />
-    </group>
-  );
-}
+// A flat check marks a saved clue, including when returning to the mine.
+const tickShort = box(0.13, 0.04, 0.34, 0.015);
+const tickLong = box(0.64, 0.04, 0.13, 0.015);
 
 /** Bongkahan tanah yang terlontar tiap kali cangkul mengenai petak. */
 function Dirt() {
@@ -124,7 +105,10 @@ function MineGrid() {
             <mesh position={[0, 0.03, 0]} rotation={[-PI / 2, 0, 0]} material={flat("#3a2114", 1)} receiveShadow>
               <circleGeometry args={[0.5, 24]} />
             </mesh>
-            {hint === 3 && <Evidence />}
+            {hint === 3 && <group position={[0, 0.08, 0]} rotation={[0, Math.PI / 4, 0]}>
+              <mesh geometry={tickShort} material={flat("#fff6cd")} position={[-0.19, 0, 0.02]} />
+              <mesh geometry={tickLong} material={flat("#fff6cd")} position={[0.065, 0.002, 0.13]} />
+            </group>}
             {digging === key && <Dirt />}
           </group>
         );
@@ -165,6 +149,7 @@ function buildMine(g: Group) {
   P.path(g, [[-3.4, 25.5], [-3, 14], [0, 6], [0, -11]], 9.8, "#d09a68");
   P.path(g, [[2, 13], [7, 16.5], [15, 17], [21, 4], [21.5, -1]], 2.4, "#d09a68", 0.018);
   P.mineEntrance(g);
+  crystals(g);
   P.railsAndCart(g, 9, -9.4, 9.5, 4);
   P.lampPost(g, -5.6, 3.6);
   P.lampPost(g, 5.6, 3.6, PI);
