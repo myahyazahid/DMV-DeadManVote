@@ -44,7 +44,7 @@ export function finish() {
   const a = useCutscene.getState().active;
   if (!a) return;
   useCutscene.setState({ active: null });
-  if (a.id === "opening") useWorld.setState({ scenic: true, arriving: true }); // kamera terbang ke kota
+  if (a.id === "opening" && !a.vars.resume) useWorld.setState({ scenic: true, arriving: true }); // kamera terbang ke kota
   a.resolve();
 }
 

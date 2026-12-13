@@ -1,5 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
-import { CASE_ADDRESS, isSet } from "../config";
+import { DEMO, pendingStart } from "../menu/mode";
+import { useWorld } from "../world/store";
+import { useCutscene } from "../cutscene/store";
 import { createChainApi } from "../game/chainApi";
 import { createDemoApi } from "../game/demoApi";
 import { handleInteract } from "../game/interact";
@@ -12,7 +14,6 @@ import { useSession } from "./SessionContext";
 const World = lazy(() => import("../world/World"));
 const GameHud = lazy(() => import("../game/GameHud").then((m) => ({ default: m.GameHud })));
 
-const DEMO = new URLSearchParams(location.search).has("demo");
 const HAS_BURNER = () => !!localStorage.getItem("shadowisle.burner.v1");
 
 export default function WorldPage() {
@@ -20,18 +21,17 @@ export default function WorldPage() {
   const setApi = useGame((s) => s.setApi);
   const api = useGame((s) => s.api);
   const [note, setNote] = useState<string>();
-  const configOk = isSet(CASE_ADDRESS);
 
-  // pilih implementasi: simulasi (?demo) atau kontrak Sepolia dengan sesi yang ada
+
+  // Use a local simulation when requested or when Sepolia is not configured.
   useEffect(() => {
     if (DEMO) {
-      if (api?.kind !== "demo") void setApi(createDemoApi());
+      if (api?.kind !== "demo") void setApi(createDemoApi(600,sessionStorage));
       return;
     }
-    if (!configOk) return;
     const s = session ?? (HAS_BURNER() ? startBurner() : null);
     if (s && api?.address !== s.address) setApi(createChainApi(s)).catch((e) => setNote(`Could not read your case from Sepolia. Reload the page to try again. (${e.message.split("\n")[0]})`));
-  }, [session, api, setApi, startBurner, configOk]);
+  }, [session, api, setApi, startBurner]);
 
   const start = useCallback(async () => {
     let g = useGame.getState();
@@ -42,6 +42,14 @@ export default function WorldPage() {
     }
     await g.startCase();
   }, [session, startBurner, setApi]);
+
+  const inFilm = useCutscene(s => !!s.active);
+  const arriving = useWorld(s => s.arriving);
+  useEffect(() => {
+    if (inFilm || arriving || !pendingStart.current) return;
+    pendingStart.current = false;
+    void start().catch(() => setNote("Could not open the case. Check your connection and try again."));
+  }, [inFilm, arriving, start]);
 
   // mode simulasi: pegangan untuk uji otomatis (pindah lokasi + interaksi tanpa berjalan)
   useEffect(() => {
@@ -60,18 +68,10 @@ export default function WorldPage() {
     });
   }, []);
 
-  useEffect(() => {
-    if (!DEMO && !configOk)
-      setNote(
-        "The contracts are not deployed yet. Add ?demo to the address to play a local simulation without encryption.",
-      );
-    else setNote(undefined);
-  }, [configOk]);
-
   return (
     <>
       <Suspense fallback={<section>Loading the island…</section>}>
-        <World onAction={handleInteract} hud={<GameHud onStart={start} canStart={DEMO || configOk} note={note} />} />
+        <World onAction={handleInteract} hud={<GameHud onStart={start} canStart note={note} />} />
       </Suspense>
     </>
   );

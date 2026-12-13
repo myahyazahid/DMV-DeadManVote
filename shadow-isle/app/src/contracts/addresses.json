@@ -1,3 +1,7 @@
 {
-  "sepolia": {}
+  "sepolia": {
+    "PipaFHE": "0x222BbBd64f79F3Fd2449482Cc5B3d1bdcFB3fC27",
+    "GoldToken": "0xB8Eb10E334E55bb84bADeE3dD806da457a431659",
+    "ShadowIsleCase": "0xD133c0dd952DA89e61C5aDc318B9129484E6e817"
+  }
 }

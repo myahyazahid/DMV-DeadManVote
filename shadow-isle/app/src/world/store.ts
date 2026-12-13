@@ -37,7 +37,8 @@ export type Collider = { x: number; z: number; w: number; d: number; h?: number;
 /** Posisi pemain terkini, dibaca NPC tiap frame tanpa memicu render React. */
 export const playerPos = { x: 0, y: 0, z: 6, yaw: Math.PI };
 
-export type Talk = { reaction?: Reaction; id: string; who?: CastId; name: string; lines: string[]; i: number };
+type Response = {label:string; lines:string[]; meal?:boolean; run?:()=>void};
+export type Talk = { choices?: Response[]; meal?: boolean; reaction?: Reaction; id: string; who?: CastId; name: string; lines: string[]; i: number };
 
 type WorldState = {
   location: LocationId;
@@ -46,6 +47,7 @@ type WorldState = {
   /** obrolan yang sedang berlangsung; pemain diam selama ini */
   talk: Talk | null;
   startTalk: (t: Omit<Talk, "i">) => void;
+  answer: (index:number) => void;
   nextLine: () => void;
   mapOpen: boolean;
   /** sedang menikmati pemandangan: HUD disembunyikan, kamera berputar pelan */
@@ -76,6 +78,13 @@ export const useWorld = create<WorldState>((set) => ({
   yaw: Math.PI,
   talk: null,
   startTalk: (t) => set({ talk: { ...t, i: 0 }, toast: null, nearby: null }),
+  answer: (index) => {
+    const talk=useWorld.getState().talk;
+    const reply=talk?.choices?.[index];
+    if(!talk||!reply||talk.i!==talk.lines.length-1)return;
+    set({talk:{...talk,i:0,choices:undefined,lines:reply.lines,meal:reply.meal,reaction:undefined}});
+    reply.run?.();
+  },
   nextLine: () => set((s) => ({ talk: s.talk && s.talk.i + 1 < s.talk.lines.length ? { ...s.talk, i: s.talk.i + 1 } : null })),
   location: "dusty",
   spawn: [0, 6],

@@ -1,7 +1,12 @@
 // Pengarah suara: menentukan musik, suasana, dan efek dari keadaan game. Tidak menggambar apa pun.
+import { backdrop } from "../menu/mode";
 import { useEffect } from "react";
 import { shotsOf, useCutscene } from "../cutscene/store";
 import { soundAt } from "../cutscene/timeline";
+import { book } from "../world/casebook";
+import { Phase } from "../game/types";
+import { tone } from "./sound";
+import { period } from "../world/Daylight";
 import { useGame } from "../game/store";
 import { useWorld, type LocationId } from "../world/store";
 import { errorTone, hintTone, preloadSfx, setAmbience, setMusic, sfx, sfxLoop, type Ambience, type Music } from "./sound";
@@ -17,14 +22,69 @@ export function Soundtrack() {
   const location = useWorld((s) => s.trip?.to ?? s.location);
   const id = useCutscene((s) => s.active?.id);
   const shot = useCutscene((s) => s.active?.shot ?? 0);
+  const night = useGame((s) => period(s.cs) === "night");
   const tense = useGame((s) => s.panel === "duel" || s.panel === "bribe");
 
+  const view = useGame(s => backdrop(s.cs?.phase));
+  const election = useGame((s) => s.cs?.phase === Phase.Finale);
+  const search = book((s) => s.lens);
+  const granny = useWorld((s) => s.talk?.id === "maize");
+  useEffect(() => {
+    const play = (notes: number[], beat: number) => notes.forEach((n, i) => tone(n, i * beat, beat * 1.45, 0.048, "sine"));
+    if (id) return;
+    const offDog = useWorld.subscribe((s, p) => {
+      if (s.nearby?.id === "dog" && p.nearby?.id !== "dog") play([392, 494, 587, 494, 659], 0.132);
+    });
+    const offClue = book.subscribe((s, p) => {
+      if (s.key === p.key && s.notes.leads.length > p.notes.leads.length) play([330, 392, 466, 415], 0.25);
+    });
+    const notes = granny
+      ? [262, 330, 392, 494, 440, 392, 330, 294]
+      : search || night
+        ? [147, 220, 233, 196, 165, 147]
+        : election
+          ? [196, 294, 392, 370, 294]
+          : location === "mine"
+            ? [131, 196, 262, 311, 294, 196]
+            : location === "valley"
+              ? [294, 370, 440, 494, 440, 370, 330, 294]
+              : null;
+    let timer:ReturnType<typeof setInterval>|undefined;
+    if (notes) {
+      const loop = () => play(notes, granny ? 0.54 : 0.39);
+      loop();
+      timer = setInterval(loop, granny ? 7200 : 11500);
+    }
+    return () => {
+      offDog();
+      offClue();
+      clearInterval(timer);
+    };
+  }, [location, id, search, night, election, granny]);
   // musik + suasana: cutscene > panel tegang > lokasi
   useEffect(() => {
-    const s = id ? soundAt(id, shot) : { music: tense ? ("music-duel" as const) : PLACE[location].music, amb: PLACE[location].amb, rate: 1 };
+    const theme: Music | null = tense
+      ? "music-duel"
+      : granny || search || night || location === "valley"
+        ? null
+        : election
+          ? "music-chase"
+          : PLACE[location].music;
+    const s = id
+      ? soundAt(id, shot)
+      : {
+          music: theme,
+          amb:
+            night && (location === "dusty" || location === "valley")
+              ? ("amb-crickets" as const)
+              : !night && location === "valley"
+                ? ("amb-wind" as const)
+                : PLACE[location].amb,
+          rate: 1,
+        };
     setMusic(s.music, s.rate);
-    setAmbience(s.amb);
-  }, [id, shot, tense, location]);
+    setAmbience(id === "opening" && shot === 0 && view !== "pier" ? view === "town" ? "amb-wind" : null : s.amb);
+  }, [id, shot, tense, location, night, granny, search, election, view]);
 
   // efek milik satu shot
   useEffect(() => {
@@ -51,7 +111,8 @@ export function Soundtrack() {
       const dug = Object.keys(s.known.cells);
       if (dug.length === Object.keys(p.known.cells).length + 1) hintTone(s.known.cells[dug.at(-1)!]);
       if (s.known.gold && !p.known.gold) sfx("coins");
-      if (s.known.clues.length > p.known.clues.length || (s.known.fundOk !== undefined && p.known.fundOk === undefined)) sfx("stamp");
+      if (s.known.clues.length > p.known.clues.length || (s.known.fundOk !== undefined && p.known.fundOk === undefined))
+        sfx("stamp");
     });
     const offWorld = useWorld.subscribe((s, p) => {
       if (s.mapOpen !== p.mapOpen) sfx("page");

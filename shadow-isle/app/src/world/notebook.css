@@ -1,0 +1,154 @@
+.sealedSlip {
+  position: absolute;
+  left: calc(50% - 42px);
+  top: 32%;
+  width: 84px;
+  height: 104px;
+  background: #ffe7af;
+  border: 4px double #8c6538;
+  display: grid;
+  place-items: center;
+  animation: putIn 2.8s both;
+}
+.sealedSlip span {
+  font: bold 46px Georgia;
+  color: #402560;
+  animation: stamp 0.75s both;
+}
+.sealedSlip:after {
+  content: "";
+  position: absolute;
+  top: 140%;
+  width: 150px;
+  height: 12px;
+  border: 8px solid #875437;
+  background: #291810;
+  border-radius: 6px;
+  animation: slot 2.8s both;
+}
+@keyframes stamp {
+  0%,
+  40% {
+    opacity: 0;
+    transform: scale(3);
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes slot {
+  0%,
+  48% {
+    transform: translateY(0);
+  }
+  93%,
+  100% {
+    transform: translateY(-158px);
+  }
+}
+@keyframes putIn {
+  0% {
+    transform: rotate(-12deg);
+  }
+  48% {
+    transform: translateY(0);
+    clip-path: inset(-100px);
+  }
+  93%,
+  100% {
+    transform: translateY(158px);
+    clip-path: inset(-100px -100px 100%);
+    opacity: 0;
+  }
+}
+.notebook {
+  width: min(540px, 75vw);
+  color: #4d301f;
+}
+.notebook header {
+  font: 700 12px Georgia;
+  letter-spacing: 2px;
+  color: #873826;
+}
+.notebook h2 {
+  font: 700 29px Georgia;
+  letter-spacing: 0;
+  margin: 6px 0;
+}
+.notebook nav {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.notebook nav button {
+  font-size: 13px;
+  padding: 7px;
+}
+.notebook section {
+  animation: flip-in 0.3s ease-out;
+  transform-origin: left;
+  background: repeating-linear-gradient(#fff6df, #fff6df 25px, #eadbc3 26px);
+  border-left: 4px double #bd6046;
+  padding: 12px 18px;
+  max-height: 46vh;
+  overflow: auto;
+  line-height: 1.55;
+}
+.notebook article {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.notebook label,
+.notebook textarea,
+.notebook select {
+  display: block;
+  margin: 8px 0;
+  max-width: 100%;
+  font: inherit;
+}
+.notebook textarea {
+  width: 100%;
+  min-height: 74px;
+}
+.threadboard {
+  text-align: center;
+  background: #e4c390;
+  padding: 8px;
+}
+.threadboard svg {
+  display: block;
+  width: 100%;
+  height: 48px;
+}
+.threadboard > div,
+.diglog {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.threadboard button:not(.ghost) {color:white}
+.threadboard button {
+  display: grid;
+  margin: 0 3px;
+  justify-items: center;
+  background: #fff8e7;
+  color: #512e1e;
+  padding: 4px;
+  font-size: 12px;
+}
+.diglog {
+  grid-template-columns: repeat(6, 1fr);
+  text-align: center;
+  background: #fde9bd;
+  font-size: 13px;
+}
+.diglog span {
+  border: 1px solid #c59653;
+}
+@keyframes flip-in {
+  from {
+    transform: perspective(500px) rotateY(-28deg);
+    opacity: 0.3;
+  }
+}

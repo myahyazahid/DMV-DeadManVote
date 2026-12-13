@@ -2,6 +2,7 @@
 import type { Group } from "three";
 import { CALLS, sfx, splash } from "../../audio/sound";
 import { useGame } from "../../game/store";
+import { book } from "../casebook";
 import { Phase } from "../../game/types";
 import { Npc, type Person } from "../Character";
 import { scatterFeed, type Pet } from "../Critter";
@@ -119,7 +120,8 @@ export const NPCS: { name: string; who: CastId; idle: string[] }[] = [
 /** Empat tersangka. Yang terakhir kali ketahuan gelisah (hasil dekripsi pribadi pemain) terlihat gelisah. */
 function Suspects() {
   const clues = useGame((s) => s.known.clues);
-  return NPCS.map((n, i) => <Npc key={n.name} p={{ id: `npc-${i}`, who: n.who, name: n.name, x: 4 + i * 2, z: -6.2 }} nervous={clues.filter((c) => c.npc === i).at(-1)?.nervous} />);
+  const tail=book(s=>s.tail);
+  return NPCS.map((n, i) => tail===i? null : <Npc key={n.name} p={{ id: `npc-${i}`, who: n.who, name: n.name, x: 4 + i * 2, z: -6.2 }} nervous={clues.filter((c) => c.npc === i).at(-1)?.nervous} />);
 }
 
 const ADA: Person = { id: "lab", who: "ada", name: "Dr. Ada", x: -4.2, z: -2.9, rot: 0.3 };
@@ -188,10 +190,13 @@ export const valley = explore({
         lines: (p) =>
           p === Phase.None || p === Phase.Digging
             ? ["Shadow Ink: you can count it, but you cannot read it.", "Bring me evidence and beat the Sheriff first. Then we hunt the Insider, right here in my lab."]
-            : ["The ink works, detective. The whole island voted, and not one ballot was opened.", "I may even comb my hair to celebrate."],
+            : p===Phase.Finale ? ["The ink is dry. All we need now is a town brave enough to use it."] : ["The ink works, detective. The whole island voted, and not one ballot was opened.", "I may even comb my hair to celebrate."],
       },
     },
     ...NPCS.map((n, i) => ({ id: `npc-${i}`, label: `Question ${n.name}`, x: 4 + i * 2, z: -6.2, radius: 1.5, action: { kind: "talk" as const, who: n.who, name: n.name, lines: n.idle } })),
+    doIt("bouquet","Pick a wildflower",-14.2,6.8,()=>{
+      localStorage.setItem("dmv.bouquet","1");toast("A cornflower for Granny. Take it to her kitchen.");
+    },1.9),
     doIt("feed", "Throw corn to the chickens", -16, 5.8, () => {
       const x = playerPos.x + Math.sin(playerPos.yaw) * 1.8;
       const z = playerPos.z + Math.cos(playerPos.yaw) * 1.8;

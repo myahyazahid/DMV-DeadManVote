@@ -25,10 +25,27 @@ task("case:full", "Mainkan satu kasus penuh (gali → duel → orang dalam → s
     console.log(`saldo awal ${ethers.formatEther(await ethers.provider.getBalance(signer.address))} ETH`);
 
     const now = () => performance.now() / 1000;
+    // RPC publik memakai banyak node yang tidak selalu sinkron: tepat setelah tx, sebagian node belum
+    // melihat blok atau izin ACL barunya. Tx-nya sudah sukses, jadi cukup pembacaannya yang diulang.
+    async function retry<T>(fn: () => Promise<T>, waitsMs = [2000, 4000, 8000, 12000]): Promise<T> {
+      for (let i = 0; ; i++) {
+        try {
+          return await fn();
+        } catch (e) {
+          if (i >= waitsMs.length) throw e;
+          console.log(
+            `  baca/dekripsi gagal, coba lagi dalam ${waitsMs[i] / 1000}s (${(e as Error).message.slice(0, 80)})`,
+          );
+          await new Promise((r) => setTimeout(r, waitsMs[i]));
+        }
+      }
+    }
+    let lastBlock: number | undefined;
     async function step(name: string, send: () => Promise<any>, after?: () => Promise<string>) {
       const t0 = now();
       const tx = await send();
       const rc = await tx.wait();
+      lastBlock = rc.blockNumber;
       const t1 = now();
       const note = after ? await after() : "";
       const t2 = now();
@@ -37,9 +54,11 @@ task("case:full", "Mainkan satu kasus penuh (gali → duel → orang dalam → s
         `${name.padEnd(22)} gas ${String(rc.gasUsed).padStart(9)}  tx ${(t1 - t0).toFixed(1)}s  dekripsi ${(t2 - t1).toFixed(1)}s  ${note}`,
       );
     }
-    const view = () => game.getCase(signer.address);
-    const u8 = async (h: string) => Number(await fhevm.userDecryptEuint(FhevmType.euint8, h, addr, signer));
-    const ub = (h: string) => fhevm.userDecryptEbool(h, addr, signer);
+    // dikunci ke blok tx terakhir supaya tidak terbaca keadaan sebelum tx
+    const view = () => retry(() => game.getCase(signer.address, { blockTag: lastBlock ?? "latest" }));
+    const u8 = async (h: string) =>
+      Number(await retry(() => fhevm.userDecryptEuint(FhevmType.euint8, h, addr, signer)));
+    const ub = (h: string) => retry(() => fhevm.userDecryptEbool(h, addr, signer));
 
     await step("startCase", () => game.startCase());
 
@@ -100,7 +119,7 @@ task("case:full", "Mainkan satu kasus penuh (gali → duel → orang dalam → s
       () => game.announceFund(),
       async () => {
         const h = (await view()).fundOk;
-        return `dana cukup? ${await fhevm.publicDecryptEbool(h)}`;
+        return `dana cukup? ${await retry(() => fhevm.publicDecryptEbool(h))}`;
       },
     );
     const suspect = nervous.indexOf(1) >= 0 ? nervous.indexOf(1) : 3;
@@ -116,8 +135,8 @@ task("case:full", "Mainkan satu kasus penuh (gali → duel → orang dalam → s
       "acceptBribe",
       () => game.acceptBribe(),
       async () => {
-        const bal = await gold.confidentialBalanceOf(signer.address);
-        return `GOLD ${await fhevm.userDecryptEuint(FhevmType.euint64, bal, goldD.address, signer)}`;
+        const bal = await retry(() => gold.confidentialBalanceOf(signer.address, { blockTag: lastBlock ?? "latest" }));
+        return `GOLD ${await retry(() => fhevm.userDecryptEuint(FhevmType.euint64, bal, goldD.address, signer))}`;
       },
     );
 
@@ -130,7 +149,7 @@ task("case:full", "Mainkan satu kasus penuh (gali → duel → orang dalam → s
       },
       async () => {
         const v = await view();
-        tally = await fhevm.publicDecrypt([v.maizeVotes, v.fatwellVotes]);
+        tally = await retry(() => fhevm.publicDecrypt([v.maizeVotes, v.fatwellVotes]));
         return `Maize ${tally.clearValues[v.maizeVotes as `0x${string}`]} – Fatwell ${tally.clearValues[v.fatwellVotes as `0x${string}`]}`;
       },
     );
@@ -141,7 +160,7 @@ task("case:full", "Mainkan satu kasus penuh (gali → duel → orang dalam → s
       async () => {
         const v = await view();
         const hs = [...v.evX, ...v.evY, ...v.npcMoves, v.moleIdx];
-        const r = await fhevm.publicDecrypt(hs);
+        const r = await retry(() => fhevm.publicDecrypt(hs));
         const val = (h: string) => r.clearValues[h as `0x${string}`];
         return `bukti di ${[0, 1, 2].map((i) => `(${val(v.evX[i])},${val(v.evY[i])})`).join(" ")}, Orang Dalam #${val(v.moleIdx)}`;
       },

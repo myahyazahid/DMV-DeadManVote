@@ -1,0 +1,73 @@
+﻿/* Cover the layout change while the renderer handles its resize observer. */
+.wide .world:has(.title-screen) canvas { width: 100% !important; height: 100% !important; }
+main.wide:has(.title-screen) { padding: 0; height: 100dvh; }
+.wide:has(.title-screen) > header { display: none; }
+.wide .world:has(.title-screen) { min-height: 0; margin: 0; border-radius: 0; }
+.cut.gate.title-screen {
+  overflow: auto; color: #fff0ce;
+  background: linear-gradient(90deg,#21111af7,#321720d9 21%,#361b2470 42%,transparent 67%),
+              linear-gradient(0deg,#241324aa,transparent 28%,transparent 80%,#ed894926);
+}
+.title-layout {
+  padding: 6vh 0 4vh 7vw; display: flex; min-height: 100%; flex-direction: column;
+  justify-content: center; align-items: flex-start; gap: clamp(20px,5vh,64px);
+}
+.title-brand { text-align: center; transform: rotate(-3deg); text-shadow: 0 3px 4px #29121b; }
+.title-brand h2 { font: 900 clamp(66px,min(11vw,16vh),180px)/.92 Georgia,serif; }
+.title-brand b {
+  display: block; color: #ffd274; letter-spacing: -.065em; padding-right: .06em;
+  -webkit-text-stroke: .015em #52251d; text-shadow: 0 .045em #a83b23,0 .07em #371818;
+}
+.title-brand span {
+  display: block; text-transform: uppercase; font-size: .205em; letter-spacing: .105em;
+  margin-top: .45em; padding: .31em 0; border-block: 2px solid #f3bf71;
+}
+.title-brand p { margin: 12px 0 0; font: italic clamp(15px,1.3vw,22px) Georgia,serif; }
+.title-layout nav { flex-flow: column; align-items: start; gap: 3px; }
+.title-layout .extras { margin: 0; }
+.title-layout nav button:where(:not(dialog button)) {
+  color: #fff2d6; font: bold clamp(17px,2.45vh,26px) Georgia,serif;
+  text-shadow: 0 2px 3px #27121a; padding: .4em 1.1em .4em .6em;
+  background: transparent; border: none; margin: 0; border-radius: 3px;
+  transition: transform .18s, color .18s;
+}
+.title-layout nav button:where(:not(dialog button))::before { content: "★"; display: inline-block; color: #ffd274; width: 1.65em; opacity: .45; }
+.title-layout nav button:where(:not(dialog button)):hover:enabled,.title-layout nav button:where(:not(dialog button)):focus-visible {
+  color: #ffd274; background: #391626aa; transform: translateX(7px); outline-color: #ffd274;
+}
+.title-layout nav button:where(:not(dialog button)):is(:hover,:focus-visible)::before { content: "✓"; opacity: 1; }
+.title-layout nav .title-primary {
+  background: #fac158; color: #381e1b; min-width: 11em; text-align: left;
+  box-shadow: 0 4px #a14222,0 7px 14px #210d1770; padding-block: .64em;
+  margin: 0 0 10px; text-shadow: none; opacity: 1;
+}
+.title-layout nav .title-primary:before { content: "▶"; color: inherit; opacity: 1; }
+.title-layout nav .title-primary:disabled:before { content: "⚓"; }
+.title-layout small { letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; }
+.title-layout footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 13px; }
+.title-layout select { border: 1px solid #f5c57f99; background: #331d23; color: #ffe3a6; padding: 8px; border-radius: 5px; font: inherit; }
+.title-dialog { width: min(460px,94vw); max-height: 90dvh; padding: 26px; border: 5px double #8a583a; background: var(--paper); color: var(--ink); border-radius: 12px; }
+.title-dialog::backdrop { background: #210e1da8; }
+.title-dialog h2 { border-bottom: 1px solid #b69469; padding-bottom: 12px; margin-bottom: 14px; }
+.title-dialog label { display: flex; align-items: center; gap: 8px; min-height: 39px; }
+.title-dialog :is(input,select) { margin-left: auto; width: auto; accent-color: var(--accent); padding: 1px; }
+.title-dialog input[type=range] { width: 29%; }
+.title-dialog output { width: 43px; text-align: right; }
+.title-dialog dl { display: grid; grid-template-columns: 70px 1fr; gap: 6px; }
+.title-dialog dt { font-weight: bold; }
+.title-dialog dd { margin: 0; }
+.title-dialog button { margin-top: 14px; }
+.title-screen[data-reduced=true] nav button { transition: none; transform: none!important; }
+@media (max-width: 650px) {
+  .title-layout { padding: 5vh 5vw; justify-content: space-between; }
+  .cut.gate.title-screen { background: linear-gradient(90deg,#261423b0,transparent 75%),linear-gradient(#25101ae6,transparent 35%,#261423b8 59%,#261423ef); }
+  .title-layout nav { margin-top: auto; }
+  .title-layout nav .title-primary { min-width: 9em; }
+  .title-layout small { text-shadow: 0 1px 4px #250d12; }
+  .title-layout footer { text-shadow: 0 1px 4px #250d12; }
+}
+@media (max-height: 560px) and (min-width: 651px) {
+  .title-layout { display: grid; grid-template-columns: max-content max-content; justify-content: start; align-items: center; padding: 12px 4vw; }
+  .title-layout footer { grid-column: span 2; }
+  .title-layout nav button:where(:not(dialog button)) { min-height: 32px; padding-block: 5px; }
+}

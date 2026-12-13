@@ -9,6 +9,7 @@ const PI = Math.PI;
 
 export type Face = { blink: number; brow: number; worry: number; mouth: number; look: [number, number] };
 export type Rig = {
+  hat?: T.Group;
   root: T.Group;
   body: T.Group;
   head: T.Group;
@@ -377,7 +378,11 @@ export type Mode = "idle" | "walk" | "run" | "wave" | "nervous" | "talk" | "dig"
 /** Satu ayunan cangkul: 0..1. Ujungnya mengenai tanah di DIG_HIT. */
 export const digSwing = (t: number) => (t / 0.85) % 1;
 export const DIG_HIT = 0.72;
-export type Motion = { phase: number; offset: number };
+export type Motion = {
+  phase: number;
+  offset: number;
+  gesture?: "hat" | "brush" | "yawn" | "sit" | "kneel" | "inspect" | "happy" | "sad" | "listen" | "pet" | "piano";
+};
 
 /** Gerakkan rig ke pose `mode`. `headYaw` = arah menoleh (dipakai NPC untuk melihat pemain). */
 export function animate(r: Rig, mode: Mode, t: number, dt: number, m: Motion, headYaw = 0) {
@@ -455,15 +460,101 @@ export function animate(r: Rig, mode: Mode, t: number, dt: number, m: Motion, he
     look = [sin(t * 2.6) > 0 ? 0.9 : -0.9, -0.1];
     if (sin(t * 5) > 0.9) blink = 1;
   }
+  let bend = 0;
+  const pose = m.gesture;
+  if (mode === "idle" && pose) {
+    // Diterapkan hanya pada Kotak. Titik panggul turun mengikuti proyeksi kaki.
+    switch (pose) {
+      case "sit":
+        bend = 1.48;
+        y = 0.11;
+        hx = 0.06;
+        aL[0] = aR[0] = -0.87;
+        break;
+      case "piano":
+        aL[0]=-1.47+.18*sin(t*17); aR[0]=-1.47-.18*sin(t*17);
+        hx=.24; hz=.12*sin(t*5); break;
+      case "pet":
+        bend = .86;
+        y = -.14;
+        hx = .38;
+        aR[0] = -1.74 + .24 * sin(13 * t);
+        aR[1] = .35;
+        look = [0, -.65];
+        break;
+      case "kneel":
+        bend = 0.9;
+        y = -0.14;
+        hx = 0.36;
+        aL[0] = -1+.09*sin(t*4);
+        aR[0] = -1-.09*sin(t*4);
+        look = [0, -0.7];
+        break;
+      case "hat":
+        aR[1] = -2.75;
+        aR[0] = 0.27;
+        hz = 0.16;
+        hx = 0.19;
+        brow = 0.35;
+        break;
+      case "yawn":
+        aL[0] = -1.87;
+        aL[1] = -0.28;
+        hx = -0.21;
+        blink = 0.95;
+        mouth = 0.86;
+        break;
+      case "brush":
+        aR[0] = -0.84;
+        aR[1] = 0.5 + 0.4 * sin(12 * t);
+        hx = 0.38;
+        hz = -0.09;
+        break;
+      case "inspect":
+        aL[0] = aR[0] = -1.42;
+        hx = 0.25;
+        hz = 0.12;
+        brow = -0.72;
+        look = [0, -0.65];
+        break;
+      case "happy":
+        brow = 0.65;
+        hx = 0.07 * sin(9 * t);
+        mouth = 0.38;
+        aL[1] = 1.55;
+        aR[1] = -1.55;
+        break;
+      case "sad":
+        hx = 0.33;
+        worry = 0.96;
+        brow = 0.32;
+        mouth = 0.13;
+        look = [0, -0.48];
+        break;
+      case "listen":
+        hy = headYaw;
+        brow = 0.92;
+        mouth = 0.66;
+        look = [headYaw, 0.15];
+        hx = -0.08;
+        break;
+    }
+  }
   const k = 1 - Math.exp(-dt * 16);
+  if (r.hat) {
+    const adjust = mode === "idle" && pose === "hat" ? 1 : 0;
+    r.hat.rotation.x += (-0.17 + adjust * 0.13 - r.hat.rotation.x) * k;
+    r.hat.rotation.z += (0.05 + adjust * 0.12 - r.hat.rotation.z) * k;
+  }
   const to = (o: T.Object3D, x: number, z: number) => {
     o.rotation.x += (x - o.rotation.x) * k;
     o.rotation.z += (z - o.rotation.z) * k;
   };
   to(r.armL, aL[0], aL[1]);
   to(r.armR, aR[0], aR[1]);
-  to(r.legL, legs, 0);
-  to(r.legR, -legs, 0);
+  to(r.legL, legs - bend, 0);
+  to(r.legR, -legs - bend, 0);
+  for (const leg of [r.legL, r.legR]) leg.position.y += (0.4 + y * (bend ? 1 : 0) - leg.position.y) * k;
   to(r.head, hx, hz);
   r.head.rotation.y += (hy - r.head.rotation.y) * (1 - Math.exp(-dt * 6));
   r.body.rotation.z += (tilt - r.body.rotation.z) * k;

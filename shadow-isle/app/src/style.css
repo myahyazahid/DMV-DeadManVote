@@ -65,6 +65,30 @@ pre { background: #3a2318; color: #ffeccb; padding: 12px; border-radius: 12px; m
 .hud-case { position: absolute; top: 14px; left: 14px; width: min(350px, calc(100% - 28px)); background: #fff9ecf2; border-radius: 16px; padding: 14px 16px; box-shadow: 0 4px 14px #3a23182e; }
 .hud-case .objective { font-weight: 700; margin-bottom: 4px; }
 .hud-case .stats { color: var(--mute); margin-bottom: 4px; }
+.play-hud :is(.hud-case,.hud-top,.map-card,.game-card,.hud-prompt,.hud-toast){
+  background-color:#fff0d1;background-image:repeating-linear-gradient(167deg,#8f51210a 0 1px,transparent 1px 5px),radial-gradient(ellipse,#fffbef,#eed5aa);
+  border:3px double #855234;border-radius:10px;
+}
+.hud-case .objective,.hud-prompt,.map-card h2{font-family:Georgia,serif}
+.hud-prompt kbd,.hud-top kbd{border:1px solid #916746;border-radius:5px;padding:1px 5px}
+@media(hover:hover){
+ .play-hud:not(:has(.hud-map,.game-card)) .hud-top:not(:hover) .keys{animation:stow .45s 8s forwards;overflow:hidden}
+ @keyframes stow{from{max-height:220px}to{max-height:0;opacity:0}}
+}
+@media(prefers-reduced-motion:no-preference){
+ .hud-toast{animation:stampToast .32s ease-out}
+ @keyframes stampToast{from{opacity:0;transform:translate(-50%,15px) rotate(-3deg)}}
+ .confetti i{position:absolute;width:8px;height:15px;top:-20px;animation:stream 3s linear both}
+ @keyframes stream{to{transform:translate(60px,110vh) rotate(760deg)}}
+}
+@media(prefers-reduced-motion:no-preference){
+ .overnight canvas{animation:sleepAtInn 3.6s both}
+ @keyframes sleepAtInn{25%,60%{filter:brightness(.05)}100%{filter:brightness(1.13)}}
+ .inside{animation:enterRoom .46s ease-out}
+ .play-hud:has(.inside) .hud-map{background:#29150ed9}
+ @keyframes enterRoom{from{opacity:0;transform:scale(.89)}}
+}
+.map-card .quality{display:flex;gap:6px}.map-card .quality button{text-align:center;padding:6px 9px}
 .hud-case .row button { margin-top: 6px; }
 .badge-demo { background: var(--warn); color: #fff; font-weight: 700; font-size: 12px; padding: 3px 9px; border-radius: 8px; display: inline-block; margin-bottom: 8px; }
 .hud-busy { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--paper); border-radius: 18px; padding: 20px 26px; text-align: center; min-width: 280px; font-weight: 700; box-shadow: 0 8px 28px #3a231852; }
@@ -157,6 +181,9 @@ pre { background: #3a2318; color: #ffeccb; padding: 12px; border-radius: 12px; m
 .cut-skip:hover:not(:disabled), .cut-skip.holding { background: var(--gold); border-color: var(--gold); color: var(--ink); }
 /* obrolan dengan penduduk: kotak yang sama dengan cutscene */
 .talk { position: absolute; inset: 0; z-index: 2; cursor: pointer; } .talk .cut-line { bottom: 24px; }
+.play-hud:has(.talk) :is(.hud-top,.hud-case,.minimap,.hud-look){visibility:hidden}
+.talk .answers {display:grid;gap:5px;max-width:225px}
+.talk .answers button {padding:6px 10px;text-align:left;font-size:14px}
 .talk .next { position: absolute; right: 18px; bottom: 10px; font-size: 13px; color: var(--mute); }
 .talk .cut-line > div { flex: 1; padding-bottom: 16px; }
 @media (max-width: 640px) {

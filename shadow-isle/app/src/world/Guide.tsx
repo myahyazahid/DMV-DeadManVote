@@ -5,6 +5,7 @@ import { Group } from "three";
 import { useGame } from "../game/store";
 import { MAX_DIGS, Phase } from "../game/types";
 import { BALLOTS, useBallots } from "./ballots";
+import { nearbyDog } from "./BallotDog";
 import { usePlaces } from "./discover";
 import { LOCATION_DEFS } from "./locations";
 import type { LocationDef } from "./places/kit";
@@ -120,6 +121,8 @@ export function Minimap() {
         }
       }
       // surat suara yang sudah dekat ikut terlihat
+      const dog = nearbyDog();
+      if (dog) dot(X(dog.x), Z(dog.z), 2.2, "#79411d");
       for (const q of BALLOTS[here]) if (!found.includes(q.id) && Math.hypot(q.at[0] - playerPos.x, q.at[2] - playerPos.z) < 9) dot(X(q.at[0]), Z(q.at[2]), 2.6, "#7a35ff");
       c.font = '700 11px "Trebuchet MS", "Segoe UI", sans-serif';
       c.textAlign = "center";

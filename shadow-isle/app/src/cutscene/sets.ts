@@ -65,7 +65,7 @@ function engine() {
   return g;
 }
 
-function key() {
+export function key() {
   const g = new T.Group();
   const m = metal("#ffd257", 0.25);
   M(g, torus(0.17, 0.05, 10, 24), m, [0, 0, 0.3], [0, PI / 2, 0]);

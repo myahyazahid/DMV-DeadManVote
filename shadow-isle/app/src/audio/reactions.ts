@@ -75,6 +75,10 @@ export function talkReaction(who: CastId, line: number, text: string): Reaction 
   if (who === "maize" && text.startsWith("You did it")) return "thankYouMaize";
   if (who === "tibbs" && text.startsWith("Halt!")) return "no";
   if (who === "rusty" && text.startsWith("Our duel")) return "tooBad";
+  if (who==="maize" && text.startsWith("Take the end")) return "thankYouMaize";
+  if (who==="rusty" && text.startsWith("Fatwell bought")) return "sigh";
+  if (who==="ada" && text.startsWith("I took my")) return "thinking";
+  if (who==="pip") return "heyThere";
   if (line === 0) return greetings[who];
   if (line !== 1) return;
   if (who === "maize" && text.startsWith("Four people")) return "who";

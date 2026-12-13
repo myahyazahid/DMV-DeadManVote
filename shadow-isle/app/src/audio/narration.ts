@@ -1,3 +1,4 @@
+import { preferences } from "../menu/preferences";
 import { create } from "zustand";
 import { duckMusic, speak, useSound } from "./sound";
 import type { Reaction } from "./reactions";
@@ -33,6 +34,7 @@ export function narrate(text: string, who: string, fallback?: Reaction) {
   const voice = chooseVoice(who);
   if (voice) utterance.voice = voice;
   utterance.lang = voice?.lang || "en-US";
+  utterance.volume = preferences.getState().master;
   utterance.rate = who === "narrator" ? 0.94 : 1;
   active = utterance;
   let cancelled = false;

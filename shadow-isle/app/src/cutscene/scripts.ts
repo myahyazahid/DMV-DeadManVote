@@ -64,11 +64,11 @@ const countdown: Shot[] = [
     sfx: [["cock", 0]],
     actors: { kotak: { at: [-4.5, 7.5], rot: E }, rusty: { at: [4.5, 7.5], rot: W } },
   },
-  { dur: 1.2, cam: [[2.4, 1.9, 8.6], [4.5, 1.6, 7.5]], big: "2", sfx: [["cock", 0]] },
+  { dur: .92, to: [[3,1.8,8.3],[4.5,1.6,7.5]], cam: [[2.4, 1.9, 8.6], [4.5, 1.6, 7.5]], big: "2", sfx: [["cock", 0]] },
   {
     dur: 5,
     cam: [[-1.2, 1.1, 16.2], [0, 1.6, 7.5]],
-    to: [[1.2, 1.1, 16.2], [0, 1.6, 7.5]],
+    to: [[.5, .7, 14.2], [0, 1.6, 7.5]],
     big: "1",
     music: null,
     loop: "tick",
@@ -87,6 +87,17 @@ const countdown: Shot[] = [
 ];
 
 export const CUTSCENES = {
+  farewell:{set:"pierDay",music:"music-theme",amb:"amb-waves",shots:[
+    {dur:5,cam:[[-5,2.4,7],[0,1.3,3]],to:[[-4,2,6],[0,1.3,3]],
+     actors:{maize:{at:[-.8,3],mode:"wave"},kotak:{at:[.8,3],rot:-1.5},ruby:{at:[-1,1],mode:"wave"},rusty:{at:[1,1],mode:"wave"},ship:{at:[4.4,9.5]}},
+     line:{who:"maize",text:"I packed you two slices. The little one’s for Ballot. He’ll see you off."}},
+    {dur:6,cam:[[-7,4,5],[2,1,6]],to:[[-10,5,11],[3,1,12]],
+     actors:{ship:{to:[4.4,19]},kotak:{at:[3.6,7.7],to:[3.6,17.2],y:1.13,rot:-2.3,mode:"wave"}},
+     line:{text:"Ballot ran the length of the pier. For a moment Kotak thought he might keep going."}},
+    {dur:6,cam:[[-10,5,11],[3,1,12]],to:[[-13,9,8],[3,1,17]],
+     actors:{ship:{to:[4.4,28]},kotak:{to:[3.6,26.2]}},
+     title:{name:"Dead Men Vote",tagline:"Music by shalpin · DaGameKnower · Tozan · Full credits in the menu"}}
+  ]},
   /** Film pembuka saat game dibuka: layar judul, lalu kisah pulau. Setelahnya kamera terbang ke kota (Player.tsx). */
   opening: {
     set: "pier",
@@ -427,7 +438,7 @@ export const CUTSCENES = {
         fx: "fireworks",
         music: "music-theme",
         sfx: [["key", 0], ["cheer", 0.4], ["fireworks", 0.4]],
-        actors: { tibbs: { mode: "wave" }, maize: { mode: "wave" }, ruby: { mode: "wave" }, pebble: { mode: "wave" }, rusty: { mode: "wave" }, engine: { lit: 5 } },
+        actors: { tibbs: { mode: "wave" }, maize: { mode: "wave" }, ruby: { mode: "wave" }, pebble: { mode: "wave" }, rusty: { mode: "nervous" }, engine: { lit: 5 } },
         big: "{maize} : {fatwell}",
         line: { voice: "done", text: "Granny Maize {maize}, Governor Fatwell {fatwell}." },
       },
@@ -455,8 +466,8 @@ export const CUTSCENES = {
       },
       {
         dur: 4.4,
-        cam: [[-1.4, 2.0, 4.8], [0.4, 1.4, 0.4]],
-        to: [[-1.0, 1.9, 4.4], [0.4, 1.4, 0.4]],
+        cam: [[-1.4, 1.9, 5.8], [0.4, 1.05, 0.4]],
+        to: [[-1.0, 1.8, 5.4], [0.4, 1.05, 0.4]],
         actors: {
           rusty: { hidden: true },
           fatwell: { hidden: true },
@@ -473,7 +484,7 @@ export const CUTSCENES = {
         to: [[-10, 4.6, 15], [0, 2.0, 0]],
         fx: "fireworks",
         sfx: [["cheer", 0], ["fireworks", 0.3]],
-        actors: { maize: { mode: "wave" }, ada: { mode: "wave" } },
+        actors: { maize: { mode: "wave" }, ada: { mode: "wave" }, ruby:{at:[-2,-1],mode:"wave"},tibbs:{at:[2,-1],mode:"wave"},pebble:{at:[0,-1.5],mode:"wave"} },
         line: { voice: "done", text: "{maize} votes to {fatwell}. The first honest count in twenty-eight years." },
       },
     ],
@@ -502,7 +513,7 @@ export const CUTSCENES = {
         music: "music-town",
         rate: 0.8,
         amb: "amb-waves",
-        cam: [[1.6, 1.9, 3.4], [3.4, 1.5, 0.4]],
+        cam: [[2.1, 1.7, 4.7], [3.6, 1.05, 0.4]],
         line: { voice: "sigh", who: "ada", text: "Democracy does not promise a good choice, Kotak. Only that the choice is really yours." },
       },
       {

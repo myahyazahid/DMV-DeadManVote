@@ -4,7 +4,7 @@ import { useMemo, useRef } from "react";
 import type { Group } from "three";
 import { create } from "zustand";
 import { hintTone, sfx } from "../audio/sound";
-import { burst } from "./fx";
+import { burst, pulse } from "./fx";
 import { playerPos, useWorld, type LocationId } from "./store";
 import { ballot } from "./toon/things";
 
@@ -42,6 +42,7 @@ function collect(b: Ballot) {
   const found = [...useBallots.getState().found, b.id];
   localStorage.setItem(KEY, JSON.stringify(found));
   useBallots.setState({ found });
+  pulse("examining");
   sfx("page");
   hintTone(3);
   burst({ x: b.at[0], y: b.at[1] + 0.6, z: b.at[2], color: ["#8f5bff", "#f3e2bd", "#ffd257"], n: 16, up: 3 });

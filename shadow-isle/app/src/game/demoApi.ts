@@ -1,4 +1,4 @@
-// SIMULASI aturan ShadowIsleCase di browser, nilai rahasia disimpan polos di memori.
+// SIMULASI aturan ShadowIsleCase di browser, nilai rahasia disimpan polos di memori dan opsional di sesi tab demo.
 // BUKAN FHE dan bukan on-chain. Hanya untuk menguji alur UI tanpa Sepolia (buka dengan ?demo).
 import { zeroHash, type Hex } from "viem";
 import { Phase, type CaseFile, type CaseState, type GameApi, type TxInfo } from "./types";
@@ -9,9 +9,20 @@ const fakeHash = (): Hex => `0x${Array.from({ length: 64 }, () => r(16).toString
 
 const zeros = (): Hex[] => [zeroHash, zeroHash, zeroHash];
 
-export function createDemoApi(delayMs = 600): GameApi {
+export function createDemoApi(delayMs = 600, storage?:Storage): GameApi {
   let caseNumber = 0;
   let s = blank();
+  const slot="dmv.demo.v1";
+  try {
+    const raw=storage?.getItem(slot);
+    if(raw){
+      const saved=JSON.parse(raw);
+      if(Number.isInteger(saved.caseNumber)&&saved.caseNumber>0&&saved.s?.ev?.length===3&&saved.s.h){
+        caseNumber=saved.caseNumber;
+        s=saved.s;
+      }
+    }
+  } catch { /* Storage may be unavailable in private mode. */ }
 
   function blank() {
     return {
@@ -55,6 +66,7 @@ export function createDemoApi(delayMs = 600): GameApi {
 
   const tx = async (): Promise<TxInfo> => {
     await wait(delayMs);
+    try {storage?.setItem(slot,JSON.stringify({s,caseNumber}))} catch { /* Keep the live demo playable. */ }
     return { hash: fakeHash(), seconds: delayMs / 1000 };
   };
   /** handle palsu baru untuk nilai yang berubah, meniru perilaku handle di chain */

@@ -21,5 +21,5 @@ export async function sendTx(
   } as never);
   const rc = await publicClient.waitForTransactionReceipt({ hash });
   if (rc.status !== "success") throw new Error(`transaction ${functionName} failed (${hash})`);
-  return { hash, gasUsed: rc.gasUsed, seconds: (performance.now() - t0) / 1000 };
+  return { hash, blockNumber: rc.blockNumber, gasUsed: rc.gasUsed, seconds: (performance.now() - t0) / 1000 };
 }

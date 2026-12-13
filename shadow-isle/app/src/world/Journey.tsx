@@ -148,7 +148,7 @@ export function Journey({ trip, overlay }: { trip: Trip } & Overlay) {
     const side = (coach ? 6.4 : sea ? 4.2 : 3.6) * Math.sign(ax - px);
     const focusX = px + (ax - px) * ease(stop - .45, duration, t);
     const focusZ = z + (az - pz) * ease(stop - .45, duration, t);
-    camera.position.set(focusX + side * wide, height + (4.7 - height) * wide, focusZ + back - 2.7 * wide);
+    camera.position.set(focusX + side * wide, height + (4.7 - height) * wide + 1.25*Math.sin(wide*Math.PI), focusZ + back - 2.7 * wide);
     camera.lookAt(focusX, EYE - .38 * wide, focusZ - 1.3 * wide);
     if (overlay.current && t > stop) overlay.current.style.opacity = String(1 - ease(stop, duration, t));
     if (t >= duration) useWorld.getState().arrive(trip);

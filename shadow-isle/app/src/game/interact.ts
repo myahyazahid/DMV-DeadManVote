@@ -51,7 +51,9 @@ export function handleInteract(i: Interactable): boolean {
     case "sheriff":
       if (phase === Phase.None) return noCase();
       if (phase === Phase.Digging) g.setPanel("duel");
-      else say("rusty", "Sheriff Rusty", "Our duel is over, detective. Don't rub it in.");
+      else say("rusty", "Sheriff Rusty", g.known.duelWon === true
+        ? "Fair and square, detective. I'll tip my hat to that."
+        : g.known.duelWon === false ? "Still my town, detective. Better luck next time." : "Our duel is over, detective.");
       return true;
     case "lab":
       if (phase === Phase.Nights) {

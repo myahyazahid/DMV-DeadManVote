@@ -3,10 +3,17 @@ import type { Reaction } from "../audio/reactions";
 import { narrate, useNarration } from "../audio/narration";
 import { speak, TYPE_S, useSound } from "../audio/sound";
 import { Portrait } from "../world/portrait";
-import { useReady } from "../world/warm";
+import { Title } from "../menu/Title";
 import { fill } from "./scripts";
-import { begin, next, openingSeen, shotsOf, skip, useCutscene } from "./store";
+import { next, shotsOf, skip, useCutscene } from "./store";
 
+function Count({score}:{score:string}){
+ const [step,set]=useState(0);
+ useEffect(()=>{const timer=setInterval(()=>set(n=>Math.min(21,n+1)),70);return ()=>clearInterval(timer)},[]);
+ const [a,b]=score.split(" : ").map(Number);
+ const left=Math.round(step*a/(a+b));
+ return <>{step===21?score:left+" : "+(step-left)}</>
+}
 const NAMES: Record<string, string> = {
   maize: "Granny Maize",
   jack: "Cinder Jack",
@@ -45,40 +52,6 @@ export function Typed({ text, voice, speaker }: { text: string; voice?: Reaction
   );
 }
 
-/** Layar judul. Klik pertama di sini juga membuka izin suara browser. */
-function Title({ name, tagline }: { name: string; tagline: string }) {
-  const seen = openingSeen();
-  const [short, long] = name.split(": ");
-  const loaded = useReady((s) => s.stage && s.town);
-  const [late, setLate] = useState(false); // jangan pernah menahan pemain terlalu lama
-  useEffect(() => {
-    const id = setTimeout(() => setLate(true), 20000);
-    return () => clearTimeout(id);
-  }, []);
-  const ready = loaded || late;
-  return (
-    <div className="cut gate">
-      <div className="cut-title">
-        <h2 className="logo" aria-label={name}>
-          <b>{short}</b>
-          <i>{long}</i>
-        </h2>
-        <span>{tagline}</span>
-        <div className="gate-buttons">
-          <button disabled={!ready} onClick={() => begin()}>
-            {ready ? "Play" : "Loading the island…"}
-          </button>
-          {seen && ready && (
-            <button className="second" onClick={() => begin(true)}>
-              Watch the story
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /** Kamera terbang dari atas bukit ke belakang pemain, lalu game dimulai. */
 export function Arrival() {
   return (
@@ -112,10 +85,7 @@ export function Overlay() {
       if (e.code === "Escape") return skip();
       const a = useCutscene.getState().active;
       const gate = a && shotsOf(a.id)[a.shot].gate;
-      // tombol yang sedang difokus ditekan seperti biasa
-      if (gate && (e.target as HTMLElement | null)?.closest?.("button, a, dialog")) return;
-      if (gate && !useReady.getState().town) return;
-      if (gate && e.code === "Enter") return begin();
+      if (gate) return;
       if (e.code !== "Space") return;
       e.preventDefault();
       if (e.repeat || timer.current) return;
@@ -148,10 +118,12 @@ export function Overlay() {
     <div className="cut" onClick={() => next()}>
       <div className="cut-bar top" />
       <div className="cut-bar bottom" />
+      {active.id==="fiveKeepers"&&active.shot===0&&<div className="sealedSlip" aria-hidden><span>✕</span></div>}
+      {shot.fx==="fireworks"&&<div className="confetti" aria-hidden>{Array.from({length:38},(_,i)=><i key={i} style={{left:(i*37%100)+"%",background:["#f49d37","#3fe1ba","#e44848","#fef6c3"][i%4],animationDelay:(i%8)*.19+"s"}}/>)}</div>}
       {shot.fx === "flash" && <div key={`f${active.shot}`} className="cut-flash" />}
       {shot.big && (
         <div key={`b${active.shot}`} className="cut-big">
-          {fill(shot.big, active.vars)}
+          {active.id==="fiveKeepers"?<Count score={fill(shot.big,active.vars)}/>:fill(shot.big, active.vars)}
         </div>
       )}
       {shot.title && (

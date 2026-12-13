@@ -6,6 +6,7 @@ import { useCutscene } from "../cutscene/store";
 import { useGame } from "../game/store";
 import { useWorld } from "./store";
 
+import { preferences } from "../menu/preferences";
 const SPEED = 0.0024; // radian per piksel gerakan mouse
 const LOW = -0.55; // melihat ke langit
 const HIGH = 1.35; // melihat dari atas
@@ -18,7 +19,7 @@ export const useLook = create<{ locked: boolean }>(() => ({ locked: false }));
 const needCursor = () => {
   const w = useWorld.getState();
   const g = useGame.getState();
-  return !!w.trip || w.mapOpen || !!g.panel || g.judgeOpen || !!g.error || !!useCutscene.getState().active || !!document.querySelector("dialog[open]");
+  return !!w.talk?.choices || !!w.trip || w.mapOpen || !!g.panel || g.judgeOpen || !!g.error || !!useCutscene.getState().active || !!document.querySelector("dialog[open]");
 };
 const canvas = () => document.querySelector<HTMLCanvasElement>(".world canvas");
 async function grab() {
@@ -35,8 +36,8 @@ export function useMouseLook(onClick: () => void) {
     let dragging = false;
     let resume = false;
     const turnBy = (dx: number, dy: number) => {
-      look.yaw -= dx * SPEED;
-      look.pitch = Math.min(HIGH, Math.max(LOW, look.pitch + dy * SPEED));
+      look.yaw -= dx * SPEED * preferences.getState().sensitivity;
+      look.pitch = Math.min(HIGH, Math.max(LOW, look.pitch + dy * SPEED * preferences.getState().sensitivity));
     };
     const onDown = (e: MouseEvent) => {
       if (useLook.getState().locked) return onClick();

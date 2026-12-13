@@ -2,6 +2,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import { create } from "zustand";
+import {burst} from "./fx";
 import { foundTone } from "../audio/sound";
 import { LOCATION_DEFS } from "./locations";
 import { playerPos, useWorld, type LocationId } from "./store";
@@ -23,6 +24,7 @@ export function Discover({ at }: { at: LocationId }) {
     const next = [...found, here.id];
     localStorage.setItem(KEY, JSON.stringify(next));
     usePlaces.setState({ found: next, banner: here.name });
+    burst({x:playerPos.x,z:playerPos.z,y:1,n:22,color:["#ffdb71","#fff4de"],up:3.5,life:1.4});
     foundTone();
   });
   return null;

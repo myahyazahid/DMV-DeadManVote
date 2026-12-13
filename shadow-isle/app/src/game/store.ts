@@ -1,11 +1,15 @@
 import { create } from "zustand";
+import { followup } from "../world/casebook";
+import { personal } from "../world/stories";
+import { playerPos } from "../world/store";
+import { burst, pulse } from "../world/fx";
 import type { Hex } from "viem";
 import { play, playDuring } from "../cutscene/store";
 import { useWorld } from "../world/store";
 import { HINTS, MAX_DIGS, NPC_NAMES, Phase, type CaseFile, type CaseState, type GameApi, type TxInfo } from "./types";
 import { runChecks, type Check } from "./verify";
 
-export type Panel = "duel" | "lab" | "bribe" | "vote" | "file" | null;
+export type Panel = "room" | "book" | "duel" | "lab" | "bribe" | "vote" | "file" | null;
 
 /** Hal yang hanya diketahui pemain (hasil dekripsi). Disimpan di localStorage supaya selamat dari refresh. */
 export type Known = {
@@ -62,7 +66,7 @@ type GameState = {
 
 const SUSPECTS = ["rusty", "ruby", "pebble", "tibbs"] as const;
 /** Jawaban saat ditanyai: [tenang, gelisah]. */
-const ALIBIS = [
+export const ALIBIS = [
   ["I was polishing my badge all night. You can see your face in it.", "Me? I was... polishing. My badge. Both of them. I mean, the one!"],
   ["I sang until two, darling. Forty witnesses, and none of them sober.", "I was singing! Alone. In the dark. Very, very quietly."],
   ["I was asleep, mister! I dream about shoes.", "I d-didn't see any money! Nobody said money? Oh no."],
@@ -77,8 +81,8 @@ export const useGame = create<GameState>((set, get) => {
   const saveKnown = (k: Known) => {
     const { api, cs } = get();
     set({ known: k });
-    if (api && cs?.caseNumber && api.kind === "chain")
-      localStorage.setItem(keyFor(api, cs.caseNumber), JSON.stringify(k));
+    if (api && cs?.caseNumber)
+      (api.kind==="demo"?sessionStorage:localStorage).setItem(keyFor(api, cs.caseNumber), JSON.stringify(k));
   };
   const patch = (p: Partial<Known>) => saveKnown({ ...get().known, ...p });
 
@@ -132,9 +136,9 @@ export const useGame = create<GameState>((set, get) => {
       const prev = get().cs;
       if (prev?.caseNumber !== cs.caseNumber) {
         // kasus berganti (atau baru dimuat): ambil catatan pribadi dari localStorage
-        const raw = api.kind === "chain" ? localStorage.getItem(keyFor(api, cs.caseNumber)) : null;
+        const raw = (api.kind === "chain" ? localStorage:sessionStorage).getItem(keyFor(api, cs.caseNumber));
         set({ known: raw ? (JSON.parse(raw) as Known) : emptyKnown(), file: null, checks: null });
-        if (cs.phase !== Phase.None && api.kind === "chain") {
+        if (cs.phase !== Phase.None) {
           api
             .readEvidence()
             .then((e) => set({ evidence: e }))
@@ -173,9 +177,11 @@ export const useGame = create<GameState>((set, get) => {
             throw e;
           })
           .finally(() => useWorld.setState({ digging: null }));
+        if(r.hint===3)burst({x:playerPos.x,z:playerPos.z,y:1,n:34,color:["#ffdc65","#fff4cc","#e69638"],up:4,life:1.4});
+        pulse(r.hint === 3 ? "found" : r.hint === 0 ? "cold" : "examining");
         set({ lastTx: r.tx, evidence: r.evidence });
         patch({ cells: { ...get().known.cells, [key]: r.hint } });
-        toast(r.hint === 3 ? `FOUND! You now have ${r.evidence} evidence.` : `Clue: ${HINTS[r.hint].toUpperCase()}`);
+        toast(r.hint === 3 ? `FOUND! You now have ${r.evidence} evidence.` : `Clue: ${HINTS[r.hint].toUpperCase()} — ${["try 3+ squares away","try two squares away","check adjacent squares, including diagonals"][r.hint]}`);
       }),
 
     duel: (move) => {
@@ -214,6 +220,7 @@ export const useGame = create<GameState>((set, get) => {
         patch({ clues: [...get().known.clues, { night, npc, nervous: r.nervous }] });
         useWorld.getState().startTalk({
           id: `npc-${npc}`,
+          choices: [...(personal(`npc-${npc}`, Phase.Nights)??[]),...followup(npc)],
           who: SUSPECTS[npc],
           reaction: r.nervous
             ? (["well", "what", "question", "noNo"] as const)[npc]
@@ -268,7 +275,7 @@ export const useGame = create<GameState>((set, get) => {
       act("The Five Keepers open the result", async (api) => {
         const score = (r: { maize: number; fatwell: number }) => ({ maize: String(r.maize), fatwell: String(r.fatwell) });
         const r = await playDuring("fiveKeepers", api.vote(maize), score);
-        set({ lastTx: r.tx, busy: "Recording the result on-chain with the KMS proof" });
+        set({ lastTx: r.tx, busy: "Filing the signed count at Town Hall" });
         patch({ votedMaize: maize, voteHandle: r.voteHandle, tally: { maize: r.maize, fatwell: r.fatwell } });
         const rec = api.recordElection();
         rec.catch(() => undefined); // ditangani di await bawah, setelah cutscene

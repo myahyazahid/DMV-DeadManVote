@@ -1,14 +1,20 @@
+import { useGame } from "../game/store";
+import { backdrop } from "../menu/mode";
+import { preferences } from "../menu/preferences";
+import { MenuWeather } from "../menu/MenuWeather";
+import { office, scenes } from "../menu/scenery";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Group, Vector3, type Object3D } from "three";
 import { isNarrating } from "../audio/narration";
 import { footstep } from "../audio/sound";
 import { Static } from "../world/locations";
+import { DockDog } from "../world/BallotDog";
 import { buildCharacter, type CastId } from "../world/toon/cast";
 import { ease } from "../world/toon/geo";
 import { animate, sweat, type Motion, type Rig } from "../world/toon/rig";
 import { fill, shotSeconds, type ActorId } from "./scripts";
-import { PROPS, SETS, fireworks, isProp } from "./sets";
+import { PROPS, SETS, fireworks, isProp, key } from "./sets";
 import { finish, next, shotsOf, useCutscene } from "./store";
 import { timeline } from "./timeline";
 import { useReady, warmUp } from "../world/warm";
@@ -23,6 +29,10 @@ function actor(id: ActorId): Actor {
     if (isProp(id)) a = { root: PROPS[id](), motion };
     else {
       const rig = buildCharacter(id as CastId);
+      if(["rusty","maize","tibbs","pebble","ruby"].includes(id)){
+        const k=key(); k.visible=false; k.position.set(0,-.56,.14);k.rotation.y=1.57;
+        rig.armR.add(k);rig.root.userData.keeperKey=k;
+      }
       a = { root: rig.root, rig, drip: sweat(rig), motion };
     }
     actors.set(id, a);
@@ -42,7 +52,11 @@ export function Stage() {
   const look = useRef(new Vector3());
   const holder = useRef<Group>(null);
   const frame = frames[active.shot];
-  const set = SETS[frame.set];
+  const prepared = useReady(s => s.stage);
+  const gate = shotsOf(active.id)[active.shot].gate;
+  const view = useGame(s => backdrop(s.cs?.phase));
+  const menu = scenes[view];
+  const set = gate && view === "town" ? SETS.dusty : SETS[frame.set];
 
   // cutscene tidak boleh menggantung kalau panggungnya dilepas (mis. pindah halaman)
   useEffect(
@@ -56,7 +70,7 @@ export function Stage() {
     [],
   );
 
-  useFrame(({ clock: time }, rawDt) => {
+  useFrame(({ clock: time, size }, rawDt) => {
     const a = useCutscene.getState().active;
     if (!a) return;
     const dt = Math.min(rawDt, 0.1);
@@ -78,7 +92,15 @@ export function Stage() {
     camera.position.set(mix(0, p0, p1), mix(1, p0, p1), mix(2, p0, p1));
     camera.lookAt(look.current.set(mix(0, l0, l1), mix(1, l0, l1), mix(2, l0, l1)));
 
-    const poses = timeline(a.id)[a.shot].actors;
+    if (shot.gate) {
+      const aspect = size.width / size.height;
+      const drift = preferences.getState().reduced ? 0 : u - .5;
+      const compact = size.width <= 650;
+      const offset = Math.min(3.6, aspect * menu.distance * (compact ? .18 : .14));
+      camera.position.set(menu.x - offset - .6 + drift, menu.height, menu.z + menu.distance);
+      camera.lookAt(menu.x - offset, compact ? 1.1 : 1.48, menu.z);
+    }
+    const poses: (typeof frames)[number]["actors"] = shot.gate ? menu.actors : timeline(a.id)[a.shot].actors;
     const moved = Math.min(1, c.t / shot.dur);
     for (const { id, root, rig, drip, motion } of cast) {
       const p = poses[id];
@@ -90,8 +112,13 @@ export function Stage() {
       const t = time.elapsedTime;
       if (!p.carriedBy) {
         root.position.set(x, p.y + Math.sin(t * 2) * (root.userData.bob ?? 0), z);
+        if (shot.gate && id === "ship" && !preferences.getState().reduced) {
+          root.position.z += 1.2 * Math.cos(c.t * .19);
+          root.position.y += .08 * Math.sin(c.t * 1.2);
+        }
         root.rotation.y = root.userData.spin ? t * root.userData.spin : p.rot;
       }
+      if(root.userData.keeperKey)root.userData.keeperKey.visible=a.id==="fiveKeepers"&&a.shot<=["maize","rusty","ruby","pebble","tibbs"].indexOf(id);
       root.userData.lit?.(p.lit);
       root.userData.flame?.scale.set(1 + Math.sin(t * 11) * 0.08, 1 + Math.sin(t * 8.3) * 0.16 + Math.sin(t * 17) * 0.07, 1);
       if (root.userData.roll) {
@@ -99,12 +126,18 @@ export function Stage() {
         root.position.y = Math.abs(Math.sin(c.t * 3.2)) * 0.45;
       }
       if (rig) {
+        if (shot.gate && !preferences.getState().reduced && id === "kotak") {
+          const glance = Math.max(0, Math.sin(c.t * .55)) ** 4;
+          root.rotation.y += glance * (view === "pier" ? .82 : -.36);
+        }
+        if(a.id==="farewell"&&id==="kotak"&&a.shot>0)root.rotation.y=-2.35;
         const speaking = shot.line?.who === id;
-        const walking = p.from !== p.to && moved < 1;
+        const walking = p.from !== p.to && moved < 1 && a.id!=="farewell";
         const rest = p.mode === "walk" || p.mode === "run" ? "idle" : p.mode;
         const mode = walking ? (p.mode ?? "walk") : speaking && rest !== "nervous" ? "talk" : (rest ?? "idle");
         const before = motion.phase;
-        animate(rig, mode, t, Math.min(dt, 0.05), motion);
+        const lost=a.id==="fiveKeepers"&&shot.big&&Number(a.vars.maize)<Number(a.vars.fatwell);
+        animate(rig, lost&&id!=="tibbs"?"nervous":mode, t, Math.min(dt, 0.05), motion);
         if (Math.floor(before / Math.PI) !== Math.floor(motion.phase / Math.PI)) footstep();
         drip?.(mode === "nervous", t);
       }
@@ -126,8 +159,16 @@ export function Stage() {
 
   return (
     <group ref={holder}>
-      <Static id={set.base} build={set.build} copy />
-      {shotsOf(active.id)[active.shot].gate && <Prepare frames={frames} cast={roots} />}
+      {gate && <MenuWeather view={view} />}
+      {gate && view === "office" ? <>
+        <Static id="title-office" build={office} />
+
+      </> : <Static id={set.base} build={set.build} copy />}
+      {gate && view !== "office" && <group position={[0,.08,menu.z - .62]}><DockDog maize/></group>}
+      {active.id==="farewell"&&<DockDog maize chase={active.shot>0}/>}
+      {((active.id === "endingMaize" && active.shot >= 2) || (active.id === "endingFatwell" && active.shot >= 1)) &&
+        <DockDog maize={active.id === "endingMaize"} />}
+      {gate && !prepared && <Prepare frames={frames} cast={roots} />}
       {cast.map((c) => (
         <primitive key={c.id} object={c.root} dispose={null} />
       ))}

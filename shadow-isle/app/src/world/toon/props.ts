@@ -1,6 +1,8 @@
 // Bangunan, tanaman, batu, dan properti gaya kartun bulat. Semua fungsi menambahkan mesh ke `parent`.
 import * as T from "three";
 import { stone } from "./stone";
+import { joint } from "./geo";
+import { breeze, pane, lamp } from "./breeze";
 import { G, M, V, blob, canvasTex, ease, extrude, flat, frame, glow, lathe, metal, noCast, planks, random, rrect, star, tube, type P3, box, capsule, cylinder, sphere, torus } from "./geo";
 
 const PI = Math.PI;
@@ -88,7 +90,7 @@ export function tree(parent: T.Object3D, x: number, z: number, { s = 1, leaf = "
   for (const side of [-1, 1]) {
     M(t, tube([V(0, 1.32, 0), V(side * .29, 1.78, .06), V(side * .8, 2.25, .12)], .115, false, 5, 7), flat(WOOD));
   }
-  const m = flat(leaf, 0.9);
+  const m = breeze(leaf);
   const puffs = willow ? [[0, 3.1, 0, 1.25], [0.85, 2.8, 0.2, 0.85], [-0.8, 2.85, -0.2, 0.9], [0.1, 2.8, 0.85, 0.85], [0, 2.8, -0.85, 0.8]] : [[0, 3.2, 0, 1.15], [0.75, 2.7, 0.25, 0.8], [-0.75, 2.75, 0.1, 0.85], [0.1, 2.6, 0.75, 0.75], [0, 2.7, -0.7, 0.8]];
   for (const [a, b, c, q] of puffs) {
     const lobes: [T.Vector3, number, number][] = [[V(.7, .6, .4).normalize(), .19, 9], [V(-.8, .1, .6).normalize(), .18, 7]];
@@ -106,7 +108,7 @@ export function tree(parent: T.Object3D, x: number, z: number, { s = 1, leaf = "
 export function grass(parent: T.Object3D, n: number, [x0, x1, z0, z1]: Bounds, color: string, skip: (x: number, z: number) => boolean, seed = 5, ground: (x: number, z: number) => number = () => 0) {
   const r = random(seed);
   const blade = lathe([[0.07, 0], [0.06, 0.14], [0.02, 0.32], [0, 0.36]], { seg: 3, n: 2, curve: false });
-  const im = new T.InstancedMesh(blade, flat(color, 1), n * 3);
+  const im = new T.InstancedMesh(blade, breeze(color, true), n * 3);
   const o = new T.Object3D();
   let i = 0;
   for (let t = 0; t < n * 6 && i < n * 3; t++) {
@@ -174,7 +176,7 @@ export function signBoard(parent: T.Object3D, text: string, w: number, p: P3, { 
 }
 function windowAt(parent: T.Object3D, p: P3, w: number, h: number, trim: string, flowers?: string) {
   const g = G(parent, p);
-  noCast(M(g, new T.ShapeGeometry(rrect(w, h, 0.1)), glow("#ffd98a"), [0, 0, 0.015]));
+  noCast(M(g, new T.ShapeGeometry(rrect(w, h, 0.1)), pane, [0, 0, 0.015]));
   M(g, frame(w, h, 0.1, 0.07, 0.05), flat(trim));
   noCast(M(g, box(0.045, h, 0.05, 0.02), flat(trim), [0, 0, 0.035]));
   noCast(M(g, box(w, 0.045, 0.05, 0.02), flat(trim), [0, 0, 0.035]));
@@ -307,9 +309,11 @@ export function building(parent: T.Object3D, o: BuildingOpts) {
 
 // ---------------------------------------------------------------- properti kota
 function lanternHead(parent: T.Object3D, p: P3, s = 1, light = "#ffd36e") {
-  const g = G(parent, p);
+  const hook = joint(G(parent, [p[0],p[1]+.33*s,p[2]]));
+  hook.name = "hanging-lamp";
+  const g = G(hook, [0,-.33*s,0]);
   g.scale.setScalar(s);
-  const l = noCast(M(g, lathe([[0, -0.2], [0.13, -0.19], [0.17, 0], [0.12, 0.17], [0, 0.18]], { seg: 14, n: 10 }), glow(light)));
+  const l = noCast(M(g, lathe([[0, -0.2], [0.13, -0.19], [0.17, 0], [0.12, 0.17], [0, 0.18]], { seg: 14, n: 10 }), light === "#ffd36e" ? lamp : glow(light)));
   l.receiveShadow = false;
   for (const y of [-0.22, 0.2]) M(g, cylinder(0.13, 0.15, 0.07, 14), flat(WOOD_DARK), [0, y, 0]);
   M(g, torus(0.08, 0.018, 6, 14), flat(WOOD_DARK), [0, 0.29, 0]);

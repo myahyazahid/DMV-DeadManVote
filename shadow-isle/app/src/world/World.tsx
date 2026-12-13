@@ -1,12 +1,15 @@
 import { PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Group, NeutralToneMapping, PMREMGenerator, Vector3, type DirectionalLight } from "three";
+import { Group, NeutralToneMapping, PMREMGenerator } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { talkReaction } from "../audio/reactions";
+import { Field } from "../audio/Field";
 import { Soundtrack } from "../audio/Soundtrack";
 import { Arrival, Overlay, Typed } from "../cutscene/Overlay";
-import { SETS, type SetDef } from "../cutscene/sets";
+import { backdrop } from "../menu/mode";
+import { dusk } from "../menu/scenery";
+import { SETS } from "../cutscene/sets";
 import { Stage } from "../cutscene/Stage";
 import { isPlaying, useCutscene } from "../cutscene/store";
 import { timeline } from "../cutscene/timeline";
@@ -25,8 +28,21 @@ import { LOCATION_DEFS } from "./locations";
 import { useLook, useMouseLook } from "./look";
 import { Player } from "./Player";
 import { Portrait } from "./portrait";
-import { LOCATIONS, playerPos, useWorld, type Interactable, type LocationId } from "./store";
-import { cloud, skyDome } from "./toon/props";
+import { LOCATIONS, useWorld, type Interactable, type LocationId } from "./store";
+import { Daylight, LightSwitch, palette, period, useLightMode } from "./Daylight";
+import { Atmosphere } from "./Atmosphere";
+import {restAt,retreat,forecast,Weather,weather} from "./Weather";
+import {useDoors,hasRoom} from "./Rooms";
+import {checkTrail,award} from "./Keepsakes";
+import {CameraMode} from "./Leisure";
+import {Horse,saddle} from "./Ride";
+import {Street} from "./Street";
+import { Investigation } from "./Investigation";
+import { lead,ezra } from "./casebook";
+import { Moments } from "./Moments";
+import { personal } from "./stories";
+import { conversation } from "./conversation";
+import { BallotDog } from "./BallotDog";
 import { useReady, warmUp } from "./warm";
 
 /** Cahaya lingkungan lembut untuk material kartun, dibuat dari kode (tanpa HDR dari internet). */
@@ -47,71 +63,7 @@ function SoftLight({ power }: { power: number }) {
   return null;
 }
 
-function Sky({ top, bottom, night }: { top: string; bottom: string; night: boolean }) {
-  const dome = useMemo(() => skyDome(top, bottom), [top, bottom]);
-  const clouds = useMemo(() => {
-    const g = new Group();
-    for (let i = 0; i < 9; i++) {
-      const a = (i / 9) * Math.PI * 2;
-      cloud(g, [Math.sin(a) * (52 + (i % 3) * 9), 17 + (i % 4) * 5, Math.cos(a) * (52 + (i % 3) * 9)], 2.2 + (i % 3) * 0.7, i + 2);
-    }
-    return g;
-  }, []);
-  const ref = useRef<Group>(null);
-  const all = useRef<Group>(null);
-  useFrame(({ camera }, dt) => {
-    if (ref.current) ref.current.rotation.y += dt * 0.004;
-    // langit ikut kamera, jadi ujungnya tidak pernah tercapai
-    all.current?.position.set(camera.position.x, 0, camera.position.z);
-  });
-  return (
-    <group ref={all} scale={2.2}>
-      <primitive object={dome} renderOrder={-1} />
-      <group ref={ref} visible={!night}>
-        <primitive object={clouds} dispose={null} />
-      </group>
-    </group>
-  );
-}
 
-/** Matahari. Bayangannya mengikuti pemain (peta lebih lebar dari kotak bayangan); saat cutscene diam di tengah. */
-const SUN = new Vector3(12, 18, 8);
-const RIGHT = new Vector3(0, 1, 0).cross(SUN).normalize();
-const UP = SUN.clone().cross(RIGHT).normalize();
-const TEXEL = 44 / 2048;
-function Sun({ color, power, follow }: { color: string; power: number; follow: boolean }) {
-  const ref = useRef<DirectionalLight>(null);
-  const at = useMemo(() => new Vector3(), []);
-  useFrame(() => {
-    const l = ref.current;
-    if (!l) return;
-    at.set(follow ? playerPos.x : 0, follow ? playerPos.y : 0, follow ? playerPos.z : 0);
-    // geser per piksel bayangan, supaya tepinya tidak bergetar saat berjalan
-    const a = at.dot(RIGHT);
-    const b = at.dot(UP);
-    at.addScaledVector(RIGHT, Math.round(a / TEXEL) * TEXEL - a).addScaledVector(UP, Math.round(b / TEXEL) * TEXEL - b);
-    l.target.position.copy(at);
-    l.target.updateMatrixWorld();
-    l.position.copy(at).add(SUN);
-  });
-  return (
-    <directionalLight
-      ref={ref}
-      position={SUN}
-      intensity={power}
-      color={color}
-      castShadow
-      shadow-normalBias={0.04}
-      shadow-bias={-0.0004}
-      shadow-radius={4}
-      shadow-mapSize={[2048, 2048]}
-      shadow-camera-left={-22}
-      shadow-camera-right={22}
-      shadow-camera-top={22}
-      shadow-camera-bottom={-22}
-    />
-  );
-}
 
 /** Penghuni satu tempat: tokoh, hewan, dan kawanan di langit. */
 function Life({ at, upto }: { at: LocationId; upto: number }) {
@@ -154,7 +106,7 @@ function Town({ at, hidden }: { at: LocationId; hidden: boolean }) {
   const built = n > total && hidden;
   const staged = useReady((s) => s.stage);
   useEffect(() => {
-    if (!built || !staged || !group.current) return;
+    if (!built || !staged || !group.current || useReady.getState().town) return;
     let gone = false;
     void warmUp([group.current], gl, camera, scene).finally(() => {
       if (group.current && !gone) group.current.visible = !off.current;
@@ -191,6 +143,7 @@ export default function World({
 }) {
   const [dpr, setDpr] = useState(() => Math.max(1, Math.min(window.devicePixelRatio, 1.75)));
   const location = useWorld((s) => s.location);
+  useDoors();
   const trip = useWorld((s) => s.trip);
   const [ready, setReady] = useState<typeof trip>(null);
   const riding = trip && ready === trip ? trip : null;
@@ -202,8 +155,17 @@ export default function World({
   // selama cutscene, langit dan cahaya mengikuti latar shot yang sedang tampil
   const setId = useCutscene((s) => s.active && timeline(s.active.id)[s.active.shot].set);
   const opening = useCutscene((s) => s.active?.id === "opening");
-  const night = setId === "dustyNight";
-  const env: Omit<SetDef, "base" | "build"> = setId ? SETS[setId] : { sky: def.sky, fog: def.fog, sun: def.sun, sunPower: 2.3, ambient: 0.45 };
+  const title = useCutscene(s => s.active?.id === "opening" && s.active.shot === 0);
+  const view = useGame(s => backdrop(s.cs?.phase));
+  const time = useGame(s => period(s.cs));
+  const override=retreat(s=>s.time);
+  const lightTime=override??time;
+  const nights = useGame(s => s.cs?.nightsDone ?? 0);
+  const lite = useLightMode(s => s.lite);
+  const quality=useLightMode(s=>s.quality);
+  useEffect(()=>setDpr(Math.max(1,Math.min(devicePixelRatio,1.75))),[quality]);
+  const sky=weather(s=>s.sky);
+  const env = useMemo(() => title ? dusk[view] : setId ? SETS[setId] : forecast(palette(at, def, lightTime, nights),sky), [at, def, lightTime, nights, setId,sky, title, view]);
   const { setMapOpen, showToast, markDug, startTalk, nextLine } = useWorld.getState();
 
   const scenic = useWorld((s) => s.scenic);
@@ -228,16 +190,33 @@ export default function World({
 
   const interact = useCallback(
     (i: Interactable) => {
+      if(useGame.getState().panel||useGame.getState().judgeOpen)return;
+      saddle.setState({mounted:false});
       if (onAction?.(i)) return;
+      if(i.id==="seal"&&localStorage.getItem("dmv.fish")){
+        localStorage.removeItem("dmv.fish");award("Admiral’s supper");showToast("Admiral eats the silverfin, then salutes.");return
+      }
+      const result=useGame.getState().cs;
+      if(i.id==="pier-end"&&result?.electionRecorded){
+        useWorld.getState().showToast(result.maizeVotes>result.fatwellVotes?"New planks beyond the fence. Granny’s crews start again at dawn.":"The committee approved a new sign. The pier can wait.");
+        return;
+      }
+      if(i.id==="grave-0")lead(ezra);
+      if((i.id==="brine"&&result&&result.phase>Phase.None&&result.phase<Phase.Voted)||i.id==="moss"||(i.id==="clerk"&&(!result||result.phase<Phase.Voted))){
+        lead(i.id==="brine"?"Brine saw a boat leave without lights.":i.id==="moss"?"Moss says the cemetery voted for Fatwell.":"The clerk kept one surviving ballot.");
+      }
       const a = i.action;
       if (a.kind === "travel" && !useGame.getState().busy) setMapOpen(true);
       else if (a.kind === "do") a.run();
       else if (a.kind === "dig") {
         markDug(a.x, a.y);
         showToast(`Digging square (${a.x},${a.y})`);
-      } else if (a.kind === "talk")
-        startTalk({ id: i.id, who: a.who, name: a.name, lines: typeof a.lines === "function" ? a.lines(useGame.getState().cs?.phase ?? Phase.None) : a.lines });
-      else if (a.kind === "door") showToast(a.name);
+      } else if (a.kind === "talk") {
+        const lines = typeof a.lines === "function" ? a.lines(useGame.getState().cs?.phase ?? Phase.None) : a.lines;
+        startTalk({ id: i.id, who: a.who, name: a.name, choices: personal(i.id,useGame.getState().cs?.phase??Phase.None), lines: conversation(i.id, useWorld.getState().location, lines) });
+      } else if (a.kind === "door") showToast(a.name);
+      if(i.id==="rest-bench"||i.id==="pier-fire")restAt("sunset");
+      checkTrail(i.id);
     },
     [onAction, setMapOpen, showToast, markDug, startTalk],
   );
@@ -259,17 +238,16 @@ export default function World({
       <Canvas
         shadows="percentage"
         camera={{ fov: 45, near: 0.1, far: 320, position: [0, 4.4, 14] }}
-        dpr={dpr}
+        dpr={Math.min(dpr,lite?.85:quality==="Medium"?1.2:1.75)}
         gl={{ toneMapping: NeutralToneMapping }}
       >
         <color attach="background" args={[env.sky[1]]} />
         <fog attach="fog" args={[env.sky[1], env.fog[0], env.fog[1]]} />
         {/* laptop lemah: turunkan resolusi gambar 3D sedikit demi sedikit selama fps di bawah 55 */}
         <PerformanceMonitor bounds={() => [55, Infinity]} onDecline={() => setDpr((d) => Math.max(0.75, d * 0.87))} />
-        <SoftLight power={night ? 0.2 : 0.5} />
-        <Sky top={env.sky[0]} bottom={env.sky[1]} night={night} />
-        <hemisphereLight args={["#fff4e0", "#c99a6a", env.ambient]} />
-        <Sun color={env.sun} power={env.sunPower} follow={!setId} />
+        <SoftLight power={0.5} />
+        <Daylight env={env} time={title ? "sunset" : setId ? setId === "dustyNight" ? "night" : "day" : lightTime} film={!!setId} lite={lite} />
+        {!setId && !trip && <Atmosphere at={at} def={def} time={time} lite={lite} />}
         <TravelFade {...{ trip, riding, setReady, fade, skip }} />
         {(!setId || opening) && <Town key={at} at={at} hidden={!!setId} />}
         {riding ? <Journey trip={riding} overlay={overlay} /> : setId ? (
@@ -280,6 +258,14 @@ export default function World({
             <Discover at={location} />
             <Fx />
             <Player def={def} onInteract={interact} />
+            <Field at={location} night={time==="night"}/>
+            <CameraMode/>
+            <Horse/>
+            <Investigation/>
+            <Weather morning={lightTime==="morning"} lite={lite}/>
+            <Street night={time==="night"}/>
+            <Moments />
+            <BallotDog key={location} at={location} def={def} />
           </>
         )}
       </Canvas>
@@ -311,8 +297,9 @@ function TalkBox() {
         {talk.who && <Portrait who={talk.who} size={76} />}
         <div>
           <strong>{talk.name}</strong>
-          <Typed key={`${talk.id}${talk.i}`} text={raw.replace(/^\*/, "")} voice={voice} />
+          <Typed key={`${talk.id}${talk.i}${raw}`} text={raw.replace(/^\*/, "")} voice={voice} />
         </div>
+        {last && talk.choices && <div className="answers">{talk.choices.map((a,i)=><button key={a.label} onClick={e=>{e.stopPropagation();useWorld.getState().answer(i)}}>{i+1} · {a.label}</button>)}</div>}
         <span className="next">
           <kbd>E</kbd> {last ? "Close" : "Next"}
         </span>
@@ -335,6 +322,13 @@ function Scenic() {
 function Hud() {
   const location = useWorld((s) => s.location);
   const nearby = useWorld((s) => s.nearby);
+  const [hideDogHint, setHideDogHint] = useState(false);
+  useEffect(() => {
+    setHideDogHint(false);
+    if (nearby?.id !== "dog") return;
+    const id = setTimeout(() => setHideDogHint(true), 4200);
+    return () => clearTimeout(id);
+  }, [nearby]);
   const toast = useWorld((s) => s.toast);
   const mapOpen = useWorld((s) => s.mapOpen);
   const talk = useWorld((s) => s.talk);
@@ -376,19 +370,27 @@ function Hud() {
       </div>
       <Minimap />
       {!talk && !mapOpen && (
-        <div className={`hud-look${locked ? " on" : ""}`}>{locked ? "Esc frees the cursor" : "Click to look around"}</div>
+        <div className={`hud-look${locked ? " on" : ""}`}>{locked ? "Q opens menu | Esc frees the cursor" : "Click to look around | Q for menu"}</div>
       )}
-      {nearby && !mapOpen && !talk && (
+      {nearby && !mapOpen && !talk && !(nearby.id === "dog" && hideDogHint) && (
         <div className="hud-prompt">
-          <kbd>E</kbd> {nearby.label}
+          <kbd>E</kbd> {nearby.label} {hasRoom(nearby.id)&&<><kbd>I</kbd> Inside</>}
         </div>
       )}
-      {toast && !talk && <div className="hud-toast">{toast}</div>}
+      {toast && !talk && <div key={toast} className="hud-toast" role="status">{toast}</div>}
       <TalkBox />
       {mapOpen && (
         <div className="hud-map" onClick={() => setMapOpen(false)}>
           <div className="map-card" onClick={(e) => e.stopPropagation()}>
             <h2>Map of Shadow Isle</h2>
+            <small>H · Call, mount or dismount Clover. B · Feed on foot.</small>
+            <small>G · Street events. I · Interiors. N · Journal and collection.</small>
+            <small>P · Photo mode / back. O · Save photo during orbit.</small>
+            <svg viewBox="0 0 340 104" width="100%" height="104" role="img" aria-label="Routes from the pier through Dusty Hollow to the mine and valley">
+              <path fill="#eaca92" stroke="#926032" strokeWidth="2" d="M8 76Q25 22 64 29T131 17Q169 0 191 22T294 12L331 36Q301 88 273 84T219 97L130 82Q76 110 8 76Z"/>
+              <path stroke="#923b29" strokeWidth="2" strokeDasharray="5 3" fill="none" d="M40 72Q81 32 149 50T265 32M149 50Q197 37 256 76"/>
+              {(["pier","dusty","mine","valley"] as const).map((id,i)=><g key={id} transform={"translate("+[40,149,265,256][i]+" "+[72,50,32,76][i]+")"}><circle r={location===id?7:4} fill={location===id?"#b53117":"#543626"}/><text y="-10" fontSize="13" textAnchor="middle" fontFamily="Georgia">{["Pier","Dusty Hollow","Ruby Mine","Willow Valley"][i]}</text></g>)}
+            </svg>
             {(Object.keys(LOCATIONS) as LocationId[]).map((id) => (
               <button key={id} className={id === location ? "ghost" : ""} onClick={() => travel(id)}>
                 {LOCATIONS[id].name}
@@ -396,6 +398,7 @@ function Hud() {
                 <small>{LOCATIONS[id].desc}</small>
               </button>
             ))}
+            <LightSwitch />
             <p className="handle">Press Esc or M to close</p>
           </div>
         </div>

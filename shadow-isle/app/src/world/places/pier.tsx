@@ -126,28 +126,7 @@ const beam = () => {
   return bake(g);
 };
 
-const CATCH = [
-  "You caught a boot. It votes Maize.",
-  "You caught a fish! It looks guilty. You let it go.",
-  "You caught a bottle. Empty, like Fatwell's promises.",
-  "You caught a ballot marked FATWELL. And another. And another.",
-  "You caught a very angry crab. It caught you too.",
-];
-let casts = 0;
-let fishing = false;
-function fish() {
-  if (fishing) return;
-  fishing = true;
-  sfx("jump", 0.8);
-  setTimeout(() => (splash(), splashAt(2.6, 9.4, 8)), 350);
-  toast("You cast the line. Wait for it...");
-  setTimeout(() => {
-    splash();
-    splashAt(2.6, 9.4, 20);
-    toast(CATCH[casts++ % CATCH.length]);
-    fishing = false;
-  }, 2600);
-}
+import {Float,castLine} from "../Leisure";
 
 const people: Person[] = [
   {
@@ -174,6 +153,17 @@ const pets: Pet[] = [
   { id: "hen-p", kind: "hen", x: -6, z: -11, roam: 2.4 },
 ];
 
+import {useGame} from "../../game/store";
+function Repairs(){
+ const cs=useGame(s=>s.cs);
+ if(!cs?.electionRecorded)return null;
+ const built=cs.maizeVotes>cs.fatwellVotes;
+ return <Static id={"dock-election-"+built} build={g=>{
+   if(built){
+     for(let i=0;i<8;i++)M(g, box(3,.15,.44),flat("#bd8655"),[0,-.08,12.2+i*.46]);
+   }else B.billboard(g,5,-1,-.6,"FATWELL","Future site of the future pier");
+ }}/>;
+}
 export const pier = explore({
   sky: ["#8ec4d8", "#ffe9cc"],
   fog: [44, 160],
@@ -189,7 +179,7 @@ export const pier = explore({
     { kind: "flyingGull", n: 3, x: -20, z: -4, y: 13, r: 8, speed: 0.35 },
   ],
   interactables: [
-    doIt("fish", "Cast a fishing line", 0.6, 9.4, fish, 1.9),
+    doIt("fish", "Cast a fishing line", 0.6, 9.4, castLine, 1.9),
     doIt("foghorn", "Sound the foghorn", -20.9, -5.4, () => {
       pulse("beam");
       foghorn();
@@ -212,6 +202,8 @@ export const pier = explore({
   ],
   Scene: () => (
     <>
+      <Float/>
+      <Repairs/>
       <Static id="pier" build={buildPier} />
       <Static id="pier-village" build={buildVillage} />
       <Waves />

@@ -1,15 +1,18 @@
+import { MenuButton } from "../menu/MenuButton";
 import { useRef } from "react";
 import { canNarrate, toggleNarration, useNarration } from "./narration";
 import { CREDITS } from "./credits";
 import { toggleSound, useSound } from "./sound";
 
 /** Tombol suara dan layar kredit di kepala halaman. */
-export default function Extras() {
+export default function Extras({ creditsOnly = false }: { creditsOnly?: boolean } = {}) {
   const on = useSound((s) => s.on);
   const narration = useNarration((s) => s.on);
   const dialog = useRef<HTMLDialogElement>(null);
   return (
     <div className="extras">
+      {!creditsOnly && <>
+      <MenuButton/>
       <button
         className="ghost"
         aria-pressed={on}
@@ -26,6 +29,7 @@ export default function Extras() {
           Narration: {narration ? "on" : "off"}
         </button>
       )}
+      </>}
       <button className="ghost" onClick={() => dialog.current?.showModal()}>
         Credits
       </button>

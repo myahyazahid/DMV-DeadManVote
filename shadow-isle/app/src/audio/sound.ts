@@ -1,5 +1,6 @@
 // Semua suara game. Berkasnya di public/audio (sumber dan lisensi: credits.ts), diputar dengan howler.
 // Nada petunjuk dan suara hewan dibuat langsung dari osilator, tanpa berkas.
+import { preferences } from "../menu/preferences";
 import { Howl, Howler } from "howler";
 import { create } from "zustand";
 import { REACTIONS, type Reaction } from "./reactions";
@@ -33,7 +34,7 @@ export function toggleSound() {
 }
 
 // ---------------------------------------------------------------- lapisan berulang (musik, suasana)
-function layer<N extends string>(volumes: Record<N, number>) {
+function layer<N extends string>(volumes: Record<N, number>, channel: "music" | "effects") {
   const howls = new Map<N, Howl>();
   let now: N | null = null;
   let level = 1;
@@ -53,7 +54,7 @@ function layer<N extends string>(volumes: Record<N, number>) {
     h.off("fade");
     h.rate(rate);
     if (!h.playing()) h.play();
-    h.fade(h.volume(), volumes[name] * level, FADE_MS);
+    h.fade(h.volume(), volumes[name] * level * preferences.getState()[channel], FADE_MS);
   };
   /** Kecilkan lapisan ini sementara (mis. saat tokoh bicara). 1 = normal. */
   const duck = (k: number) => {
@@ -61,20 +62,39 @@ function layer<N extends string>(volumes: Record<N, number>) {
     const h = now && howls.get(now);
     if (!h || !now) return;
     h.off("fade");
-    h.fade(h.volume(), volumes[now] * k, 260);
+    h.fade(h.volume(), volumes[now] * k * preferences.getState()[channel], 260);
   };
+  preferences.subscribe((s, prev) => { if (s[channel] !== prev[channel]) duck(level); });
   return { set, duck };
 }
-const music = layer<Music>(MUSIC);
+const music = layer<Music>(MUSIC, "music");
 export const setMusic = music.set;
 export const duckMusic = music.duck;
-export const setAmbience = layer<Ambience>(AMBIENCE).set;
+export const setAmbience = layer<Ambience>(AMBIENCE, "effects").set;
 
 // ---------------------------------------------------------------- efek sekali bunyi
 const effects = new Map<Sfx, Howl>();
+Howler.volume(preferences.getState().master);
+// Howler can replace its AudioContext on the first user gesture.
+let effectsBus: GainNode | undefined;
+export function effectOutput(){
+  if(effectsBus?.context!==Howler.ctx){
+    effectsBus?.disconnect();
+    effectsBus=Howler.ctx.createGain();
+    effectsBus.connect(Howler.masterGain);
+    effectsBus.gain.value=preferences.getState().effects;
+  }
+  return effectsBus!;
+}
+preferences.subscribe((s, prev) => {
+  if (s.master !== prev.master) Howler.volume(s.master);
+  if (s.effects === prev.effects) return;
+  if (effectsBus) effectsBus.gain.value = s.effects;
+  effects.forEach((h, name) => h.volume(SFX[name] * s.effects));
+});
 function effect(name: Sfx): Howl {
   let h = effects.get(name);
-  if (!h) effects.set(name, (h = new Howl({ src: src(name), volume: SFX[name] })));
+  if (!h) effects.set(name, (h = new Howl({ src: src(name), volume: SFX[name] * preferences.getState().effects })));
   return h;
 }
 /** Efek kecil dan suara tokoh dimuat di awal supaya bunyi pertamanya tidak terlambat. */
@@ -100,7 +120,7 @@ let foot = 0;
 export const footstep = () => sfx((["step1", "step3", "step2", "step4"] as const)[foot++ % 4], 0.92 + Math.random() * 0.16);
 
 // ---------------------------------------------------------------- nada dari osilator
-function tone(freq: number, at: number, dur: number, gain: number, type: OscillatorType = "triangle", slideTo?: number) {
+export function tone(freq: number, at: number, dur: number, gain: number, type: OscillatorType = "triangle", slideTo?: number, out?: AudioNode) {
   const ctx = Howler.ctx;
   if (ctx?.state !== "running") return;
   const t = ctx.currentTime + at;
@@ -112,7 +132,7 @@ function tone(freq: number, at: number, dur: number, gain: number, type: Oscilla
   amp.gain.setValueAtTime(0, t);
   amp.gain.linearRampToValueAtTime(gain, t + 0.008);
   amp.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  osc.connect(amp).connect(Howler.masterGain);
+  osc.connect(amp).connect(out ?? effectOutput());
   osc.start(t);
   osc.stop(t + dur + 0.05);
 }
@@ -144,7 +164,7 @@ export function noise(at: number, dur: number, gain: number, freq: number, q = 0
   const amp = ctx.createGain();
   amp.gain.setValueAtTime(gain, t);
   amp.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  src.connect(f).connect(amp).connect(out ?? Howler.masterGain);
+  src.connect(f).connect(amp).connect(out ?? effectOutput());
   src.start(t, Math.random() * 0.5, dur + 0.05);
 }
 export const splash = () => {
@@ -170,6 +190,18 @@ function loadReactions() {
     });
 }
 
+export async function murmur(out:AudioNode){
+ const ctx=ready();
+ if(!ctx)return;
+ const buffer=await loadReactions().catch(()=>null);
+ if(!buffer||document.hidden||!useSound.getState().on)return;
+ (["thinking","heyThere"] as const).forEach((name,i)=>{
+ const [offset,duration]=REACTIONS[name];
+ const voice=ctx.createBufferSource(), gain=ctx.createGain();
+ gain.gain.value=.11;voice.buffer=buffer;voice.connect(gain).connect(out);
+ voice.start(ctx.currentTime+i*.92,offset/1000,duration/1000);
+ });
+}
 let currentVoice: AudioBufferSourceNode | undefined;
 
 /** Putar satu rekaman pada kecepatan asli. Abaikan klip yang terlambat dimuat setelah dialog berganti. */
@@ -245,7 +277,7 @@ function cry(path: number[], dur: number, gain: number, cutoff: number, { at = 0
   amp.gain.linearRampToValueAtTime(gain, t + Math.min(0.06, dur * 0.25));
   amp.gain.setValueAtTime(gain, t + dur * 0.6);
   amp.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  osc.connect(low).connect(amp).connect(Howler.masterGain);
+  osc.connect(low).connect(amp).connect(effectOutput());
   osc.start(t);
   osc.stop(t + dur);
 }
@@ -284,6 +316,7 @@ export function piano() {
 /** Gemuruh air terjun: desis yang terus mengalir, `v` 0..1 menurut jarak pemain. */
 let falls: GainNode | undefined;
 export function brook(v: number) {
+  if (falls?.context!==Howler.ctx) falls=undefined;
   if (!falls) {
     const ctx = v > 0.01 ? ready() : undefined;
     if (!ctx) return;
@@ -298,7 +331,7 @@ export function brook(v: number) {
     f.frequency.value = 900;
     falls = ctx.createGain();
     falls.gain.value = 0;
-    src.connect(f).connect(falls).connect(Howler.masterGain);
+    src.connect(f).connect(falls).connect(effectOutput());
     src.start();
   }
   falls.gain.setTargetAtTime(v * 0.16, falls.context.currentTime, 0.3);

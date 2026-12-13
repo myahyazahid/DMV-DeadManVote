@@ -39,7 +39,7 @@ export type LocationDef = {
 export function place(d: LocationDef): LocationDef {
   return {
     ...d,
-    colliders: [...d.colliders, ...d.people.filter((p) => !p.path).map((p) => spot(p.x, p.z))],
+    colliders: [...d.colliders, ...d.people.filter((p) => !p.path && !p.mobile).map((p) => spot(p.x, p.z))],
     interactables: [...d.interactables, ...d.people.filter((p) => p.lines).map(chat), ...d.pets.filter((p) => p.pet).map(petSpot)],
   };
 }
@@ -90,6 +90,14 @@ export function Static({ id, build, copy }: { id: string; build: (g: Group) => v
     }
     return copy ? o.clone() : o;
   }, [id, build, copy]);
+  const lamps = useMemo(() => {
+    const list: Object3D[] = [];
+    g.traverse(o => { if (o.name === "hanging-lamp") list.push(o); });
+    return list;
+  }, [g]);
+  useFrame(({clock}) => {
+    lamps.forEach((l,i) => l.rotation.z = .105 * Math.sin(clock.elapsedTime * 2.1 + i));
+  });
   return <primitive object={g} dispose={null} />;
 }
 

@@ -50,10 +50,37 @@ export function createChainApi(session: Session): GameApi {
   // kunci publik + WASM butuh beberapa detik, jadi dimuat sebelum aksi terenkripsi pertama
   getFhevm().catch(() => undefined);
 
+  let last: { block: bigint; at: number } | null = null;
+  const send = async (fn: string, args: readonly unknown[] = []) => {
+    const t = await sendTx(session, CASE_ADDRESS, caseAbi, fn, args);
+    last = { block: t.blockNumber, at: Date.now() };
+    return t;
+  };
+
   const tx = async (fn: string, args: readonly unknown[] = []) => {
     if (session.mode === "burner") await ensureGas(me, MIN_GAS);
-    return sendTx(session, CASE_ADDRESS, caseAbi, fn, args);
+    return send(fn, args);
   };
+
+  /**
+   * Baca kontrak atas nama pemain. RPC publik memakai banyak node yang tidak selalu sinkron, jadi sesaat
+   * setelah tx pembacaan dikunci ke blok tx itu. Tanpa ini, petunjuk lama bisa tampil sebagai hasil baru.
+   */
+  async function read(address: typeof CASE_ADDRESS, abi: Abi, functionName: string): Promise<unknown> {
+    const call = (blockNumber?: bigint) =>
+      publicClient.readContract({ address, abi, functionName, args: [me], blockNumber });
+    if (last && Date.now() - last.at < 60_000) {
+      const { block } = last;
+      for (const wait of [500, 1000, 2000, 4000]) {
+        try {
+          return await call(block);
+        } catch {
+          await new Promise((r) => setTimeout(r, wait)); // node ini belum punya bloknya
+        }
+      }
+    }
+    return call();
+  }
 
   /**
    * Aksi dua langkah: kirim transaksi, lalu dekripsi hasilnya. Kalau dekripsinya gagal dan aksi yang sama
@@ -68,13 +95,7 @@ export function createChainApi(session: Session): GameApi {
     return r;
   }
 
-  const raw = async () =>
-    (await publicClient.readContract({
-      address: CASE_ADDRESS,
-      abi: caseAbi,
-      functionName: "getCase",
-      args: [me],
-    })) as unknown as RawCase;
+  const raw = async () => (await read(CASE_ADDRESS, caseAbi, "getCase")) as RawCase;
 
   const mine = async (handles: Hex[]) => userDecrypt(session, CASE_ADDRESS, handles);
 
@@ -120,7 +141,7 @@ export function createChainApi(session: Session): GameApi {
       sent = null;
       if (session.mode === "burner") await ensureGas(me, MIN_GAS, onStatus);
       onStatus?.("creating the case on-chain");
-      return sendTx(session, CASE_ADDRESS, caseAbi, "startCase");
+      return send("startCase");
     },
 
     dig: (x, y) =>
@@ -179,12 +200,7 @@ export function createChainApi(session: Session): GameApi {
 
     acceptBribe: () =>
       step("acceptBribe", () => tx("acceptBribe"), async (t) => {
-        const bal = (await publicClient.readContract({
-          address: GOLD_ADDRESS,
-          abi: goldAbi as unknown as Abi,
-          functionName: "confidentialBalanceOf",
-          args: [me],
-        })) as Hex;
+        const bal = (await read(GOLD_ADDRESS, goldAbi as unknown as Abi, "confidentialBalanceOf")) as Hex;
         const r = await userDecrypt(session, GOLD_ADDRESS, [bal]);
         return { tx: t, gold: BigInt(r[bal] as bigint), goldHandle: bal };
       }),

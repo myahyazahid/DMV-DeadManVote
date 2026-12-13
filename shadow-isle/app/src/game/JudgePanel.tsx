@@ -134,7 +134,7 @@ export function JudgePanel() {
   const { judgeOpen, setJudge, cs, known, file, evidence, api, lastTx } = useGame();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code !== "KeyJ" || e.repeat || isPlaying()) return;
+      if (useGame.getState().panel || e.code !== "KeyJ" || e.repeat || isPlaying()) return;
       if ((e.target as HTMLElement)?.closest?.("input,textarea")) return;
       setJudge(!useGame.getState().judgeOpen);
     };

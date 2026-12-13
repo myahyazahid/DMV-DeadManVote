@@ -1,6 +1,10 @@
-import { useEffect } from "react";
+import {foundTone} from "../audio/sound";
+import {play} from "../cutscene/store";
+import { useEffect,useRef } from "react";
 import { EXPLORER } from "../config";
 import { useWorld } from "../world/store";
+import {bindCase,book} from "../world/casebook";
+import { isPlaying } from "../cutscene/store";
 import { JudgePanel } from "./JudgePanel";
 import { GamePanels } from "./Panels";
 import { objective, useGame } from "./store";
@@ -10,11 +14,22 @@ import { MAX_DIGS, Phase } from "./types";
 export function GameHud({ onStart, canStart, note }: { onStart: () => void; canStart: boolean; note?: string }) {
   const { api, cs, evidence, busy, lastTx, known, setPanel, file, reveal, judgeOpen, setJudge, error, retry, dismissError } = useGame();
 
+  const lens=book(s=>s.lens);
+  const nearby=useWorld(s=>s.nearby?.id);
+  useEffect(()=>{bindCase(["dmv.notes",api?.kind,api?.address,cs?.caseNumber??0].join("."))},[api,cs?.caseNumber]);
+  useEffect(()=>{
+    const key=(e:KeyboardEvent)=>{
+      const w=useWorld.getState(),g=useGame.getState();
+      if(e.code!=="KeyN"||e.repeat||w.mapOpen||w.scenic||w.talk||g.busy||g.judgeOpen||isPlaying()|| (e.target as HTMLElement)?.closest?.("textarea,input,select"))return;
+      if(!g.panel||g.panel==="book")g.setPanel(g.panel?null:"book");
+    };
+    addEventListener("keydown",key);return()=>removeEventListener("keydown",key);
+  },[]);
   const digging = useWorld((s) => s.digging);
 
   // warna grid tambang ikut hasil dekripsi petunjuk
   useEffect(() => {
-    useWorld.setState({ cellHints: known.cells });
+    useWorld.setState({ cellHints: known.cells,dugCells:Object.fromEntries(Object.keys(known.cells).map(k=>[k,true])) });
   }, [known.cells]);
   // Esc menutup panel game
   useEffect(() => {
@@ -23,6 +38,14 @@ export function GameHud({ onStart, canStart, note }: { onStart: () => void; canS
   }, []);
 
   const phase = cs?.phase ?? Phase.None;
+  const prev=useRef(phase);
+  useEffect(()=>{
+    if(prev.current!==Phase.None&&phase>prev.current){
+      foundTone();
+      useWorld.getState().showToast(phase===Phase.Revealed?"Case closed · Free roam":"Chapter complete · Journal updated");
+    }
+    prev.current=phase;
+  },[phase]);
   return (
     <>
       <div className="hud-case">
@@ -34,12 +57,16 @@ export function GameHud({ onStart, canStart, note }: { onStart: () => void; canS
             {known.gold && ` · GOLD ${known.gold}`}
           </div>
         )}
+        {lens&&<p className="handle">{nearby?.startsWith("npc-") && cs?.phase===Phase.Nights &&cs.nightsDone>0?"T · Follow this suspect":"Detective mode · Violet rings mark leads"}</p>}
         <div className="row">
+          <button className="ghost" disabled={!!busy} onClick={()=>setPanel("book")}>Notes (N)</button>
+          <button className="ghost" aria-pressed={lens} disabled={!!busy} onClick={()=>book.setState({lens:!lens,tail:null})}>Lens (V)</button>
           {(phase === Phase.None || phase === Phase.Revealed) && (
             <button disabled={!!busy || !canStart} onClick={onStart}>
               {phase === Phase.None ? "Start Case" : "New case"}
             </button>
           )}
+          {cs?.electionRecorded&&<button disabled={!!busy} onClick={()=>void play("farewell")}>Sail away · Credits</button>}
           {phase >= Phase.Voted && (
             <button className="ghost" disabled={!!busy} onClick={() => (file ? setPanel("file") : reveal())}>
               Case File
@@ -63,7 +90,7 @@ export function GameHud({ onStart, canStart, note }: { onStart: () => void; canS
           <div className="spinner" />
           <div>
             {busy}
-            <small>The FHE transaction is running. Secrets stay encrypted.</small>
+            <small>{api?.kind==="demo"?"Local rehearsal · No transaction": "Kotak is waiting for the sealed reply."}</small>
           </div>
         </div>
       )}

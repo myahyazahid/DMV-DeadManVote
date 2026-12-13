@@ -1,0 +1,145 @@
+﻿import { useEffect, useRef, useState } from "react";
+import Extras from "../audio/Extras";
+import { canNarrate, toggleNarration, useNarration } from "../audio/narration";
+import { sfx, toggleSound, useSound } from "../audio/sound";
+import { begin, openingSeen, useCutscene } from "../cutscene/store";
+import { useGame } from "../game/store";
+import { Phase } from "../game/types";
+import { chooseQuality, presets, useLightMode } from "../world/quality";
+import { useReady } from "../world/warm";
+import { changeMode, DEMO, deployed, pendingStart } from "./mode";
+import { preferences } from "./preferences";
+import "./title.css";
+
+function Settings() {
+  const prefs = preferences();
+  const quality = useLightMode(s => s.quality);
+  const sound = useSound(s => s.on);
+  const voice = useNarration(s => s.on);
+  const [full, setFull] = useState(!!document.fullscreenElement);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    const sync = () => setFull(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+  return <>
+    <label>Sound<input type="checkbox" checked={sound} onChange={toggleSound}/></label>
+    {canNarrate && <label>Voice narration<input type="checkbox" checked={voice} onChange={toggleNarration}/></label>}
+    {([["master", "Master volume"], ["music", "Music"], ["effects", "Effects & ambience"], ["sensitivity", "Mouse sensitivity"]] as const).map(([key, label]) =>
+      <label key={key}>{label}
+        <input type="range" min={key === "sensitivity" ? 0.25 : 0} max={key === "sensitivity" ? 2 : 1}
+          step={0.05} value={prefs[key]} onChange={e => preferences.setState({ [key]: e.target.valueAsNumber })}/>
+        <output>{Math.round(prefs[key] * 100)}%</output>
+      </label>)}
+    <label>Graphics<select value={quality} onChange={e => chooseQuality(presets[e.target.selectedIndex])}>
+      {presets.map(q => <option key={q}>{q}</option>)}
+    </select></label>
+    <label>Reduce camera motion<input type="checkbox" checked={prefs.reduced}
+      onChange={e => preferences.setState({ reduced: e.target.checked })}/></label>
+    {document.fullscreenEnabled && <label>Fullscreen<input type="checkbox" checked={full}
+      onChange={() => (full ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => setError(true))}/></label>}
+    {error && <p role="alert">Your browser blocked fullscreen.</p>}
+  </>;
+}
+
+function Guide() {
+  return <>
+    <p>As Kotak, follow the trail of a stolen ballot box. Start at Old Ruby Mine and find three pieces of evidence.</p>
+    <dl>
+      <dt>W A S D</dt><dd>Move. Hold Shift to run.</dd>
+      <dt>Mouse</dt><dd>Look around. Click to capture the cursor.</dd>
+      <dt>E</dt><dd>Talk, inspect or dig</dd>
+      <dt>Q</dt><dd>Main menu. Esc releases the mouse.</dd>
+      <dt>M</dt><dd>Open the travel map</dd>
+      <dt>N / V</dt><dd>Notes / detective lens</dd>
+      <dt>Space</dt><dd>Advance the story. Hold to skip.</dd>
+    </dl>
+    <h3>How privacy works</h3>
+    <p>On Sepolia, Zama FHE lets the contract tally encrypted ballots. The result is public. Your individual vote stays sealed.</p>
+    <p>Local Demo simulates the case without encryption or transactions. Progress lasts for this tab session.</p>
+  </>;
+}
+
+export function Title({ name, tagline }: { name: string; tagline: string }) {
+  const [short, long] = name.split(": ");
+  const [panel, setPanel] = useState<"Settings" | "How to play" | "New game">("Settings");
+  const dialog = useRef<HTMLDialogElement>(null);
+  const primary = useRef<HTMLButtonElement>(null);
+  const loaded = useReady(s => s.stage && s.town);
+  const [late, setLate] = useState(false);
+  const cs = useGame(s => s.cs);
+  const api = useGame(s => s.api);
+  const reduced = preferences(s => s.reduced);
+  const restoring = !cs && (DEMO || !!api || !!localStorage.getItem("shadowisle.burner.v1"));
+  const phase = cs?.phase ?? Phase.None;
+  const saved = phase !== Phase.None;
+  const chapter = phase === Phase.Digging && cs?.duelRound ? "Sheriff's office"
+    : ["", "Old Ruby Mine", "Investigation", "Election day", "Ballots cast", "Free roam"][phase];
+  const seen = openingSeen();
+  const resume = useCutscene(s => !!s.active?.vars.resume);
+  const ready = (loaded || late) && !restoring;
+
+  useEffect(() => {
+    const timer = setTimeout(() => setLate(true), 20000);
+    const key = (e: KeyboardEvent) => {
+      if (e.repeat || document.querySelector("dialog[open]")) return;
+      if (resume && e.code === "Escape") return begin(false);
+      if (e.target !== document.body) return;
+      if (e.code === "Enter" || e.code === "Space") {
+        e.preventDefault();
+        primary.current?.click();
+      }
+    };
+    window.addEventListener("keydown", key);
+    return () => { clearTimeout(timer); window.removeEventListener("keydown", key); };
+  }, [resume]);
+
+  function show(next: typeof panel) {
+    setPanel(next);
+    dialog.current?.showModal();
+  }
+  function enter(fresh: boolean, replay = false) {
+    pendingStart.current = fresh;
+    begin(replay || (fresh && !seen));
+  }
+  return <div className="cut gate title-screen" data-reduced={reduced}
+    onClick={e => { if ((e.target as Element).closest("button")) sfx("stamp"); }}
+    onPointerOver={e => { if ((e.target as Element).matches("button")) sfx("click"); }}>
+    <div className="title-layout">
+      <div className="title-brand">
+        <h2 aria-label={name}><b>{short}</b><span>{long}</span></h2>
+        <p>{tagline}</p>
+      </div>
+      <nav aria-label="Main menu">
+        {saved && <small>Case #{cs?.caseNumber} · {chapter}</small>}
+        <button ref={primary} className="title-primary" disabled={!ready}
+          onClick={() => enter(!saved && !resume)}>
+          {!ready ? restoring ? "Checking case…" : "Loading the island…" : resume ? "Resume" : saved ? "Continue" : DEMO ? "New game" : "Start on Sepolia"}
+        </button>
+        {resume && !saved && <button onClick={() => enter(true)}>{DEMO ? "New game" : "Start on Sepolia"}</button>}
+        {phase === Phase.Revealed && <button disabled={!ready} onClick={() => show("New game")}>New game</button>}
+        <button onClick={() => show("How to play")}>How to play</button>
+        <button onClick={() => show("Settings")}>Settings</button>
+        {seen && <button disabled={!ready} onClick={() => enter(false, true)}>Replay story</button>}
+        <Extras creditsOnly/>
+      </nav>
+      <footer>
+        <select aria-label="Game mode" value={DEMO ? "demo" : "chain"} onChange={e => changeMode(e.target.value === "demo")}>
+          <option value="demo">Local Demo</option>
+          <option disabled={!deployed} value="chain">Sepolia{!deployed && " (unavailable)"}</option>
+        </select>
+        <span>{DEMO ? "No FHE · This tab only" : "Zama FHE · Testnet"}</span>
+        {restoring && late && <button onClick={() => location.reload()}>Retry connection</button>}
+      </footer>
+    </div>
+    <dialog ref={dialog} aria-labelledby="menu-panel" className="title-dialog">
+      <h2 id="menu-panel">{panel}</h2>
+      {panel === "Settings" ? <Settings/> : panel === "How to play" ? <Guide/> : <>
+        <p>Leave free roam and start a new case{DEMO ? " in this tab" : " on Sepolia"}?</p>
+        <button onClick={() => enter(true)}>Start new case</button>
+      </>}
+      <button onClick={() => dialog.current?.close()}>Back</button>
+    </dialog>
+  </div>;
+}

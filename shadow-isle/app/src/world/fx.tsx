@@ -2,6 +2,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
 import * as T from "three";
+import {useLightMode} from "./quality";
 import { extrude } from "./toon/geo";
 
 /** Waktu terakhir sebuah benda disentuh, dibaca animasinya tiap frame. */
@@ -31,6 +32,8 @@ const dots: Bit[] = [];
 const loves: Bit[] = [];
 export function burst({ x, y = 0.2, z, n = 12, color, speed = 1.6, up = 2.4, size = 0.09, life = 0.8, gravity = 7, heart = false }: Burst) {
   const list = heart ? loves : dots;
+  const factor={Low:.42,Medium:.72,High:1}[useLightMode.getState().quality];
+  n=Math.ceil(n*factor);life*=.6+.4*factor;
   for (let i = 0; i < n; i++) {
     const a = Math.random() * 6.3;
     const v = speed * (0.4 + Math.random() * 0.8);

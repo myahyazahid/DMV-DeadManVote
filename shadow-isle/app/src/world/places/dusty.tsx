@@ -2,8 +2,9 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import type { Group } from "three";
-import { bell, piano, sfx, splash } from "../../audio/sound";
+import { bell, piano, sfx, splash, speak } from "../../audio/sound";
 import { Phase } from "../../game/types";
+import { Square } from "../Square";
 import type { Person } from "../Character";
 import type { Pet } from "../Critter";
 import { burst, dust, pulse, shake, since, splashAt } from "../fx";
@@ -94,7 +95,6 @@ function buildEast(g: Group) {
   P.building(g, { x: 26.6, z: -7.4, w: 8, d: 5.6, h: 5, wall: "#e8b46a", trim: "#8a3048", door: "#1f8a7d", name: "GRAND HOTEL", top: "bell", entry: "double", awning: ["#8a3048", "#fff3dc"], flowers: "#ffd166" });
   P.lampPost(g, 21.9, -2.6);
   B.piano(g, 13.1, -8.1);
-  B.billboard(g, 33, 1.5, -PI / 2, "FATWELL", "He already won. Vote anyway!");
   // bengkel pandai besi terbuka
   B.forge(g, 15.4, 10.5, PI);
   for (const [x, z] of [[12.4, 8.8], [17.4, 8.8], [12.4, 12.6], [17.4, 12.6]]) P.post(g, x, z, 2.9);
@@ -191,7 +191,7 @@ const FORTUNES = [
   "Splash! Somewhere below, forty other coins are laughing.",
   "Splash! The well keeps your coin, and your secret.",
 ];
-const CLOSED = { bank: "Closed. The vault is empty, and the sign says “Ask the Governor.”", hotel: "Full. Every room is booked by a Mr. Smith." };
+const CLOSED = { bank: "The vault is empty. Come in and see the ledger.", hotel: "One room left. Mr. Smith just checked out." };
 
 const people: Person[] = [
   {
@@ -219,8 +219,8 @@ const people: Person[] = [
     ],
   },
   {
-    id: "pete", who: "pete", name: "Banker Pete", x: 14.4, z: -2.9, rot: 0.2,
-    lines: ["Welcome to the Dusty Bank. We keep your GOLD perfectly secret.", "So secret that I cannot see the balance either. It is encrypted. Very awkward at tax time."],
+    id: "pete", who: "pete", name: "Banker Pete", x: 14.4, z: -2.9, rot: 0.2, mobile: true,
+    lines: ["Welcome to the Dusty Bank. We keep your GOLD perfectly secret.", "I can't even see your balance. Very awkward at tax time."],
   },
   {
     id: "annie", who: "annie", name: "Big Annie", x: 13.4, z: 11.2, rot: 2.87, pose: "work",
@@ -236,7 +236,11 @@ const people: Person[] = [
     lines: ["Quiet bunch, my neighbours. Except on election day.", "Every one of them voted for Fatwell last time. Remarkable, for people with no pulse."],
   },
   {
-    id: "button", who: "button", name: "Button", x: 3, z: 12, run: true, path: [[3, 12], [-.6, 13], [-4, 15], [-2, 16], [8, 14], [10.8, 7], [9.1, 2.3], [5.6, 1.7], [1.3, 3], [1.1, 9]],
+    id: "pip", who: "pip", name: "Pip", x: -4, z: 15, mobile: true,
+    lines: ["Button says the dog won. I say four legs count as two runners."],
+  },
+  {
+    id: "button", who: "button", name: "Button", x: 3, z: 12, mobile: true,
     lines: ["Can't talk! I'm racing the dog!", "There are twelve burned ballots hidden on this island. I found none. You have to jump for some of them!"],
   },
   {
@@ -250,7 +254,6 @@ const people: Person[] = [
 const pets: Pet[] = [
   { id: "horse-1", kind: "horse", x: 24.5, z: 8, roam: 3, pet: ["Pet Ginger the horse", "Ginger nudges your hat. She approves."] },
   { id: "horse-2", kind: "palomino", x: 28.5, z: 9.5, roam: 3, pet: ["Pet Biscuit the horse", "Biscuit checks your pockets for carrots."] },
-  { id: "dog", kind: "dog", x: 2, z: 10.5, roam: 7, follow: true, pet: ["Pet Ballot the dog", "Ballot wags his tail. He is following you now!"] },
   { id: "cat", kind: "gingercat", x: 10.6, z: -2, roam: 2, pet: ["Pet the saloon cat", "She purrs like a steam engine."] },
   { id: "hen-a", kind: "hen", x: -13, z: 1.8, roam: 2.5 },
   { id: "hen-b", kind: "chicken", x: -14.4, z: 2.6, roam: 2.5 },
@@ -267,9 +270,14 @@ export const dusty = explore({
   pets,
   flocks: [{ kind: "vulture", n: 3, x: -22, z: 4, y: 15, r: 13, speed: 0.25 }],
   interactables: [
+    read("rest-bench", "Sit on the bench", 9, 8.6, ["For once, the whole town can wait."], 1.6),
     { id: "townhall", label: "Enter Town Hall", x: 0, z: -4.2, radius: 1.6, action: { kind: "door", name: "Town Hall" } },
     { id: "saloon", label: "Enter the Saloon", x: 8, z: -2.2, radius: 1.6, action: { kind: "door", name: "Saloon" } },
     { id: "sheriff", label: "Enter the Sheriff's Office", x: -8, z: -2.2, radius: 1.6, action: { kind: "door", name: "Sheriff's Office" } },
+    doIt("water", "Draw water", 0, -1.35, () => {
+      pulse("bucket"); splash(); splashAt(0,0,9);
+      toast("A bucket of cold water. Ballot gets the first drink.");
+    },1.2),
     doIt("well", "Toss a coin in the well", 0, 0, () => {
       sfx("coins", 1.3);
       setTimeout(() => {
@@ -284,13 +292,14 @@ export const dusty = explore({
       toast("Dong! The crows hate that.");
     }, 1.9),
     doIt("piano", "Play the old piano", 13.1, -7.4, () => {
+      pulse("piano");
       piano();
       burst({ x: 13.1, y: 1.6, z: -7.8, color: ["#b3263e", "#f2c14e", "#1f8a7d"], n: 6, speed: 0.5, up: 1.6, gravity: 1, life: 1.2 });
       toast("It is missing three keys. So is the mayor.");
     }),
-    doIt("bank", "Knock at the bank", 17.8, -3.4, () => (sfx("knock"), toast(CLOSED.bank)), 1.6),
-    doIt("hotel", "Knock at the hotel", 26.6, -3.5, () => (sfx("knock"), toast(CLOSED.hotel)), 1.6),
-    doIt("store", "Knock at the store", -6.9, 5, () => (sfx("knock"), toast("“Back in five minutes.” The ink is three years old.")), 1.5),
+    doIt("bank", "Knock at the bank", 17.8, -3.4, () => (sfx("knock"), speak("noNo"), toast("A voice behind the door: “"+CLOSED.bank+"”")), 1.6),
+    doIt("hotel", "Knock at the hotel", 26.6, -3.5, () => (sfx("knock"), speak("helloThere"), toast("The innkeeper calls: “"+CLOSED.hotel+"”")), 1.6),
+    doIt("store", "Knock at the store", -6.9, 5, () => (sfx("knock"), speak("heyThere"), toast("“Come on in!” someone calls through the shutters.")), 1.5),
     doIt("cans", "Shoot a tin can", -18, 10.6, shootCan, 2.2),
     doIt("anvil", "Hit the anvil", 15.2, 9, () => {
       sfx("can", 0.6);
@@ -311,13 +320,14 @@ export const dusty = explore({
       "LOST: one ballot box. If found, please do not count what is inside.",
       "VOTE FATWELL. Or do not. The result has been printed already.",
     ], 1.5),
-    read("campfire", "Warm your hands", 0.4, 20.4, ["The fire crackles. Somewhere far away, a relayer hums. Your secrets stay warm, and encrypted."], 2),
+    read("campfire", "Warm your hands", 0.4, 20.4, ["The fire crackles. For a little while, nobody needs a detective."], 2),
     ...GRAVES.map(([x, z, text], i) => read(`grave-${i}`, "Read the gravestone", x, z + 0.5, [text], 1.2)),
   ],
   Scene: () => (
     <>
       <Static id="dusty" build={buildDusty} />
       <Static id="dusty-east" build={buildEast} />
+      <Square />
       <Static id="dusty-west" build={buildWest} />
       <Moving make={B.bellModel} at={[-22.55, 3.4, -4.15]} move={(o) => (o.rotation.z = swing("bell", 0.75, 5, 4.5))} />
       <Cans />

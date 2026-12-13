@@ -1,6 +1,6 @@
 // Daftar tokoh DMV: Dead Men Vote versi kartun bulat. Deskripsi tokoh: CERITA-PEMILU.md bagian 4.
 import * as T from "three";
-import { G, M, V, bake, blob, canvasTex, detail, dir, flat, metal, noCast, soft, star, stick, tube, cylinder, rounded, torus } from "./geo";
+import { G, M, V, bake, blob, canvasTex, detail, dir, flat, joint, metal, noCast, soft, star, stick, tube, cylinder, rounded, torus } from "./geo";
 import {
   addHead, beard, belt, bowtie, bun, buttons, clerkVisor, collar, cowboyHat, flatCap, glasses, hairCap, hairCurls, human, labCoat,
   minerHelmet, mustache, sash, satchel, scarf, suspenders, topHat, vial, type Rig,
@@ -19,7 +19,7 @@ function kotak(hat = "#a8672f", band = "#d8402f") {
   const r = human({ coat: "#1f9a8c", cuff: "#157468", pants: "#39405c", boot: "#7a4427", skin: LIGHT.skin });
   addHead(r, { ...LIGHT, ...GREEN, brow: "#6b3a1f" });
   hairCap(r.skull, "#6b3a1f");
-  cowboyHat(r.skull, hat, band);
+  r.hat = joint(cowboyHat(r.skull, hat, band));
   scarf(r, "#d8402f");
   buttons(r, "#e8b04a", [0.44, 0.58]);
   satchel(r);
@@ -225,6 +225,9 @@ function pete() {
   collar(r, "#f3ecdc");
   bowtie(r, "#f2c14e");
   buttons(r, "#f2c14e", [0.42, 0.55, 0.68]);
+  const ledger = G(r.armL, [0, -.53, .13], [0, 0, -.1]);
+  M(ledger, rounded(.31, .38, .09, 2, .014), soft("#823724"));
+  M(ledger, rounded(.27, .06, .1, 2, .01), soft("#ffc763"), [0, .09, 0]);
   return r;
 }
 /** Old Moss: penggali kubur yang ramah, topi lebar layu. */
@@ -238,10 +241,13 @@ function moss() {
   return r;
 }
 /** Button: bocah loper koran yang selalu berlari. */
-function button() {
-  const r = human({ coat: "#f2c14e", cuff: "#fff3d6", pants: "#39608a", boot: "#7a4427", skin: BROWN.skin });
+function button(friend = false) {
+  const r = human({ coat: friend ? "#66b7ab" : "#f2c14e", cuff: "#fff3d6", pants: "#39608a", boot: "#7a4427", skin: BROWN.skin });
   addHead(r, { ...BROWN, ...HAZEL, brow: "#3a2318" });
-  hairCurls(r.skull, ["#3a2318", "#4a2f20"], { size: 1.05 });
+  if (friend) {
+    hairCap(r.skull, "#8f4931");
+    flatCap(r.skull, "#b54d42");
+  } else hairCurls(r.skull, ["#3a2318", "#4a2f20"], { size: 1.05 });
   suspenders(r, "#39608a");
   scarf(r, "#d8402f");
   r.root.scale.setScalar(0.72);
@@ -355,10 +361,11 @@ function marina() {
 export const CAST = {
   kotak: () => kotak(),
   /** hadiah mengumpulkan semua surat suara hangus: topi emas */
+  juniper:()=>kotak("#22705c","#ffca57"),plum:()=>kotak("#713e76","#e8b753"),
   goldie: () => kotak("#f5c93f", "#b3263e"),
   ada, rusty, ruby, pebble, tibbs, petugas, mandor, maize, fatwell, jack,
   sol, digby, birch, marina,
-  penny, annie, pete, moss, button, nugget, barley, brine, coral, flint,
+  penny, annie, pete, moss, button, pip: () => button(true), nugget, barley, brine, coral, flint,
 };
 export type CastId = keyof typeof CAST;
 

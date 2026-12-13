@@ -8,6 +8,8 @@ import { hearts, pulse, since } from "./fx";
 import { blocked } from "./ground";
 import type { LocationDef } from "./places/kit";
 import { playerPos, useWorld, type Interactable } from "./store";
+import {detailRange} from "./quality";
+import {rough} from "./Weather";
 import { animateBeast, buildBeast, type BeastId } from "./toon/animals";
 
 type Temper = {
@@ -72,6 +74,7 @@ export const petSpot = (p: Pet): Interactable => {
       kind: "do",
       run: () => {
         pulse(p.id);
+        pulse("pet-animal");
         const t = TEMPER[p.kind];
         if (t?.call) CALLS[t.call](1);
         const o = live.get(p.id) ?? p;
@@ -96,10 +99,11 @@ export function Critter({ p, def }: { p: Pet; def: () => LocationDef }) {
   tops.set(p.kind, beast.top);
   const temper = TEMPER[p.kind] ?? { walk: 1 };
   const seed = Math.abs(p.x * 3.7 + p.z * 1.9);
+  const budget=useRef(0);
   const motion = useRef({ phase: 0, offset: seed % 7, graze: 0 });
   const s = useRef({ x: p.x, z: p.z, y: 0, tx: p.x, tz: p.z, wait: (seed * 1.3) % 4, flee: 0, air: 0, next: 4 + ((seed * 2.1) % 14), eat: true });
   useFrame(({ clock, camera }, rawDt) => {
-    const dt = Math.min(rawDt, 0.05);
+    const dt = Math.min(budget.current+rawDt, 0.12);
     const m = s.current;
     const o = beast.root;
     const dx = m.x - playerPos.x;
@@ -108,6 +112,11 @@ export function Critter({ p, def }: { p: Pet; def: () => LocationDef }) {
     const size = p.scale ?? 1;
     // hewan kecil tidak perlu digambar dari jauh, dan tidak ada yang boleh menutupi kamera
     o.visible = d < 22 + beast.top * 16 * size && Math.hypot(camera.position.x - m.x, camera.position.z - m.z) > 1.5;
+    if(d>detailRange()){
+      budget.current+=rawDt;
+      if(budget.current<.08)return;
+    }
+    budget.current=0;
     if (d > 70) return; // terlalu jauh untuk dilihat atau didengar
     const roam = p.roam ?? 3;
     const happy = since(p.id);
@@ -130,6 +139,10 @@ export function Critter({ p, def }: { p: Pet; def: () => LocationDef }) {
         m.air = 7;
         if (temper.call) CALLS[temper.call](0.8);
       }
+    }
+    if ((p.kind==="crow"||p.kind==="songbird") && since("bell")<.35 && m.air<=0) {
+      m.air=7;
+      if(p.kind==="crow") CALLS.crow(.32);
     }
     m.flee -= dt;
 
@@ -201,7 +214,7 @@ export function Critter({ p, def }: { p: Pet; def: () => LocationDef }) {
     const yaw = d < 5 ? Math.max(-0.8, Math.min(0.8, Math.atan2(Math.sin(Math.atan2(-dx, -dz) - o.rotation.y), Math.cos(Math.atan2(-dx, -dz) - o.rotation.y)))) : 0;
     const resting = speed === 0 && m.air <= 0;
     animateBeast(beast, clock.elapsedTime, dt, motion.current, {
-      speed: p.swim ? 0 : speed, graze: resting && (food || (!!temper.graze && m.eat && d > 2.2)), flap: m.air > 0 ? 1 : m.flee > 0 && BIRDS.has(p.kind) ? 0.7 : 0, happy, yaw, hop: temper.hop,
+      speed: p.swim ? 0 : speed, graze: resting && (rough() || food || (!!temper.graze && m.eat && d > 2.2)), flap: m.air > 0 ? 1 : m.flee > 0 && BIRDS.has(p.kind) ? 0.7 : 0, happy, yaw, hop: temper.hop,
     });
   });
   return <primitive object={beast.root} scale={beast.root.scale.x * (p.scale ?? 1)} dispose={null} />;
