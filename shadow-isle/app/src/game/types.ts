@@ -68,7 +68,9 @@ export interface GameApi {
   readonly caseContract: Address;
   readCase(): Promise<CaseState>;
   startCase(onStatus?: (s: string) => void): Promise<TxInfo>;
-  dig(x: number, y: number): Promise<{ tx: TxInfo; hint: number; evidence: number }>;
+  pendingDig?(): import("./dig").PendingDig | null;
+  finishDig?(): void;
+  dig(x: number, y: number, progress: import("./dig").Progress): Promise<{ tx: TxInfo; hint: number; evidence: number; state?: CaseState }>;
   /** `round` dan `night` menandai langkahnya, supaya percobaan ulang tidak tertukar dengan langkah berikutnya */
   duel(move: number, round: number): Promise<{ tx: TxInfo; result: number; finished: boolean; won?: boolean; evidence?: number }>;
   nightDeposit(): Promise<{ tx: TxInfo }>;

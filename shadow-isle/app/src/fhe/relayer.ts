@@ -41,13 +41,14 @@ export async function encryptBool(contract: Address, user: Address, value: boole
  * Dekripsi bisa gagal sesaat setelah tx: izin ACL butuh beberapa detik sampai ke KMS Zama.
  * Transaksinya sudah sukses, jadi cukup dekripsinya yang dicoba ulang.
  */
-async function withRetry<T>(fn: () => Promise<T>, waitsMs = [2000, 4000, 8000, 12000]): Promise<T> {
+async function withRetry<T>(fn: () => Promise<T>, waitsMs = [2000, 4000, 8000, 12000], onRetry?: (seconds: number) => void): Promise<T> {
   for (let i = 0; ; i++) {
     try {
       return await fn();
     } catch (e) {
       if (i >= waitsMs.length) throw e;
       console.warn(`dekripsi gagal, coba lagi dalam ${waitsMs[i] / 1000} dtk`, e);
+      onRetry?.(waitsMs[i] / 1000);
       await new Promise((r) => setTimeout(r, waitsMs[i]));
     }
   }
@@ -60,7 +61,7 @@ const keyCache = new Map<string, DecryptKeys>();
  * User decryption. Keypair sementara + tanda tangan EIP-712 dibuat sekali per sesi per kontrak.
  * Dengan burner, tanda tangan dilakukan lokal (tanpa popup).
  */
-export async function userDecrypt(session: Session, contract: Address, handles: Hex[]) {
+export async function userDecrypt(session: Session, contract: Address, handles: Hex[], onRetry?: (seconds: number) => void) {
   const fhevm = await getFhevm();
   const cacheKey = `${session.address}:${contract}`.toLowerCase();
   let k = keyCache.get(cacheKey);
@@ -91,7 +92,7 @@ export async function userDecrypt(session: Session, contract: Address, handles: 
       session.address,
       key.start,
       key.days,
-    ),
+    ), onRetry ? [1000, 2000, 4000, 8000, 11000] : undefined, onRetry,
   );
 }
 

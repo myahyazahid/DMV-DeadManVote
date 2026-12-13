@@ -133,9 +133,9 @@ function LabPanel() {
 }
 
 function BribePanel() {
-  const [reply,ask]=useState("");
+  const [exchange, ask] = useState<{ question: string; reply: string }>();
   const offer = "Governor Fatwell sends 50 GOLD. Vote the right way tomorrow, detective.";
-  useDialogue(reply || offer, "jack");
+  useDialogue(exchange?.reply ?? offer, "jack", undefined, exchange?.question);
   const { busy, acceptBribe, declineBribe } = useGame();
   return (
     <>
@@ -145,9 +145,9 @@ function BribePanel() {
         The GOLD lands as an encrypted balance (ERC-7984). Your vote stays secret either way: there is no receipt you
         could show the man who paid you.
       </p>
-      <button className="ghost" disabled={!!busy} onClick={()=>ask("A hundred? He barely paid me for the walk here. Fifty, take it or leave it.")}>Double it?</button>
-      <button className="ghost" disabled={!!busy} onClick={()=>ask("Proof? He can count the votes, but he can’t tell which was yours. Don’t tell him I said that.")}>How would he know?</button>
-      <p aria-live="polite">{reply}</p>
+      <button className="ghost" disabled={!!busy} onClick={()=>ask({ question: "Double it?", reply: "A hundred? He barely paid me for the walk here. Fifty, take it or leave it." })}>Double it?</button>
+      <button className="ghost" disabled={!!busy} onClick={()=>ask({ question: "How would he know?", reply: "Proof? He can count the votes, but he can’t tell which was yours. Don’t tell him I said that." })}>How would he know?</button>
+      <p aria-live="polite">{exchange && <><b>Kotak</b> · {exchange.question}<br/><b>Jack</b> · {exchange.reply}</>}</p>
       <button disabled={!!busy} onClick={acceptBribe}>
         Take the 50 GOLD
       </button>

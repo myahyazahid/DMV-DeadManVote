@@ -9,6 +9,8 @@ import { performanceState, action } from "./actions";
 import { period } from "./Daylight";
 import { porchLine, routine } from "./routine";
 import { Group } from "three";
+import { useCutscene } from "../cutscene/store";
+import { useDialogue } from "../audio/narration";
 import { groundStep } from "../audio/Field";
 import { anvil, sfx } from "../audio/sound";
 import { Label } from "./Label";
@@ -95,7 +97,8 @@ export const PlayerCharacter = forwardRef<Group, { who: CastId; speedRef: Mutabl
     }
     paper.visible = m.gesture === "inspect";
     const stride = s === 1 || s === 2 ? Math.max(.55, movement.current.pace / (s === 1 ? 5 : 8.5)) : 1;
-    animate(rig, mode, clock.elapsedTime, Math.min(dt, 0.05) * stride, m, yaw);
+    const answering = w.talk?.who === "kotak" || (w.talk?.playerOpens && w.talk.i === 0);
+    animate(rig, answering ? "talk" : mode, clock.elapsedTime, Math.min(dt, 0.05) * stride, m, yaw);
     lens.visible=book.getState().lens&&!digging&&!paper.visible;
     if(lens.visible)rig.armL.rotation.x=(-1.94+.12*Math.sin(clock.elapsedTime*3))*Math.min(1,since("magnify")*3);
     const { lean, impact } = movement.current;
@@ -166,6 +169,10 @@ export function Npc({ p, ground, nervous = false }: { p: Person; ground?: (x: nu
   const time = useGame(s => period(s.cs));
   const plan = useMemo(() => routine(p, time), [p, time]);
   const [line, setLine] = useState("");
+  const quiet = useGame(s => !!s.panel || s.judgeOpen);
+  const exploring = useWorld(s => !s.scenic && !s.mapOpen && !s.trip && !s.talk);
+  const film = useCutscene(s => !!s.active);
+  useDialogue(exploring && !quiet && !film ? line : undefined, who);
   const currentLine = useRef("");
   const { rig, drip, pick } = useMemo(() => {
     const rig = buildCharacter(who, MAP_DETAIL);
@@ -207,7 +214,7 @@ export function Npc({ p, ground, nervous = false }: { p: Person; ground?: (x: nu
     const across=Math.abs(dx*(camera.position.z-playerPos.z)-dz*(camera.position.x-playerPos.x))/Math.max(.1,distance);
     const blocking = toCam < distance-.35 && across < (performanceState.current?1.28:.83) && toCam < 5;
     g.visible = d < FAR && (talking?.id === p.id || !blocking);
-    const speaking = talking?.id === p.id && !talking.lines[talking.i].startsWith("*");
+    const speaking = talking?.id === p.id && !(talking.playerOpens && talking.i === 0) && !talking.lines[talking.i].startsWith("*");
     const near = d < GREET;
     if (near && !s.near) s.until = t + 1.8;
     if (d<10 && (since("bell")<.4 || since("piano")<.4 || since("bucket")<.35)) s.until=t+1.4;

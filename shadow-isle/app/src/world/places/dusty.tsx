@@ -189,7 +189,7 @@ function Tumbleweeds() {
 }
 
 const FORTUNES = [
-  "Splash! The well whispers: “Dig where it is hot.”",
+  "Dig where it is hot.",
   "Splash! You wish for an honest election.",
   "Splash! Somewhere below, forty other coins are laughing.",
   "Splash! The well keeps your coin, and your secret.",
@@ -287,7 +287,9 @@ export const dusty = explore({
         splash();
         splashAt(0, 0, 10);
       }, 420);
-      toast(FORTUNES[Math.floor(Math.random() * FORTUNES.length)]);
+      const fortune = Math.floor(Math.random() * FORTUNES.length);
+      if (fortune === 0) callOut("narrator", "The well whispers", FORTUNES[0]);
+      else toast(FORTUNES[fortune]);
     }, 2),
     doIt("bell", "Ring the chapel bell", -22.55, -4.15, () => {
       pulse("bell");

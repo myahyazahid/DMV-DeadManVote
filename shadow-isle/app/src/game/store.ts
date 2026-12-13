@@ -36,6 +36,7 @@ type GameState = {
   known: Known;
   file: CaseFile | null;
   busy: string | null;
+  digProgress: { step: number; label: string; since: number } | null;
   panel: Panel;
   lastTx: TxInfo | null;
   error: string | null;
@@ -87,28 +88,42 @@ export const useGame = create<GameState>((set, get) => {
   const patch = (p: Partial<Known>) => saveKnown({ ...get().known, ...p });
 
   /** Jalankan aksi: busy label, tangkap error, lalu baca ulang status dari chain. */
-  async function act(label: string, fn: (api: GameApi) => Promise<void>) {
+  async function act(label: string, fn: (api: GameApi) => Promise<void>, isDig = false) {
     const { api, busy } = get();
     if (!api || busy) return;
+    const pending = api.pendingDig?.();
+    if (pending && !isDig) {
+      offerResume(pending);
+      return;
+    }
+    const chainDig = isDig && api.kind === "chain";
     set({ busy: label, error: null, retry: null });
     try {
       await fn(api);
-      await get().refresh();
+      if (!chainDig) await get().refresh();
     } catch (e) {
       const msg = (e as { shortMessage?: string; message?: string }).shortMessage ?? (e as Error).message ?? String(e);
-      set({ error: msg.split("\n")[0].slice(0, 160), retry: () => void act(label, fn) });
+      if (get().api !== api) return;
+      set({ error: msg.split("\n")[0].slice(0, 160), retry: chainDig && !api.pendingDig?.() ? null : () => void act(label, fn, isDig) });
       console.error(e);
+      if (chainDig) return;
       // tx bisa saja sudah masuk walau dekripsinya gagal, jadi status tetap dibaca ulang
       await get()
         .refresh()
         .catch(() => undefined);
     } finally {
-      set({ busy: null });
+      set({ busy: null, digProgress: null });
     }
+  }
+
+  function offerResume({ x, y }: { x: number; y: number }) {
+    set({ error: `Square (${x},${y}) still needs a result. Check it without submitting another dig.`,
+      retry: () => void get().dig(x, y) });
   }
 
   return {
     api: null,
+    digProgress: null,
     cs: null,
     evidence: null,
     known: emptyKnown(),
@@ -138,10 +153,14 @@ export const useGame = create<GameState>((set, get) => {
         // kasus berganti (atau baru dimuat): ambil catatan pribadi dari localStorage
         const raw = (api.kind === "chain" ? localStorage:sessionStorage).getItem(keyFor(api, cs.caseNumber));
         set({ known: raw ? (JSON.parse(raw) as Known) : emptyKnown(), file: null, checks: null });
-        if (cs.phase !== Phase.None) {
+        const pending = api.pendingDig?.();
+        if (pending) offerResume(pending);
+        else if (cs.phase !== Phase.None) {
           api
             .readEvidence()
-            .then((e) => set({ evidence: e }))
+            .then((e) => {
+              if (get().api === api && get().cs === cs) set({ evidence: e });
+            })
             .catch(() => {});
         }
       }
@@ -162,12 +181,15 @@ export const useGame = create<GameState>((set, get) => {
         toast("Case opened. Chapter 1: find 3 pieces of evidence in Old Ruby Mine.");
       }),
 
-    dig: (x, y) =>
-      act(`Digging square (${x},${y})`, async (api) => {
+    dig: async (x, y) => {
+      const pending = get().api?.pendingDig?.();
+      if (pending && (pending.x !== x || pending.y !== y)) return offerResume(pending);
+      if (get().known.cells[`${x},${y}`] !== undefined && !pending) return;
+      await act(`Digging square (${x},${y})`, async (api) => {
         const key = `${x},${y}`;
         useWorld.setState((s) => ({ digging: key, dugCells: { ...s.dugCells, [key]: true } }));
-        // animasi menggali berjalan selama transaksi, minimal 3 detik
-        const [r] = await Promise.all([api.dig(x, y), new Promise((ok) => setTimeout(ok, 3000))])
+        const since = Date.now();
+        const r = await api.dig(x, y, (step, label) => set({ digProgress: { step, label, since } }))
           .catch((e) => {
             // transaksi gagal: kembalikan petak supaya tidak terlihat sudah digali
             useWorld.setState((s) => {
@@ -177,12 +199,15 @@ export const useGame = create<GameState>((set, get) => {
             throw e;
           })
           .finally(() => useWorld.setState({ digging: null }));
+        if (get().api !== api) return;
         if(r.hint===3)burst({x:playerPos.x,z:playerPos.z,y:1,n:34,color:["#ffdc65","#fff4cc","#e69638"],up:4,life:1.4});
         pulse(r.hint === 3 ? "found" : r.hint === 0 ? "cold" : "examining");
-        set({ lastTx: r.tx, evidence: r.evidence });
+        set({ lastTx: r.tx, evidence: r.evidence, cs: r.state ?? get().cs });
         patch({ cells: { ...get().known.cells, [key]: r.hint } });
+        api.finishDig?.();
         toast(r.hint === 3 ? `FOUND! You now have ${r.evidence} evidence.` : `Clue: ${HINTS[r.hint].toUpperCase()} — ${["try 3+ squares away","try two squares away","check adjacent squares, including diagonals"][r.hint]}`);
-      }),
+      }, true);
+    },
 
     duel: (move) => {
       // dicatat di luar aksinya, karena ronde di chain sudah maju saat dicoba ulang

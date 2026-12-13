@@ -1,7 +1,8 @@
 import { Tracker, Tools } from "../menu/CaseTools";
 import {foundTone} from "../audio/sound";
 import {play} from "../cutscene/store";
-import { useEffect,useRef } from "react";
+import { useEffect,useRef,useState } from "react";
+import { DIG_TIMEOUT } from "./dig";
 import { EXPLORER } from "../config";
 import { useWorld } from "../world/store";
 import {bindCase,book} from "../world/casebook";
@@ -10,6 +11,21 @@ import { JudgePanel } from "./JudgePanel";
 import { GamePanels } from "./Panels";
 import { objective, useGame } from "./store";
 import { MAX_DIGS, Phase } from "./types";
+
+function DigStatus({ step, label, since }: { step: number; label: string; since: number }) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return <>
+    <small>{step}/5 · {label}</small>
+    <div className="dig-meter" aria-hidden="true">
+      {Array.from({ length: 5 }, (_, i) => <span key={i} className={i < step ? "lit" : ""} />)}
+      <span aria-live="off">{Math.max(0, Math.floor((now - since) / 1000))} / {DIG_TIMEOUT / 1000}s</span>
+    </div>
+  </>;
+}
 
 /** HUD kasus di atas dunia 3D: tujuan, bukti, tombol Mulai Kasus, status transaksi, panel bab. */
 export function GameHud({ onStart, canStart, note }: { onStart: () => void; canStart: boolean; note?: string }) {
@@ -27,6 +43,8 @@ export function GameHud({ onStart, canStart, note }: { onStart: () => void; canS
     addEventListener("keydown",key);return()=>removeEventListener("keydown",key);
   },[]);
   const digging = useWorld((s) => s.digging);
+  const progress = useGame(s => s.digProgress);
+  const pending = api?.pendingDig?.();
 
   // warna grid tambang ikut hasil dekripsi petunjuk
   useEffect(() => {
@@ -84,15 +102,17 @@ export function GameHud({ onStart, canStart, note }: { onStart: () => void; canS
           <div className="spinner" />
           <div>
             {busy}
-            <small>{api?.kind==="demo"?"Local rehearsal · No transaction": "Kotak is waiting for the sealed reply."}</small>
+            {progress ? <DigStatus {...progress} /> :
+              <small>{api?.kind==="demo"?"Local rehearsal · No transaction": "Kotak is waiting for the sealed reply."}</small>}
           </div>
         </div>
       )}
       {error && !busy && (
         <div className="hud-error" role="alert">
-          <strong>That did not go through</strong>
+          <strong>{pending ? `Checking square (${pending.x},${pending.y})` : "That did not go through"}</strong>
           <p>{error}</p>
-          <button onClick={() => retry?.()}>Try again</button>
+          {pending?.hash && <p><a href={`${EXPLORER}/tx/${pending.hash}`} target="_blank" rel="noreferrer">View transaction ↗</a></p>}
+          {retry && <button onClick={retry}>{pending ? "Check result" : "Try again"}</button>}
           <button className="ghost" onClick={dismissError}>
             Dismiss
           </button>

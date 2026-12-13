@@ -1,3 +1,4 @@
+import { voiceFile } from "./voiceFile";
 import { Howl } from "howler";
 import { useLayoutEffect } from "react";
 import { create } from "zustand";
@@ -13,17 +14,10 @@ export function toggleNarration() {
   useNarration.setState({ on });
 }
 
-// FNV-1a over the exact subtitle. Only the speaker and clip ID go over the wire.
-export function voiceFile(who: string, text: string) {
-  let hash = 2166136261;
-  for (const c of text) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619);
-  return who + "-" + (hash >>> 0).toString(36) + ".mp3";
-}
-
 let stopActive: (() => void) | undefined;
 export const isNarrating = () => !!stopActive;
 
-function narrate(text: string, who: string, fallback?: Reaction) {
+function narrate(text: string, who: string, fallback?: Reaction, done?: () => void) {
   if (document.hidden) return;
   stopActive?.();
   let clip: Howl | undefined;
@@ -43,12 +37,17 @@ function narrate(text: string, who: string, fallback?: Reaction) {
     }
     duckMusic(1);
   }
+  function complete() {
+    if (stopActive !== stop) return;
+    stop();
+    done?.();
+  }
   function hide() {
     if (document.hidden) stop();
   }
   function failed() {
     if (stopActive !== stop) return;
-    stop();
+    complete();
     if (fallback) stopReaction = speak(fallback);
   }
   function localSpeech() {
@@ -71,9 +70,9 @@ function narrate(text: string, who: string, fallback?: Reaction) {
     utterance.volume = preferences.getState().master;
     utterance.pitch = .85 + (id % 31) / 100;
     utterance.rate = (text.includes("!") ? 1.04 : .9) + (id % 12) / 100;
-    utterance.onend = stop;
+    utterance.onend = complete;
     utterance.onerror = failed;
-    timer = window.setTimeout(stop, 5000 + text.length * 120);
+    timer = window.setTimeout(complete, 5000 + text.length * 120);
     try { synth.speak(utterance); } catch { failed(); }
   }
 
@@ -91,21 +90,28 @@ function narrate(text: string, who: string, fallback?: Reaction) {
       onplay() {
         if (!clip || stopActive !== stop) return;
         clearTimeout(timer);
-        timer = window.setTimeout(stop, clip.duration() * 1000 + 2000);
+        timer = window.setTimeout(complete, clip.duration() * 1000 + 2000);
       },
-      onend: stop,
+      onend: complete,
     });
     clip.play();
   });
   return () => { stop(); stopReaction?.(); };
 }
 
-export function useDialogue(text?: string, speaker?: string, reaction?: Reaction) {
+export function useDialogue(text?: string, speaker?: string, reaction?: Reaction, question?: string) {
   const read = useNarration(s => s.on);
   const sound = useSound(s => s.on);
   useLayoutEffect(() => {
     if (!sound || !text) return;
-    if (speaker && read) return narrate(text, speaker, reaction);
+    if (speaker && read) {
+      if (!question) return narrate(text, speaker, reaction);
+      let stopReply: (() => void) | undefined;
+      const stopQuestion = narrate(question, "kotak", undefined, () => {
+        stopReply = narrate(text, speaker, reaction);
+      });
+      return () => { stopQuestion?.(); stopReply?.(); };
+    }
     if (reaction) return speak(reaction);
-  }, [text, speaker, reaction, sound, read]);
+  }, [text, speaker, reaction, question, sound, read]);
 }

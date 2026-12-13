@@ -44,8 +44,10 @@ export function place(d: LocationDef): LocationDef {
   };
 }
 
-export function callOut(who: import("../toon/cast").CastId, name: string, line: string) {
-  useWorld.getState().startTalk({ id: "call-out", who, name, lines: [line] });
+export function callOut(who: Person["who"] | "narrator", name: string, line: string) {
+  useWorld.getState().startTalk({
+    id: "call-out", name, who: who === "narrator" ? undefined : who, lines: [line],
+  });
 }
 export const toast = (t: string) => useWorld.getState().showToast(t);
 export const doIt = (id: string, label: string, x: number, z: number, run: () => void, radius = 1.8): Interactable => ({ id, label, x, z, radius, action: { kind: "do", run } });

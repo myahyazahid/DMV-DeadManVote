@@ -1,0 +1,557 @@
+{
+  "narrator": {
+    "voice": "bm_george",
+    "pace": 0.97,
+    "pitch": 1,
+    "lines": [
+      "Long ago, the people of Shadow Isle made a promise. Every four years, every voice counts.",
+      "Then Buckley Fatwell won the vote. And won. And won again. Seven times in a row.",
+      "Ninety-nine point seven percent, every single time. Even the graveyard voted for him.",
+      "And anyone who asked to see the count was shown a fire instead.",
+      "Far away, a banished scientist invented a strange new ink. A machine can count it. Nobody can read it.",
+      "All the island needed was someone to ask the right questions. One foggy morning, a detective stepped off the boat.",
+      "That detective is you. Find the truth, and give the island one honest count.",
+      "The blockchain works the same way. Zama splits its key across a network, and most of it must agree to open anything.",
+      "Except there is nothing to show. An encrypted ballot cannot prove how you voted, not even if you want it to.",
+      "Every ballot is in, and still sealed. Five keepers step up with five keys.",
+      "Granny Maize 0, Governor Fatwell 21.",
+      "Granny Maize 1, Governor Fatwell 20.",
+      "Granny Maize 2, Governor Fatwell 19.",
+      "Granny Maize 3, Governor Fatwell 18.",
+      "Granny Maize 4, Governor Fatwell 17.",
+      "Granny Maize 5, Governor Fatwell 16.",
+      "Granny Maize 6, Governor Fatwell 15.",
+      "Granny Maize 7, Governor Fatwell 14.",
+      "Granny Maize 8, Governor Fatwell 13.",
+      "Granny Maize 9, Governor Fatwell 12.",
+      "Granny Maize 10, Governor Fatwell 11.",
+      "Granny Maize 11, Governor Fatwell 10.",
+      "Granny Maize 12, Governor Fatwell 9.",
+      "Granny Maize 13, Governor Fatwell 8.",
+      "Granny Maize 14, Governor Fatwell 7.",
+      "Granny Maize 15, Governor Fatwell 6.",
+      "Granny Maize 16, Governor Fatwell 5.",
+      "Granny Maize 17, Governor Fatwell 4.",
+      "Granny Maize 18, Governor Fatwell 3.",
+      "Granny Maize 19, Governor Fatwell 2.",
+      "Granny Maize 20, Governor Fatwell 1.",
+      "Granny Maize 21, Governor Fatwell 0.",
+      "11 votes to 10. The first honest count in twenty-eight years.",
+      "12 votes to 9. The first honest count in twenty-eight years.",
+      "13 votes to 8. The first honest count in twenty-eight years.",
+      "14 votes to 7. The first honest count in twenty-eight years.",
+      "15 votes to 6. The first honest count in twenty-eight years.",
+      "16 votes to 5. The first honest count in twenty-eight years.",
+      "17 votes to 4. The first honest count in twenty-eight years.",
+      "18 votes to 3. The first honest count in twenty-eight years.",
+      "19 votes to 2. The first honest count in twenty-eight years.",
+      "20 votes to 1. The first honest count in twenty-eight years.",
+      "21 votes to 0. The first honest count in twenty-eight years.",
+      "21 votes to 0. The wrong man, perhaps. But the first honest count in twenty-eight years.",
+      "20 votes to 1. The wrong man, perhaps. But the first honest count in twenty-eight years.",
+      "19 votes to 2. The wrong man, perhaps. But the first honest count in twenty-eight years.",
+      "18 votes to 3. The wrong man, perhaps. But the first honest count in twenty-eight years.",
+      "17 votes to 4. The wrong man, perhaps. But the first honest count in twenty-eight years.",
+      "16 votes to 5. The wrong man, perhaps. But the first honest count in twenty-eight years.",
+      "15 votes to 6. The wrong man, perhaps. But the first honest count in twenty-eight years.",
+      "14 votes to 7. The wrong man, perhaps. But the first honest count in twenty-eight years.",
+      "13 votes to 8. The wrong man, perhaps. But the first honest count in twenty-eight years.",
+      "12 votes to 9. The wrong man, perhaps. But the first honest count in twenty-eight years.",
+      "11 votes to 10. The wrong man, perhaps. But the first honest count in twenty-eight years.",
+      "Welcome to Dusty Hollow. The count begins with you.",
+      "Rusty looks calm.",
+      "Rusty looks NERVOUS. Keep an eye on this one.",
+      "Ruby looks calm.",
+      "Ruby looks NERVOUS. Keep an eye on this one.",
+      "Pebble looks calm.",
+      "Pebble looks NERVOUS. Keep an eye on this one.",
+      "Tibbs looks calm.",
+      "Tibbs looks NERVOUS. Keep an eye on this one.",
+      "Granny saves you the corner piece.",
+      "Granny breaks the loaf in two and slides the bigger half to Kotak.",
+      "Dig where it is hot.",
+      "Ballot rests his chin on Kotak's boot. Granny sets a bowl of water beside him.",
+      "Ballot ran the length of the pier. For a moment Kotak thought he might keep going."
+    ]
+  },
+  "ada": {
+    "voice": "bf_alice",
+    "pace": 1,
+    "pitch": 1,
+    "lines": [
+      "Now for election day. My Shadow Ink lets a machine add up votes that it cannot read.",
+      "But ink is worthless if one man holds the key. So I broke the key into five pieces.",
+      "Granny, Rusty, Ruby, Pebble, and one of Fatwell's own. Nobody can open the count alone. Not even me.",
+      "Democracy does not promise a good choice, Kotak. Only that the choice is really yours.",
+      "Shadow Ink: you can count it, but you cannot read it.",
+      "Bring me evidence and beat the Sheriff first. Then we hunt the Insider, right here in my lab.",
+      "The ink is dry. All we need now is a town brave enough to use it.",
+      "The ink works, detective. The whole island voted, and not one ballot was opened.",
+      "I may even comb my hair to celebrate.",
+      "You were right. Rusty was the Insider. That gives us two more pieces of evidence.",
+      "It was not Rusty. The real Insider slipped away with the fund.",
+      "You were right. Ruby was the Insider. That gives us two more pieces of evidence.",
+      "It was not Ruby. The real Insider slipped away with the fund.",
+      "You were right. Pebble was the Insider. That gives us two more pieces of evidence.",
+      "It was not Pebble. The real Insider slipped away with the fund.",
+      "You were right. Tibbs was the Insider. That gives us two more pieces of evidence.",
+      "It was not Tibbs. The real Insider slipped away with the fund.",
+      "I took my first ink to Fatwell ten years ago. He asked if he could read just one name.",
+      "I told him no. By supper my desk was empty. Dangerous mathematics, they called it.",
+      "Granny sent a wagon for me. Half full of corn, half full of books.",
+      "I saved you a desk in the barn. Come back when you're ready for dangerous mathematics.",
+      "Back already? Good. Hold this.",
+      "Another question? That makes two of us.",
+      "Hold on to that hat! The wind's picking up.",
+      "We counted every vote, Kotak. I still don't know yours. Good."
+    ]
+  },
+  "rusty": {
+    "voice": "am_michael",
+    "pace": 0.93,
+    "pitch": 1,
+    "lines": [
+      "Pick your move, stranger. Mine has been locked since sunrise.",
+      "Governor, you lost. And this time, somebody counted.",
+      "A sheriff has nothing to hide. Except my moustache wax. That is expensive.",
+      "Come back when the questioning starts.",
+      "I was polishing my badge all night. You can see your face in it.",
+      "Me? I was... polishing. My badge. Both of them. I mean, the one!",
+      "I crossed the bridge to post a letter to my daughter. Read it if you must.",
+      "That cart belongs to the counting house.",
+      "Both of us moved the same way. Nobody falls.",
+      "You got me, stranger. Fair and square.",
+      "Too slow, stranger. My move was locked before you woke up.",
+      "Fair and square, detective. I'll tip my hat to that.",
+      "Still my town, detective. Better luck next time.",
+      "Our duel is over, detective.",
+      "Fatwell bought my daughter's farm debt. One wrong word and he'd take the place.",
+      "She caught me hiding the letters. Told me she'd rather lose the land than lose her old man.",
+      "If you pass my daughter's place, tell her I finally spoke."
+    ]
+  },
+  "ruby": {
+    "voice": "af_bella",
+    "pace": 0.96,
+    "pitch": 1,
+    "lines": [
+      "Darling, I run a saloon. I hear everything, and I repeat nothing.",
+      "Buy me a drink after the investigation starts.",
+      "I sang until two, darling. Forty witnesses, and none of them sober.",
+      "I was singing! Alone. In the dark. Very, very quietly.",
+      "The bridge has the best echo. That's where I rehearse.",
+      "The left wheel squeaks in B flat.",
+      "My mother played that one on washday.",
+      "I counted votes once. I kept the first box they asked me to burn.",
+      "People sing in my saloon because they know I can keep a secret.",
+      "Next time you're here, the first song is yours."
+    ]
+  },
+  "pebble": {
+    "voice": "am_puck",
+    "pace": 1.08,
+    "pitch": 1.14,
+    "lines": [
+      "Shoe shine, mister? No? Your shoes are screaming.",
+      "I saw nothing. I am this tall. I only see knees.",
+      "I was asleep, mister! I dream about shoes.",
+      "I d-didn't see any money! Nobody said money? Oh no.",
+      "I wash my brushes there. The river runs black for a minute.",
+      "Black grease. Ruined a pair of boots.",
+      "Two pairs of shoes. One for me, one for my brother.",
+      "We've been taking turns going to school. He gets the days with spelling.",
+      "Come back next term. I'll spell your whole name."
+    ]
+  },
+  "tibbs": {
+    "voice": "bm_fable",
+    "pace": 1.08,
+    "pitch": 1,
+    "lines": [
+      "One moment. I had it right here. I need three stamps before I can use a key.",
+      "Questions require form 12, stamped three times.",
+      "Form 12 requires form 11. Good day.",
+      "At my desk. I have the receipt, and a receipt for the receipt.",
+      "My papers are in order! Do not look at the papers!",
+      "I counted the planks. The invoice says there are three more.",
+      "Cart 17. Signed out without my stamp.",
+      "Halt! No voting before the Finale.",
+      "I have a form for impatience. It takes six weeks.",
+      "I once filed a complaint against the Governor. It vanished.",
+      "Now I stamp everything three times. One for the office, one for me, one for whoever comes looking.",
+      "Your departure form is ready. I left the date blank."
+    ]
+  },
+  "petugas": {
+    "voice": "am_santa",
+    "pace": 0.94,
+    "pitch": 1,
+    "lines": [
+      "Psst. Detective. Over here.",
+      "This ballot survived the fire. A machine can count its ink, but no one can read it.",
+      "The real boxes are buried in Old Ruby Mine. Then find Dr. Quill!",
+      "I ran the polls in this town for forty years, detective.",
+      "Then the ballots burned. All but this one. Open a case, and I will tell you what I know.",
+      "Forty years, and I never saw a count nobody could bend. Until now.",
+      "This ballot is burned, but the ink still glows. That is Shadow Ink.",
+      "Find Dr. Quill in Willow Valley. She invented the stuff.",
+      "I kept your place in line.",
+      "Forty years of faces. Yours I remember.",
+      "Hold on to that hat! The wind's picking up.",
+      "You gave us a count we could trust.",
+      "That sun's baking the road. Stay in the shade."
+    ]
+  },
+  "mandor": {
+    "voice": "am_fenrir",
+    "pace": 1,
+    "pitch": 1,
+    "lines": [
+      "Three pieces of evidence are buried in this field. You only get 12 digs.",
+      "Blue ground is cold, orange is warm, red is hot. The ground tells only you. I cannot see the answer myself!",
+      "Field's closed until somebody opens a case.",
+      "Walk around! Just keep away from the red plunger. Everybody presses the red plunger.",
+      "You dug my field into a cheese, detective. But you found what you needed.",
+      "Still got all your toes? Good.",
+      "Back for another shift, detective?",
+      "Hold on to that hat! The wind's picking up.",
+      "The crew wants you in the photograph. Bring the hat.",
+      "We weigh gold. We do not weigh votes. Go away.",
+      "You found something under all that rock. I owe the crew a pie."
+    ]
+  },
+  "maize": {
+    "voice": "bf_emma",
+    "pace": 0.91,
+    "pitch": 0.93,
+    "lines": [
+      "Funny. My ballot box was a different colour this morning.",
+      "Even my husband voted for him. He has been dead for twelve years.",
+      "Right. Who here can hold a hammer? That dock will not build itself.",
+      "Today is the day, child. Vote for who you like.",
+      "Nobody will see it. Not him, not me, not even the box. That is what makes it yours.",
+      "You did it, detective. Win or lose, they counted us. All of us.",
+      "Stay for corn bread.",
+      "I grow corn, and I tell the truth. The Governor does neither.",
+      "Four people pay into my campaign fund. One of them takes it back out at night. Find out who, dear.",
+      "Stay as long as you like.",
+      "He'd wake me up before dawn on election day. Said we ought to beat the queue.",
+      "There were six people in town back then. Two of them were us.",
+      "When I saw his name on that new roll, I reached for his hand. Twelve years gone and I still do that.",
+      "I want to remember how he laughed. They can keep their list.",
+      "Take the rest for the road. And write when you get there, child.",
+      "Take the end piece. The crust is the best bit.",
+      "I used to bake one loaf on Sundays. Then the neighbours got wind of it. Now it's four.",
+      "You'll always have a place at this table.",
+      "I kept a slice warm for you.",
+      "There you are. I was starting to worry.",
+      "Hold on to that hat! The wind's picking up.",
+      "I packed you two slices. The little one’s for Ballot. He’ll see you off."
+    ]
+  },
+  "fatwell": {
+    "voice": "bm_lewis",
+    "pace": 0.96,
+    "pitch": 0.91,
+    "lines": [
+      "99.7 percent! What a surprise. Again!",
+      "Construction of this dock is proceeding exactly as planned!",
+      "They chose me! And I did not even have to cheat! Wait, how did that happen?",
+      "A temporary setback! I demand a recount. I demand a count I can see!",
+      "What do you mean, nobody can see it? That was MY trick!",
+      "Ah, the little detective with the big hat. Beautiful day for winning an election.",
+      "Vote however you like, friend. I always know the result. I usually write it myself.",
+      "My favourite little nuisance.",
+      "Again? My secretary is going to need a bigger book.",
+      "Hold on to that hat! The wind's picking up.",
+      "You gave us a count we could trust.",
+      "That sun's baking the road. Stay in the shade.",
+      "They chose me! What do I do with all these spare ballots?",
+      "Nobody told me waiting would take this long."
+    ]
+  },
+  "jack": {
+    "voice": "am_onyx",
+    "pace": 1.04,
+    "pitch": 1,
+    "lines": [
+      "Out of the way! Official election business!",
+      "Fifty GOLD, detective. All you do is vote Fatwell tomorrow.",
+      "Then you show us your ballot. Simple.",
+      "Governor Fatwell sends 50 GOLD. Vote the right way tomorrow, detective.",
+      "A hundred? He barely paid me for the walk here. Fifty, take it or leave it.",
+      "Proof? He can count the votes, but he can’t tell which was yours. Don’t tell him I said that."
+    ]
+  },
+  "sol": {
+    "voice": "af_aoede",
+    "pace": 0.96,
+    "pitch": 1,
+    "lines": [
+      "Shh. I am painting a hole. The rock around it is free.",
+      "People in town look at ballots. Out here I look at light. Walk under the arch, then turn around.",
+      "Hold that pose again, please.",
+      "I got the hat right this time.",
+      "Hold on to that hat! The wind's picking up.",
+      "You gave us a count we could trust.",
+      "That sun's baking the road. Stay in the shade."
+    ]
+  },
+  "digby": {
+    "voice": "bm_daniel",
+    "pace": 1.05,
+    "pitch": 1,
+    "lines": [
+      "Sixty-six million years old, and still better preserved than the voting records!",
+      "I call it Electosaurus. It went extinct because nobody counted the eggs.",
+      "Have you seen the falls? Follow the creek north. Bring a hat. You have a hat. Splendid.",
+      "Ah! My favourite field assistant.",
+      "Back to test my theory?",
+      "Hold on to that hat! The wind's picking up.",
+      "You gave us a count we could trust."
+    ]
+  },
+  "birch": {
+    "voice": "am_liam",
+    "pace": 0.98,
+    "pitch": 1,
+    "lines": [
+      "Welcome to the Old Forest. Walk softly, and the deer will stay.",
+      "These trees are older than the Governor's promises. They also keep them.",
+      "There is a willow on the hill to the east. Sit on the swing. Trust me.",
+      "One room left. Mr. Smith just checked out.",
+      "There are your tracks again.",
+      "I knew that whistle was you.",
+      "Hold on to that hat! The wind's picking up.",
+      "You gave us a count we could trust."
+    ]
+  },
+  "marina": {
+    "voice": "bf_lily",
+    "pace": 1,
+    "pitch": 1,
+    "lines": [
+      "Quiet now. Look out to sea, a little to the right. Wait for it.",
+      "She jumps every few seconds. I named her Ballot, because she always comes back up.",
+      "The Governor wanted to tax her. She splashed him. I have never clapped harder.",
+      "You came back for the whale, didn't you?",
+      "Still watching the horizon?",
+      "Hold on to that hat! The wind's picking up.",
+      "You gave us a count we could trust.",
+      "That haze makes a short pier look endless. Mind your step."
+    ]
+  },
+  "penny": {
+    "voice": "af_nova",
+    "pace": 1.08,
+    "pitch": 1,
+    "lines": [
+      "Penny Press, Dusty Gazette! Any comment on the burned ballots?",
+      "My source says three things are buried at the mine. My source is the foreman. He talks a lot.",
+      "Someone is robbing the campaign fund at night. I wrote four names down, and then I ran out of pencil.",
+      "I hear a man in black is buying votes at the saloon. Fifty GOLD each! I am not jealous. Much.",
+      "Front page tomorrow: EVERY VOTE COUNTED, NOT ONE VOTE READ. Catchy, right?",
+      "No case yet? Then I will print a recipe for beans. Again.",
+      "Back for the evening edition?",
+      "You again! That's two sightings. Now it's a story.",
+      "Hold on to that hat! The wind's picking up.",
+      "That sun's baking the road. Stay in the shade.",
+      "I saved you the first copy. No charge, just this once.",
+      "Keep it down. I'm listening for the midnight wagon.",
+      "The miners say you found something. Can I quote you on that?",
+      "No names, I promise.",
+      "How much for a headline?",
+      "Then I'll print it twice."
+    ]
+  },
+  "annie": {
+    "voice": "af_kore",
+    "pace": 1.01,
+    "pitch": 1,
+    "lines": [
+      "Mind the sparks, hat boy.",
+      "Rusty locks his duel moves in one of my iron boxes the night before. Nobody peeks. Not even me, and I made the lock.",
+      "The Governor ordered a second ballot box, with a hole in the bottom. I sent him a bucket.",
+      "Give me a second. Hot iron doesn't wait for detectives.",
+      "Hold on to that hat! The wind's picking up.",
+      "That sun's baking the road. Stay in the shade.",
+      "No more false bottoms. I can get back to horseshoes.",
+      "Shift's over. Let my hands rest till morning.",
+      "You beat Rusty? I'll stamp the date on my anvil.",
+      "Hey! I was showering!"
+    ]
+  },
+  "pete": {
+    "voice": "am_eric",
+    "pace": 1.06,
+    "pitch": 1,
+    "lines": [
+      "Welcome to the Dusty Bank. We keep your GOLD perfectly secret.",
+      "I can't even see your balance. Very awkward at tax time.",
+      "The vault is empty. Come in and see the ledger.",
+      "Interest brings you back, I see.",
+      "Another visit? I'll put it on your tab.",
+      "Hold on to that hat! The wind's picking up.",
+      "That sun's baking the road. Stay in the shade.",
+      "The count balanced. I checked it twice.",
+      "Truth is expensive, Penny.",
+      "There goes my pension."
+    ]
+  },
+  "moss": {
+    "voice": "am_adam",
+    "pace": 0.9,
+    "pitch": 0.92,
+    "lines": [
+      "Quiet bunch, my neighbours. Except on election day.",
+      "Every one of them voted for Fatwell last time. Remarkable, for people with no pulse.",
+      "I know your footsteps now.",
+      "Back so soon? Good. I prefer visitors who can leave.",
+      "Hold on to that hat! The wind's picking up.",
+      "That sun's baking the road. Stay in the shade.",
+      "For once, my neighbours slept through election day."
+    ]
+  },
+  "button": {
+    "voice": "af_sky",
+    "pace": 1.09,
+    "pitch": 1.09,
+    "lines": [
+      "Can't talk! I'm racing the dog!",
+      "There are twelve burned ballots hidden on this island. I found none. You have to jump for some of them!",
+      "You came back! You're it!",
+      "Pip says you can be the referee.",
+      "Hold on to that hat! The wind's picking up.",
+      "That sun's baking the road. Stay in the shade.",
+      "Next time I'm running for mayor. Or just running.",
+      "Shhh. We're racing in our dreams. Ballot's still winning.",
+      "You found 1 of the twelve! I knew you could jump.",
+      "You found 2 of the twelve! I knew you could jump.",
+      "You found 3 of the twelve! I knew you could jump.",
+      "You found 4 of the twelve! I knew you could jump.",
+      "You found 5 of the twelve! I knew you could jump.",
+      "You found 6 of the twelve! I knew you could jump.",
+      "You found 7 of the twelve! I knew you could jump.",
+      "You found 8 of the twelve! I knew you could jump.",
+      "You found 9 of the twelve! I knew you could jump.",
+      "You found 10 of the twelve! I knew you could jump.",
+      "You found 11 of the twelve! I knew you could jump.",
+      "You found 12 of the twelve! I knew you could jump."
+    ]
+  },
+  "pip": {
+    "voice": "af_river",
+    "pace": 1.06,
+    "pitch": 1.12,
+    "lines": [
+      "Button says the dog won. I say four legs count as two runners.",
+      "I've been practising since you left.",
+      "Did you bring a stopwatch this time?",
+      "Hold on to that hat! The wind's picking up.",
+      "That sun's baking the road. Stay in the shade.",
+      "We counted the race again. Ballot won fair and square.",
+      "Shhh. We're racing in our dreams. Ballot's still winning."
+    ]
+  },
+  "nugget": {
+    "voice": "am_echo",
+    "pace": 0.96,
+    "pitch": 0.95,
+    "lines": [
+      "Forty years I've panned this creek! Forty years!",
+      "Found a boot, a spoon, and half a ballot. It said “Maize”. The other half was ash.",
+      "Give the pan a swirl, hat fella. Luck is free.",
+      "Still no gold in that hat?",
+      "I saved you a spot on the bank.",
+      "Hold on to that hat! The wind's picking up.",
+      "You gave us a count we could trust."
+    ]
+  },
+  "barley": {
+    "voice": "am_michael",
+    "pace": 1.02,
+    "pitch": 1.09,
+    "lines": [
+      "Mornin'. Mind the pigs. They escaped in spring, and I respect that.",
+      "Throw the hens some corn and they will follow you like voters follow a free lunch.",
+      "She was halfway to the saloon! Back to the coop, Mabel.",
+      "That did it! I’ll take the slow road home.",
+      "Fresh carrots for the horses. First one's on me.",
+      "A brass coat button. Look near the chapel bell.",
+      "These crates are for the dock. Much obliged.",
+      "Come on in!",
+      "The hens remember your boots.",
+      "Don't let me catch you counting chickens again.",
+      "Hold on to that hat! The wind's picking up.",
+      "You gave us a count we could trust.",
+      "Early start again? The hens beat us both."
+    ]
+  },
+  "brine": {
+    "voice": "am_onyx",
+    "pace": 0.91,
+    "pitch": 0.88,
+    "lines": [
+      "Ahoy! This pier was paid for three times, and built two thirds of once.",
+      "New here? Press Start Case, then follow the bouncing arrow. Even my ship does that.",
+      "I have sailed forty years, and I never saw a Governor look so small.",
+      "The night of the fire a boat left without lights. I logged it. The Governor borrowed my log, and lost it.",
+      "Welcome back aboard, landlubber.",
+      "You found your sea legs yet?",
+      "Hold on to that hat! The wind's picking up.",
+      "That haze makes a short pier look endless. Mind your step.",
+      "I put the count in the ship's log. This page stays put."
+    ]
+  },
+  "coral": {
+    "voice": "af_heart",
+    "pace": 1.04,
+    "pitch": 1,
+    "lines": [
+      "Fish don't lie. They don't talk, but it still counts.",
+      "Want to fish? Walk to the end of the pier. Want a secret? Jump on the crates by the pier.",
+      "He says a tomato is a fruit! Fine, he can put it in his pie.",
+      "Back to try your luck?",
+      "The fish asked where you'd gone.",
+      "Hold on to that hat! The wind's picking up.",
+      "You gave us a count we could trust.",
+      "That haze makes a short pier look endless. Mind your step.",
+      "Gone fishing."
+    ]
+  },
+  "flint": {
+    "voice": "am_fenrir",
+    "pace": 1.03,
+    "pitch": 1.12,
+    "lines": [
+      "Clink, clink, clink. That's the whole job.",
+      "The night of the fire I saw a man with one eye carry a box in here. He left without it.",
+      "Let me finish this swing first.",
+      "You again! Take the spare gloves.",
+      "Hold on to that hat! The wind's picking up.",
+      "You gave us a count we could trust.",
+      "Shift's over. Let my hands rest till morning."
+    ]
+  },
+  "kotak": {
+    "voice": "am_liam",
+    "pace": 1.04,
+    "pitch": 1.08,
+    "lines": [
+      "Here, boy! The kids have been running since breakfast.",
+      "A cold wick. Whoever left this was walking in the dark.",
+      "Tell me about your husband.",
+      "Why did you leave the Academy?",
+      "Why carry his badge?",
+      "Were you always a singer?",
+      "What are you saving up for?",
+      "Why all the paperwork?",
+      "Why the bridge?",
+      "Recognise the cart?",
+      "Stay for corn bread",
+      "Say goodbye",
+      "Double it?",
+      "How would he know?"
+    ]
+  }
+}

@@ -333,7 +333,7 @@ function TalkBox() {
   const raw = talk.lines[talk.i];
   const player = talk.playerOpens && talk.i === 0;
   const who = player ? "kotak" : talk.who;
-  const speaker = raw.startsWith("*") ? (who ? "narrator" : undefined) : who;
+  const speaker = raw.startsWith("*") && who ? "narrator" : who ?? (talk.id === "call-out" ? "narrator" : undefined);
   const voice = player || !talk.who || raw.startsWith("*") ? undefined
     : talk.i === 0 && talk.reaction ? talk.reaction : talkReaction(talk.who, talk.i - Number(!!talk.playerOpens), raw);
   const last = talk.i + 1 >= talk.lines.length;

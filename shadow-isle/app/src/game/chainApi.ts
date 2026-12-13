@@ -1,11 +1,12 @@
 // Implementasi GameApi di atas kontrak ShadowIsleCase (Sepolia + Zama relayer).
-import { parseAbi, parseEther, zeroHash, type Abi, type Hex } from "viem";
+import { parseAbi, parseAbiItem, parseEther, zeroHash, type Abi, type Hex } from "viem";
 import { abi as caseAbiRaw } from "../contracts/ShadowIsleCase.abi";
 import { abi as goldAbi } from "../contracts/GoldToken.abi";
 import { CASE_ADDRESS, GOLD_ADDRESS, KMS_VERIFIER } from "../config";
 import { encryptBool, encryptU8, getFhevm, publicDecrypt, userDecrypt } from "../fhe/relayer";
 import { ensureGas, publicClient, type Session } from "../fhe/session";
-import { sendTx } from "../fhe/tx";
+import { sendTx, submitTx } from "../fhe/tx";
+import { createDig } from "./dig";
 import type { CaseFile, CaseState, GameApi } from "./types";
 
 const caseAbi = caseAbiRaw as unknown as Abi;
@@ -130,12 +131,64 @@ export function createChainApi(session: Session): GameApi {
     },
   });
 
+  function digForCase(n: number) {
+    return createDig(`shadowisle.dig.${CASE_ADDRESS}.${me}.${n}`.toLowerCase(), {
+      async prepare(status) {
+        if (session.mode === "burner") await ensureGas(me, MIN_GAS, status);
+      },
+      submit: (x, y) => submitTx(session, CASE_ADDRESS, caseAbi, "dig", [x, y]),
+      async recover({ x, y }) {
+        // Match the current encrypted hint as well as the player and square.
+        // Coordinates alone could match an earlier case.
+        const tip = await publicClient.getBlockNumber({ cacheTime: 0 });
+        const [events, state] = await Promise.all([
+          publicClient.getLogs({
+            address: CASE_ADDRESS,
+            event: parseAbiItem("event Dug(address indexed player, uint8 x, uint8 y, bytes32 hintHandle, uint8 digsLeft)"),
+            args: { player: me }, fromBlock: tip - 512n, toBlock: tip, strict: true,
+          }),
+          publicClient.readContract({ address: CASE_ADDRESS, abi: caseAbi, functionName: "getCase", args: [me], blockNumber: tip }) as Promise<RawCase>,
+        ]);
+        if (Number(state.caseNumber) !== n) return;
+        return events.find(e => e.args.x === x && e.args.y === y && e.args.hintHandle === state.lastHint)?.transactionHash;
+      },
+      async resolve({ hash, started }, progress, reverted) {
+        const receipt = await publicClient.waitForTransactionReceipt({ hash, pollingInterval: 1500, timeout: 60_000 });
+        if (receipt.status !== "success") {
+          reverted();
+          throw new Error("Dig reverted on Sepolia. No square was used.");
+        }
+        const { gasUsed, blockNumber } = receipt;
+        const tx = { hash, gasUsed, seconds: (Date.now() - started) / 1000 };
+        progress(4, "Reading the confirmed square");
+        const v = await publicClient.readContract({
+          address: CASE_ADDRESS, abi: caseAbi, functionName: "getCase", args: [me], blockNumber,
+        }) as RawCase;
+        if (Number(v.caseNumber) !== n) throw new Error("Case changed. Reload the game.");
+        last = { block: blockNumber, at: Date.now() };
+        progress(5, "Decrypting clue with Zama");
+        const r = await userDecrypt(session, CASE_ADDRESS, [v.lastHint, v.evidence],
+          seconds => progress(5, `Retrying Zama decryption after ${seconds}s`));
+        return { tx, hint: Number(r[v.lastHint]), evidence: Number(r[v.evidence]), state: toState(v) };
+      },
+    });
+  }
+  let caseNumber: number | undefined;
+  let dig: ReturnType<typeof digForCase> | undefined;
+
   return {
     kind: "chain",
     address: me,
     caseContract: CASE_ADDRESS,
 
-    readCase: async () => toState(await raw()),
+    async readCase() {
+      const state = toState(await raw());
+      if (caseNumber !== state.caseNumber) {
+        dig = digForCase(state.caseNumber);
+        caseNumber = state.caseNumber;
+      }
+      return state;
+    },
 
     async startCase(onStatus) {
       sent = null;
@@ -144,12 +197,12 @@ export function createChainApi(session: Session): GameApi {
       return send("startCase");
     },
 
-    dig: (x, y) =>
-      step(`dig ${x},${y}`, () => tx("dig", [x, y]), async (t) => {
-        const v = await raw();
-        const r = await mine([v.lastHint, v.evidence]);
-        return { tx: t, hint: Number(r[v.lastHint]), evidence: Number(r[v.evidence]) };
-      }),
+    pendingDig: () => dig?.pending() ?? null,
+    finishDig: () => dig?.clear(),
+    async dig(x, y, progress) {
+      if (!dig) throw new Error("Load the case before digging.");
+      return dig.check(x, y, progress);
+    },
 
     duel: (move, round) =>
       step(
