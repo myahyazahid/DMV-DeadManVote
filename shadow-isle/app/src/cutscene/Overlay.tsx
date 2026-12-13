@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Reaction } from "../audio/reactions";
-import { speak, TYPE_S } from "../audio/sound";
+import { narrate, useNarration } from "../audio/narration";
+import { speak, TYPE_S, useSound } from "../audio/sound";
 import { Portrait } from "../world/portrait";
 import { useReady } from "../world/warm";
 import { fill } from "./scripts";
@@ -18,7 +19,9 @@ const NAMES: Record<string, string> = {
 const HOLD_MS = 600;
 
 /** Teks mengetik huruf per huruf. Langsung penuh kalau pengguna meminta gerakan dikurangi. */
-export function Typed({ text, voice }: { text: string; voice?: Reaction }) {
+export function Typed({ text, voice, speaker }: { text: string; voice?: Reaction; speaker?: string }) {
+  const read = useNarration((s) => s.on);
+  const sound = useSound((s) => s.on);
   const [n, setN] = useState(0);
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setN(text.length);
@@ -26,7 +29,11 @@ export function Typed({ text, voice }: { text: string; voice?: Reaction }) {
     const id = setInterval(() => setN((k) => (k >= text.length ? (clearInterval(id), k) : k + 1)), TYPE_S * 1000);
     return () => clearInterval(id);
   }, [text]);
-  useLayoutEffect(() => (voice ? speak(voice) : undefined), [text, voice]);
+  useLayoutEffect(() => {
+    if (!sound) return;
+    if (speaker && read) return narrate(text, speaker, voice);
+    if (voice) return speak(voice);
+  }, [text, speaker, voice, sound, read]);
   // sisa huruf tetap ada tapi transparan, supaya kotak dialog tidak berubah ukuran
   return (
     <p aria-label={text}>
@@ -79,7 +86,7 @@ export function Arrival() {
       <div className="cut-bar top" />
       <div className="cut-bar bottom" />
       <div className="cut-line narrator">
-        <Typed voice="welcome" text="Welcome to Dusty Hollow. The count begins with you." />
+        <Typed speaker="narrator" voice="welcome" text="Welcome to Dusty Hollow. The count begins with you." />
       </div>
     </div>
   );
@@ -158,7 +165,7 @@ export function Overlay() {
           {shot.line?.who && <Portrait who={shot.line.who} size={76} />}
           <div>
             {shot.line?.who && <strong>{NAMES[shot.line.who] ?? shot.line.who}</strong>}
-            <Typed key={active.shot} text={text} voice={shot.line?.voice === "outcome" ? active.vars.reaction : shot.line?.voice} />
+            <Typed key={active.shot} text={text} speaker={shot.line?.who ?? "narrator"} voice={shot.line?.voice === "outcome" ? active.vars.reaction : shot.line?.voice} />
           </div>
         </div>
       )}

@@ -67,6 +67,7 @@ function layer<N extends string>(volumes: Record<N, number>) {
 }
 const music = layer<Music>(MUSIC);
 export const setMusic = music.set;
+export const duckMusic = music.duck;
 export const setAmbience = layer<Ambience>(AMBIENCE).set;
 
 // ---------------------------------------------------------------- efek sekali bunyi
@@ -308,4 +309,6 @@ export const whaleSong = () => (cry([180, 260, 210, 330], 2.4, 0.2, 700), cry([3
 export const foundTone = () => [392, 523, 659, 784].forEach((f, i) => tone(f, i * 0.13, 0.7, 0.13));
 /** Terompet kabut mercusuar. */
 export const foghorn = () => [98, 147].forEach((f, i) => cry([f, f], 2.2, i ? 0.12 : 0.26, 420));
+/** Dua nada peluit uap di jalur tambang. */
+export const trainWhistle = () => [530, 664, 793].forEach((f) => cry([f * .89, f, f, f * .97], .9, .058, 1250));
 export const anvil = () => [1, 2.76, 5.4].forEach((k, i) => tone(880 * k, 0, 0.9 - i * 0.2, 0.12 / (i + 1), "sine"));

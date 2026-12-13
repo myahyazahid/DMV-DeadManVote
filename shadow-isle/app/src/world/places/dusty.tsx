@@ -237,7 +237,7 @@ const people: Person[] = [
     lines: ["Quiet bunch, my neighbours. Except on election day.", "Every one of them voted for Fatwell last time. Remarkable, for people with no pulse."],
   },
   {
-    id: "button", who: "button", name: "Button", x: 3, z: 12, run: true, path: [[3, 12], [-5, 13], [-11, 10], [-3, 16], [8, 14], [10, 7], [5.6, 2.8]],
+    id: "button", who: "button", name: "Button", x: 3, z: 12, run: true, path: [[3, 12], [-5, 13], [-11, 10], [-3, 16], [8, 14], [10.8, 7], [9.1, 2.3], [5.6, 1.7], [1.3, 3], [1.1, 9]],
     lines: ["Can't talk! I'm racing the dog!", "There are twelve burned ballots hidden on this island. I found none. You have to jump for some of them!"],
   },
   {

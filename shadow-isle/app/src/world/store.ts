@@ -1,4 +1,5 @@
 import type { Reaction } from "../audio/reactions";
+import { markArrival, planTrip, routes, type Trip } from "./routes";
 import { create } from "zustand";
 import type { CastId } from "./toon/cast";
 
@@ -56,6 +57,8 @@ type WorldState = {
   dugCells: Record<string, true>;
   /** petak yang sedang digali ("x,y"), menunggu transaksinya selesai */
   digging: string | null;
+  trip: Trip | null;
+  arrive: (trip: Trip) => void;
   travel: (to: LocationId) => void;
   setMapOpen: (open: boolean) => void;
   setNearby: (i: Interactable | null) => void;
@@ -84,7 +87,19 @@ export const useWorld = create<WorldState>((set) => ({
   dugCells: {},
   digging: null,
   cellHints: {},
-  travel: (to) => set({ location: to, spawn: [...LOCATIONS[to].spawn], yaw: LOCATIONS[to].yaw, mapOpen: false, scenic: false, nearby: null, talk: null }),
+  trip: null,
+  travel: (to) => set((s) => {
+    if (s.trip || s.digging) return s;
+    if (s.location === to) return { mapOpen: false };
+    return { trip: planTrip(to), mapOpen: false, scenic: false, arriving: false, nearby: null, talk: null, toast: null };
+  }),
+  arrive: (trip) => set((s) => {
+    if (s.trip !== trip) return s;
+    const { to } = trip;
+    markArrival(to);
+    const yaw = LOCATIONS[to].yaw + ({ dusty: -.2, mine: .34, valley: -.38, pier: .28 })[to];
+    return { trip: null, location: to, spawn: [...routes[to].arrival], yaw };
+  }),
   setMapOpen: (open) => set({ mapOpen: open }),
   setNearby: (i) => set((s) => (s.nearby?.id === i?.id ? s : { nearby: i })),
   showToast: (t) => {

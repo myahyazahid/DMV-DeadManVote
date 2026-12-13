@@ -23,7 +23,7 @@ export const useCutscene = create<{ active: Active | null }>(() => ({
 }));
 const OPENING_SEEN = "shadowisle.opening.v1";
 export const openingSeen = () => localStorage.getItem(OPENING_SEEN) !== null;
-export const isPlaying = () => useCutscene.getState().active !== null;
+export const isPlaying = () => useCutscene.getState().active !== null || !!useWorld.getState().trip;
 export const shotsOf = (id: CutsceneId): Cutscene["shots"] => CUTSCENES[id].shots;
 const update = (p: Partial<Active>) => {
   const a = useCutscene.getState().active;

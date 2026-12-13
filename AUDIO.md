@@ -6,6 +6,12 @@ Dicek 5 Des 2026 dari halaman aslinya. **Aturan kita: cuma pakai yang gratis dan
 
 **Revisi 13 Des 2026:** tambah 4 efek (lompat, ledakan, kaleng, ketukan) dari Kenney dan rubberduck, CC0. Suara hewan, lonceng, klakson kapal, piano, landasan besi, gemuruh air terjun, nyanyian paus, dan nada penemuan tempat dibuat di kode (`app/src/audio/sound.ts`, osilator), jadi tidak ada lisensi atau AI. Musik mengecil otomatis saat tokoh bicara.
 
+**Narasi lengkap cutscene (13 Des 2026)**
+
+Atas persetujuan pemilik proyek, semua versi game memakai suara sintetis browser untuk membaca teks Inggris di film pembuka, kedatangan di Dusty Hollow, dan cutscene kasus. Suara yang tersedia bergantung pada browser dan perangkat. Sebagian suara browser diproses daring. Hanya teks yang tampil di cutscene yang dibacakan. Musik mengecil selama pembacaan, dan adegan menunggu kalimat selesai kecuali pemain memilih lanjut atau Skip.
+
+Untuk rekaman video submit, pilih **Narration: off** di sebelah Sound dan gunakan narasi manusia asli. Pilihan ini tersimpan di browser. Reaksi manusia juga menjadi cadangan jika pembacaan tidak tersedia.
+
 **Reaksi dialog dan cutscene (13 Des 2026)**
 
 Sapaan dan reaksi memakai satu rekaman manusia utuh per momen. Teks Inggris tetap menampilkan dialog lengkap. Hasil duel dan interogasi menentukan reaksi. Narasi objek bertanda `*` hanya berupa teks. Musik mengecil selama reaksi. Skip atau pindah baris menghentikan suaranya.
@@ -14,7 +20,7 @@ Sapaan dan reaksi memakai satu rekaman manusia utuh per momen. Teks Inggris teta
 
 Legenda: ✅ CC0 (bebas, tanpa kredit) · 🅱️ CC-BY (bebas, **wajib kredit**) · ⚠️ cek lisensinya dulu sebelum dipakai
 
-**Jangan pakai audio buatan AI** (misal generator musik/suara AI) di game maupun di video. Zama tidak menilai video dengan suara AI, jadi lebih aman semua audio buatan manusia dengan lisensi jelas.
+**Jangan pakai audio buatan AI di video submit.** Pengecualian di game hanya berlaku untuk pembacaan teks lewat browser. Zama tidak menilai video dengan suara AI, jadi lebih aman semua audio buatan manusia dengan lisensi jelas.
 
 ---
 

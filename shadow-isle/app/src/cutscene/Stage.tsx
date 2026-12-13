@@ -1,6 +1,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Group, Vector3, type Object3D } from "three";
+import { isNarrating } from "../audio/narration";
 import { footstep } from "../audio/sound";
 import { Static } from "../world/locations";
 import { buildCharacter, type CastId } from "../world/toon/cast";
@@ -119,7 +120,7 @@ export function Stage() {
     sky.group.visible = shot.fx === "fireworks";
     if (sky.group.visible) sky.update(time.elapsedTime);
 
-    if (shot.gate) return;
+    if (shot.gate || isNarrating()) return;
     if (shot.hold ? a.released && c.t > 1.2 : c.t >= seconds) next();
   });
 

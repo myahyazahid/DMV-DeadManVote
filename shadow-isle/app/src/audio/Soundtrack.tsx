@@ -14,7 +14,7 @@ const PLACE: Record<LocationId, { music: Music | null; amb: Ambience }> = {
 };
 
 export function Soundtrack() {
-  const location = useWorld((s) => s.location);
+  const location = useWorld((s) => s.trip?.to ?? s.location);
   const id = useCutscene((s) => s.active?.id);
   const shot = useCutscene((s) => s.active?.shot ?? 0);
   const tense = useGame((s) => s.panel === "duel" || s.panel === "bribe");
@@ -54,8 +54,7 @@ export function Soundtrack() {
       if (s.known.clues.length > p.known.clues.length || (s.known.fundOk !== undefined && p.known.fundOk === undefined)) sfx("stamp");
     });
     const offWorld = useWorld.subscribe((s, p) => {
-      if (s.location !== p.location) sfx("door");
-      else if (s.mapOpen !== p.mapOpen) sfx("page");
+      if (s.mapOpen !== p.mapOpen) sfx("page");
     });
     const onClick = (e: MouseEvent) => {
       if ((e.target as Element | null)?.closest?.("button:not(:disabled)")) sfx("click");

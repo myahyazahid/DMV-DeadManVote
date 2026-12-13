@@ -71,6 +71,25 @@ Duel: 0 Tembak, 1 Menghindar, 2 Isi Peluru. Tembak > Isi Peluru > Menghindar > T
 - Music: "Western" by shalpin, opengameart.org/content/western, CC-BY 3.0 (dipotong dan disamakan volumenya)
 - CC0: "Western Style Song" (DaGameKnower), "Old West Style" (Tozan), "Lasso Lady" (congusbongus), efek dari Kenney, rubberduck, kurt, themightyglider, jasinski, Rango Mango, bashar3a, wolfgang, JaggedStone, eXpl0it3r, bmaczero. Tautan lengkap di `app/src/audio/credits.ts`.
 
+## Perjalanan antarpeta
+
+Tekan **M** atau gunakan **E** di papan peta atau loket. Pilih tujuan untuk berangkat. Memilih tempat saat ini hanya menutup peta. Klik **Skip journey**, Spasi, Enter, atau Esc untuk langsung tiba. Kasus, petunjuk, dan koleksi tetap tersimpan.
+
+| Tujuan | Stasiun | Kendaraan |
+|---|---|---|
+| Dusty Hollow | Dusty Express | Kereta kuda |
+| Old Ruby Mine | Ruby Rail | Gerobak tambang |
+| Willow Valley | Willow Stables | Kuda tunggangan |
+| Foggy Pier | Foggy Ferry | Perahu kayu |
+
+Perjalanan pertama ke setiap tujuan berlangsung sekitar 7,8 detik. Kunjungan berikutnya dan perangkat dengan preferensi pengurangan gerak memakai versi 2,6 detik. Game menyimpan riwayat per tujuan di `shadowisle.trip.v1.*` saat tiba, termasuk jika perjalanan dilewati. Perjalanan berjalan di browser tanpa transaksi.
+
+Posisi loket dan kendaraan ada di `app/src/world/routes.ts`. Model dibuat di `world/toon/transport.ts`, kamera dan animasi di `world/Journey.tsx`. Jalur perjalanan memakai latar tersendiri agar kendaraan tidak melintasi aktivitas pemain di peta.
+
+## Narasi cutscene
+
+**Narration: on** membacakan seluruh teks cutscene dengan suara Inggris dari browser. **Narration: off** mengembalikan reaksi manusia. Pilih ini saat merekam video submit. **Sound: off** mematikan keduanya. Untuk mengulang film pembuka, muat ulang game dan klik **Watch the story**.
+
 ## Kredit reaksi suara
 
 Dialog dan cutscene memakai reaksi manusia singkat. Teks Inggris tetap memuat kalimat lengkap. Bagian hening di tepi rekaman dipangkas, volumenya disamakan, dan klip dikemas sebagai satu MP3. Nada dan kecepatan putar dipertahankan.

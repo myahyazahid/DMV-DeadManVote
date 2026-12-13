@@ -18,7 +18,7 @@ export const useLook = create<{ locked: boolean }>(() => ({ locked: false }));
 const needCursor = () => {
   const w = useWorld.getState();
   const g = useGame.getState();
-  return w.mapOpen || !!g.panel || g.judgeOpen || !!g.error || !!useCutscene.getState().active || !!document.querySelector("dialog[open]");
+  return !!w.trip || w.mapOpen || !!g.panel || g.judgeOpen || !!g.error || !!useCutscene.getState().active || !!document.querySelector("dialog[open]");
 };
 const canvas = () => document.querySelector<HTMLCanvasElement>(".world canvas");
 async function grab() {

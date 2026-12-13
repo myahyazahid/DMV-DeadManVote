@@ -18,6 +18,8 @@ import { Critter, Flock } from "./Critter";
 import { Fx } from "./fx";
 import { Discover, PLACE_TOTAL, PlaceBanner, usePlaces } from "./discover";
 import { Beacon, Minimap } from "./Guide";
+import { Journey, JourneyOverlay, Station } from "./Journey";
+import { routes } from "./routes";
 import { attachKeys } from "./input";
 import { LOCATION_DEFS } from "./locations";
 import { useLook, useMouseLook } from "./look";
@@ -165,6 +167,7 @@ function Town({ at, hidden }: { at: LocationId; hidden: boolean }) {
       {n >= 0 && (
         <>
           <def.Scene />
+          <Station id={at} />
           <Life at={at} upto={n} />
           <Ballots at={at} />
         </>
@@ -188,7 +191,8 @@ export default function World({
 }) {
   const [dpr, setDpr] = useState(() => Math.max(1, Math.min(window.devicePixelRatio, 1.75)));
   const location = useWorld((s) => s.location);
-  const def = LOCATION_DEFS[location];
+  const trip = useWorld((s) => s.trip);
+  const def = LOCATION_DEFS[trip?.to ?? location];
   // selama cutscene, langit dan cahaya mengikuti latar shot yang sedang tampil
   const setId = useCutscene((s) => s.active && timeline(s.active.id)[s.active.shot].set);
   const opening = useCutscene((s) => s.active?.id === "opening");
@@ -203,7 +207,10 @@ export default function World({
     attachKeys();
     const onKey = (e: KeyboardEvent) => {
       if (isPlaying()) return;
-      if (e.code === "KeyM") setMapOpen(!useWorld.getState().mapOpen);
+      const game = useGame.getState();
+      if (e.code === "KeyM" && !e.repeat && !game.busy && !game.panel && !game.judgeOpen) {
+        setMapOpen(!useWorld.getState().mapOpen);
+      }
       if (e.code === "Escape") {
         setMapOpen(false);
         onEscape?.();
@@ -217,7 +224,7 @@ export default function World({
     (i: Interactable) => {
       if (onAction?.(i)) return;
       const a = i.action;
-      if (a.kind === "travel") setMapOpen(true);
+      if (a.kind === "travel" && !useGame.getState().busy) setMapOpen(true);
       else if (a.kind === "do") a.run();
       else if (a.kind === "dig") {
         markDug(a.x, a.y);
@@ -250,15 +257,15 @@ export default function World({
         gl={{ toneMapping: NeutralToneMapping }}
       >
         <color attach="background" args={[env.sky[1]]} />
-        <fog attach="fog" args={[env.sky[1], env.fog[0], env.fog[1]]} />
+        <fog attach="fog" args={[env.sky[1], trip?.to === "pier" ? 6 : env.fog[0], trip?.to === "pier" ? 34 : env.fog[1]]} />
         {/* laptop lemah: turunkan resolusi gambar 3D sedikit demi sedikit selama fps di bawah 55 */}
         <PerformanceMonitor bounds={() => [55, Infinity]} onDecline={() => setDpr((d) => Math.max(0.75, d * 0.87))} />
         <SoftLight power={night ? 0.2 : 0.5} />
         <Sky top={env.sky[0]} bottom={env.sky[1]} night={night} />
         <hemisphereLight args={["#fff4e0", "#c99a6a", env.ambient]} />
-        <Sun color={env.sun} power={env.sunPower} follow={!setId} />
-        {(!setId || opening) && <Town key={location} at={location} hidden={!!setId} />}
-        {setId ? (
+        <Sun color={env.sun} power={env.sunPower} follow={!setId && !trip} />
+        {!trip && (!setId || opening) && <Town key={location} at={location} hidden={!!setId} />}
+        {trip ? <Journey trip={trip} /> : setId ? (
           <Stage />
         ) : (
           <>
@@ -269,12 +276,13 @@ export default function World({
           </>
         )}
       </Canvas>
-      <div hidden={!!setId || scenic}>
+      <div hidden={!!setId || !!trip || scenic}>
         <Hud />
         {hud}
       </div>
       {scenic && !setId && (arriving ? <Arrival /> : <Scenic />)}
-      {!setId && <PlaceBanner />}
+      {!setId && !trip && <PlaceBanner />}
+      {trip && <JourneyOverlay trip={trip} />}
       <Overlay />
       <Soundtrack />
     </div>
@@ -376,6 +384,7 @@ function Hud() {
             {(Object.keys(LOCATIONS) as LocationId[]).map((id) => (
               <button key={id} className={id === location ? "ghost" : ""} onClick={() => travel(id)}>
                 {LOCATIONS[id].name}
+                <span className="route-name">{id === location ? "You are here" : routes[id].ride}</span>
                 <small>{LOCATIONS[id].desc}</small>
               </button>
             ))}

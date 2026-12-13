@@ -1,6 +1,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import { type Group } from "three";
+import { isNarrating } from "../audio/narration";
 import { footstep, sfx, splash } from "../audio/sound";
 import { hasAllBallots, useBallots } from "./ballots";
 import { PlayerCharacter, turn } from "./Character";
@@ -50,7 +51,9 @@ export function Player({ def, onInteract }: { def: LocationDef; onInteract: (i: 
   // reset posisi + kamera tiap pindah lokasi
   useEffect(() => {
     const { yaw } = useWorld.getState();
-    body.current?.position.set(spawn[0], def.land.at(...spawn), spawn[1]);
+    // Setelah cutscene pemain dipasang ulang. Sinkronkan juga posisi yang dipakai saat mengganti topi.
+    Object.assign(playerPos, { x: spawn[0], y: def.land.at(...spawn), z: spawn[1], yaw });
+    body.current?.position.set(playerPos.x, playerPos.y, playerPos.z);
     if (body.current) body.current.rotation.y = yaw;
     const [height, back] = def.view ?? [3.1, 8.6];
     look.yaw = yaw;
@@ -188,7 +191,7 @@ export function Player({ def, onInteract }: { def: LocationDef; onInteract: (i: 
       camera.position.y += far * far * 24 + far * 3;
       camera.position.z += far * 46;
       camera.lookAt(p.x, a.eye + far * 1.5, p.z - far * 6);
-      if (flight.current >= 1 || !w.scenic) {
+      if ((flight.current >= 1 && !isNarrating()) || !w.scenic) {
         flight.current = 0;
         useWorld.setState({ arriving: false, scenic: false });
       }

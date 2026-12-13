@@ -127,7 +127,7 @@ pre { background: #3a2318; color: #ffeccb; padding: 12px; border-radius: 12px; m
 .cut-line { position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); width: min(720px, calc(100% - 32px)); display: flex; gap: 16px; align-items: center; background: var(--paper); border-radius: 18px; padding: 14px 20px; box-shadow: 0 8px 26px #1d100a59; }
 .cut-line strong { font-size: 14px; color: var(--accent); }
 .cut-line p { margin: 0; font-size: 18px; line-height: 1.45; text-wrap: pretty; }
-.cut-line .ghosted { color: transparent; }
+.cut-line .ghosted { color: transparent; text-shadow: none; }
 .cut-line.narrator { background: none; box-shadow: none; justify-content: center; text-align: center; color: #fff; text-shadow: 0 1px 3px #1d100a, 0 0 14px #1d100a, 0 0 22px #1d100a; }
 .cut-line.narrator p { font: 700 21px/1.4 Georgia, "Times New Roman", serif; }
 .cut-big { position: absolute; left: 0; right: 0; top: 13%; text-align: center; color: var(--gold); font: 700 clamp(64px, 11vw, 132px)/1 Georgia, "Times New Roman", serif; text-shadow: 0 5px 0 #7a2a1c, 0 10px 26px #1d100a80; animation: pop .35s cubic-bezier(.2, .8, .3, 1); }
@@ -166,3 +166,12 @@ pre { background: #3a2318; color: #ffeccb; padding: 12px; border-radius: 12px; m
 }
 @media (hover: none) and (pointer: coarse) { .hud-top span { display: none; } .hud-top .need-keyboard { display: block; } }
 @media (prefers-reduced-motion: reduce) { .cut-bar, .cut-big, .cut-title, .cut-flash, .place-banner { animation: none; } .spinner { animation-duration: 3s; } }
+
+.map-card .route-name { float: right; margin: 2px 0 0 14px; font: 700 12px Georgia, serif; text-transform: uppercase; letter-spacing: 1px; }
+.journey { cursor: default; pointer-events: auto; background: linear-gradient(transparent 60%, #21100788 91%); }
+.journey-title { position: absolute; left: 6%; bottom: 14%; display: grid; gap: 4px; color: #fff4d7; text-shadow: 0 2px 6px #261108; animation: station-title .45s ease-out; }
+.journey-title small { text-transform: uppercase; font: bold 13px Georgia, serif; letter-spacing: 4px; }
+.journey-title strong { font: 900 clamp(24px, 3.4vw, 52px)/1.1 Georgia, serif; }
+.journey-title i { font: italic 17px Georgia, serif; }
+@keyframes station-title { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .journey-title { animation: none; } }
