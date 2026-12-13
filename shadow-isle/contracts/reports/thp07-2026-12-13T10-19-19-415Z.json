@@ -1,0 +1,186 @@
+{
+  "network": "sepolia",
+  "contract": "0xD133c0dd952DA89e61C5aDc318B9129484E6e817",
+  "player": "0xa674e0E8401e6a8806C3e4b05956153cbdA7173A",
+  "gasPriceWei": "13",
+  "totalGas": "26828014",
+  "totalSec": 477.15043029999987,
+  "rows": [
+    {
+      "step": "startCase",
+      "tx": "0xe96f6e1b6d26bf23b7d86e6254f5cbbfd74fec1275528852fbc49fe179627ecb",
+      "gas": "2259396",
+      "txSec": 3.8254400000000004,
+      "decSec": 0.000004699999998081239,
+      "note": ""
+    },
+    {
+      "step": "dig(1,1)",
+      "tx": "0x292b03f555ab7ed2f69164d4046f4e12c776eceb7f338f68668c311d4847f717",
+      "gas": "1914173",
+      "txSec": 22.9223719,
+      "decSec": 10.2722135,
+      "note": "petunjuk panas, bukti 0"
+    },
+    {
+      "step": "dig(4,1)",
+      "tx": "0x16dbc1f089df45a8ec2298333add4e96013da3d720d57cc10524191a71636a69",
+      "gas": "1820257",
+      "txSec": 13.474217000000003,
+      "decSec": 10.150445399999995,
+      "note": "petunjuk hangat, bukti 0"
+    },
+    {
+      "step": "dig(1,4)",
+      "tx": "0xe1087f5fc3851d46d0faf904d7697ddc0cdca6b9443a8827b68f175e7ff34e80",
+      "gas": "1820257",
+      "txSec": 14.62074100000001,
+      "decSec": 7.734347400000004,
+      "note": "petunjuk panas, bukti 0"
+    },
+    {
+      "step": "dig(4,4)",
+      "tx": "0xaf73eb1cbf87def8f7348943067097ca07c55581341d30171ae548a53329dfeb",
+      "gas": "1820257",
+      "txSec": 3.8082291000000055,
+      "decSec": 10.029052500000006,
+      "note": "petunjuk hangat, bukti 0"
+    },
+    {
+      "step": "dig(2,2)",
+      "tx": "0x41fa7369d3a5695a227c8cf5835a59761bb6e20b4547b6053051d28e19d91a93",
+      "gas": "1820257",
+      "txSec": 25.70251779999998,
+      "decSec": 10.008675600000032,
+      "note": "petunjuk KETEMU, bukti 1"
+    },
+    {
+      "step": "dig(3,3)",
+      "tx": "0x7e84f16ca3284778d9f616f858b167a450a39237c2d48c2b3c0b755f8b66c86c",
+      "gas": "1820257",
+      "txSec": 14.180583100000007,
+      "decSec": 9.488558499999982,
+      "note": "petunjuk hangat, bukti 1"
+    },
+    {
+      "step": "duelMove #1",
+      "tx": "0x4f81db72db36676c9d77f85c0a410dcb72668209d9ce202bed8f4965173cdd20",
+      "gas": "1009824",
+      "txSec": 39.62628959999998,
+      "decSec": 6.2960178000000155,
+      "note": "hasil menang"
+    },
+    {
+      "step": "duelMove #2",
+      "tx": "0x62df8c94b7fd0d51df1aa6b5acc14ca349c34ab01515794cf78a1470a02420b6",
+      "gas": "913880",
+      "txSec": 28.734622700000017,
+      "decSec": 4.03076329999999,
+      "note": "hasil menang"
+    },
+    {
+      "step": "duelMove #3",
+      "tx": "0xbda60b610dc13b84721af66dcfb2bbb94c3932d9de22d75a8240f894c43941e0",
+      "gas": "1616689",
+      "txSec": 33.2487223,
+      "decSec": 6.481430900000021,
+      "note": "hasil seri"
+    },
+    {
+      "step": "nightDeposit #1",
+      "tx": "0xc1d634182ed6dd8590b02c8ce85a07a1ba6f4a93e543899282830f630d7e275b",
+      "gas": "824847",
+      "txSec": 5.3363284000000135,
+      "decSec": 0.0000020999999605919584,
+      "note": ""
+    },
+    {
+      "step": "interrogate(0)",
+      "tx": "0xa7abd02094b87a8b5f5a8753d400c67afd08ff077d2efe21ed8e1a966d20c915",
+      "gas": "489574",
+      "txSec": 23.213766100000043,
+      "decSec": 4.315831199999991,
+      "note": "tenang"
+    },
+    {
+      "step": "nightDeposit #2",
+      "tx": "0xcb7d43c50f5635f543035ee48648c4892218021cb0a4ded50a19d133ac249e07",
+      "gas": "824851",
+      "txSec": 19.514469200000008,
+      "decSec": 0.000001499999996212864,
+      "note": ""
+    },
+    {
+      "step": "interrogate(1)",
+      "tx": "0xc7423500ab931c1e16c60c68b6c307774caca9569439bd6335b8d85dc7b8657d",
+      "gas": "391666",
+      "txSec": 12.594477700000027,
+      "decSec": 4.148873999999978,
+      "note": "tenang"
+    },
+    {
+      "step": "nightDeposit #3",
+      "tx": "0xbdf015d8b380eb38d5142a2b5d0f258faeec1e31a3562cdca45a7376f3127675",
+      "gas": "824851",
+      "txSec": 7.898750600000028,
+      "decSec": 0.0000012999998943996616,
+      "note": ""
+    },
+    {
+      "step": "interrogate(2)",
+      "tx": "0xfd871891a4fd92b9bc1134b4ecafca7e3197774eb5913ecadc38ecc1cac78268",
+      "gas": "391666",
+      "txSec": 11.554296099999988,
+      "decSec": 6.644738399999994,
+      "note": "gelisah"
+    },
+    {
+      "step": "announceFund",
+      "tx": "0x4b663a26e618e599e00687f8b6e2dfc4f197deb5e1d8d48ddf8d24308daa9fa2",
+      "gas": "435449",
+      "txSec": 4.211375800000042,
+      "decSec": 3.755385599999954,
+      "note": "dana cukup? true"
+    },
+    {
+      "step": "accuse(2)",
+      "tx": "0xefc8f16ae86e21e949c3ae3808e704a7e64c2dff9da931fbe4008d062423a168",
+      "gas": "721834",
+      "txSec": 20.89969880000001,
+      "decSec": 8.006300399999986,
+      "note": "benar? true, bukti 4"
+    },
+    {
+      "step": "acceptBribe",
+      "tx": "0x944f30190e6ef8b730bac5ce28c386f6cb65b37099d2114cef3754f50b8bf583",
+      "gas": "1068790",
+      "txSec": 5.147886900000003,
+      "decSec": 4.060810299999957,
+      "note": "GOLD 50"
+    },
+    {
+      "step": "castVote(Maize)",
+      "tx": "0xdab80b6e51f6eae544e41190beb36bae89ae03e2890a963fcfc8db3e7f55e7be",
+      "gas": "2183482",
+      "txSec": 31.11796079999999,
+      "decSec": 6.44526860000002,
+      "note": "Maize 15 – Fatwell 6"
+    },
+    {
+      "step": "recordElection",
+      "tx": "0xf9af0a232c3b1f6ad4f6762ef9ce414bea462c487357e0c4881fd6a8aa47778d",
+      "gas": "371702",
+      "txSec": 5.584907399999963,
+      "decSec": 0.0000018000000068241206,
+      "note": ""
+    },
+    {
+      "step": "revealCase",
+      "tx": "0x3ae6d46354f0c56b4a993af9ce4051e956161e35aa7a6d65d924a7e062f2279c",
+      "gas": "1484055",
+      "txSec": 11.672831799999983,
+      "decSec": 6.391221400000006,
+      "note": "bukti di (2,2) (1,5) (2,5), Orang Dalam #2"
+    }
+  ]
+}

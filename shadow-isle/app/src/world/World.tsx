@@ -25,7 +25,9 @@ import { Journey, JourneyOverlay, Station, TravelFade } from "./Journey";
 import { routes } from "./routes";
 import { attachKeys } from "./input";
 import { LOCATION_DEFS } from "./locations";
-import { useLook, useMouseLook } from "./look";
+import { HudFrame, MenuButton } from "../menu/MenuButton";
+import { useHud } from "../menu/hud";
+import { useMouseLook } from "./look";
 import { Player } from "./Player";
 import { Portrait } from "./portrait";
 import { LOCATIONS, useWorld, type Interactable, type LocationId } from "./store";
@@ -141,6 +143,8 @@ export default function World({
   /** HUD tambahan (status kasus, panel) */
   hud?: React.ReactNode;
 }) {
+  const paused = useGame(s => s.panel === "pause");
+  const immersive = useHud(s => s.immersive);
   const [dpr, setDpr] = useState(() => Math.max(1, Math.min(window.devicePixelRatio, 1.75)));
   const location = useWorld((s) => s.location);
   useDoors();
@@ -176,10 +180,12 @@ export default function World({
     const onKey = (e: KeyboardEvent) => {
       if (isPlaying()) return;
       const game = useGame.getState();
-      if (e.code === "KeyM" && !e.repeat && !game.busy && !game.panel && !game.judgeOpen) {
+      if (game.panel === "pause") return;
+      if (e.code === "KeyM" && !useWorld.getState().talk && !e.repeat && !game.busy && !game.panel && !game.judgeOpen) {
         setMapOpen(!useWorld.getState().mapOpen);
       }
       if (e.code === "Escape") {
+        game.setJudge(false);
         setMapOpen(false);
         onEscape?.();
       }
@@ -236,6 +242,7 @@ export default function World({
       onClick={(e) => e.detail > 0 && (document.activeElement?.closest(".world button") as HTMLElement | null)?.blur()}
     >
       <Canvas
+        frameloop={paused ? "demand" : "always"}
         shadows="percentage"
         camera={{ fov: 45, near: 0.1, far: 320, position: [0, 4.4, 14] }}
         dpr={Math.min(dpr,lite?.85:quality==="Medium"?1.2:1.75)}
@@ -254,7 +261,7 @@ export default function World({
           <Stage />
         ) : (
           <>
-            <Beacon />
+            {!immersive && <Beacon />}
             <Discover at={location} />
             <Fx />
             <Player def={def} onInteract={interact} />
@@ -271,11 +278,14 @@ export default function World({
       </Canvas>
       <div ref={fade} className="travel-fade" />
       <div className="play-hud" hidden={!!setId || !!trip || scenic}>
-        <Hud />
-        {hud}
+        <HudFrame>
+          {!setId && !trip && !scenic && <MenuButton time={lightTime}/>}
+          <Hud />
+          {hud}
+          {!setId && !trip && !scenic && <PlaceBanner />}
+        </HudFrame>
       </div>
       {scenic && !setId && (arriving ? <Arrival /> : <Scenic />)}
-      {!setId && !trip && <PlaceBanner />}
       {trip && <JourneyOverlay trip={trip} skip={skip} overlay={overlay} />}
       <Overlay />
       <Soundtrack />
@@ -332,48 +342,18 @@ function Hud() {
   const toast = useWorld((s) => s.toast);
   const mapOpen = useWorld((s) => s.mapOpen);
   const talk = useWorld((s) => s.talk);
-  const locked = useLook((s) => s.locked);
   const found = useBallots((s) => s.found.length);
   const places = usePlaces((s) => s.found.length);
   const { travel, setMapOpen } = useWorld.getState();
   return (
     <>
-      <div className="hud-top">
-        <strong>{LOCATIONS[location].name}</strong>
-        <div className="keys">
-          <span>
-            <kbd>WASD</kbd> walk
-          </span>
-          <span>
-            <kbd>Mouse</kbd> turn
-          </span>
-          <span>
-            <kbd>Space</kbd> jump
-          </span>
-          <span>
-            <kbd>Shift</kbd> run
-          </span>
-          <span>
-            <kbd>E</kbd> or click: use
-          </span>
-          <span>
-            <kbd>M</kbd> map
-          </span>
-        </div>
-        <span>
-          Burned ballots found: {found} of {BALLOT_TOTAL}
-        </span>
-        <span>
-          Places discovered: {places} of {PLACE_TOTAL}
-        </span>
-        <span className="need-keyboard">This game needs a keyboard. Open it on a laptop or PC.</span>
-      </div>
-      <Minimap />
-      {!talk && !mapOpen && (
-        <div className={`hud-look${locked ? " on" : ""}`}>{locked ? "Q opens menu | Esc frees the cursor" : "Click to look around | Q for menu"}</div>
-      )}
+      <button className="compass chrome" aria-label="Open world map (M)" title="World map (M)" onClick={() => setMapOpen(true)}>
+        <Minimap />
+        <b>N</b>
+        <span>{LOCATIONS[location].name}</span>
+      </button>
       {nearby && !mapOpen && !talk && !(nearby.id === "dog" && hideDogHint) && (
-        <div className="hud-prompt">
+        <div className="hud-prompt" key={nearby.id}>
           <kbd>E</kbd> {nearby.label} {hasRoom(nearby.id)&&<><kbd>I</kbd> Inside</>}
         </div>
       )}
@@ -383,6 +363,7 @@ function Hud() {
         <div className="hud-map" onClick={() => setMapOpen(false)}>
           <div className="map-card" onClick={(e) => e.stopPropagation()}>
             <h2>Map of Shadow Isle</h2>
+            <p>Burned ballots {found}/{BALLOT_TOTAL} | Places discovered {places}/{PLACE_TOTAL}</p>
             <small>H · Call, mount or dismount Clover. B · Feed on foot.</small>
             <small>G · Street events. I · Interiors. N · Journal and collection.</small>
             <small>P · Photo mode / back. O · Save photo during orbit.</small>

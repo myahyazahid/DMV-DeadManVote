@@ -1,3 +1,4 @@
+import { useHud } from "../menu/hud";
 import { useEffect, useMemo } from "react";
 import { CanvasTexture, SRGBColorSpace } from "three";
 import type { P3 } from "./toon/geo";
@@ -27,9 +28,10 @@ export function Label({ p, text }: { p: P3; text: string }) {
     return { tex: t, aspect: c.width / c.height };
   }, [text]);
   useEffect(() => () => tex.dispose(), [tex]);
-  const h = 0.36;
+  const hidden = useHud(s => s.immersive);
+  const h = 0.32;
   return (
-    <sprite position={p} scale={[h * aspect, h, 1]}>
+    <sprite visible={!hidden} position={p} scale={[h * aspect, h, 1]}>
       <spriteMaterial map={tex} depthWrite={false} fog={false} toneMapped={false} />
     </sprite>
   );

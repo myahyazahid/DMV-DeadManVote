@@ -1,11 +1,8 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import CasePage from "./pages/CasePage";
 import PipaPage from "./pages/PipaPage";
 import WorldPage from "./pages/WorldPage";
 import { SessionProvider } from "./pages/SessionContext";
-
-// howler hanya dibutuhkan halaman dunia
-const Extras = lazy(() => import("./audio/Extras"));
 
 type Page = "world" | "case" | "pipa";
 const PAGES: Record<Page, string> = { world: "Game", case: "Case test", pipa: "FHE pipeline test" };
@@ -25,13 +22,8 @@ export default function App() {
   return (
     <SessionProvider>
       <main className={page === "world" ? "wide" : ""}>
-        <header>
+        {page !== "world" && <header>
           <h1>DMV: Dead Men Vote</h1>
-          {page === "world" ? (
-            <Suspense fallback={null}>
-              <Extras />
-            </Suspense>
-          ) : (
             <nav>
               {(Object.keys(PAGES) as Page[]).map((p) => (
                 <button key={p} className={page === p ? "" : "ghost"} onClick={() => (location.hash = p)}>
@@ -39,8 +31,7 @@ export default function App() {
                 </button>
               ))}
             </nav>
-          )}
-        </header>
+        </header>}
         {page === "world" ? <WorldPage /> : page === "case" ? <CasePage /> : <PipaPage />}
       </main>
     </SessionProvider>

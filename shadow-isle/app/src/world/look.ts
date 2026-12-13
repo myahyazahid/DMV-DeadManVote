@@ -41,9 +41,9 @@ export function useMouseLook(onClick: () => void) {
     };
     const onDown = (e: MouseEvent) => {
       if (useLook.getState().locked) return onClick();
-      if (e.target !== canvas()) return;
+      if (e.target !== canvas() || needCursor()) return;
       dragging = true;
-      if (!needCursor()) void grab();
+      void grab();
     };
     const onUp = () => void (dragging = false);
     const onMove = (e: MouseEvent) => {
@@ -51,7 +51,7 @@ export function useMouseLook(onClick: () => void) {
       if ((dragging || useLook.getState().locked) && Math.abs(e.movementX) < 400) turnBy(e.movementX, e.movementY);
     };
     const onWheel = (e: WheelEvent) => {
-      if (e.target !== canvas()) return;
+      if (e.target !== canvas() || needCursor()) return;
       e.preventDefault();
       look.dist = Math.min(15, Math.max(3.2, look.dist * Math.exp(e.deltaY * 0.0011)));
     };

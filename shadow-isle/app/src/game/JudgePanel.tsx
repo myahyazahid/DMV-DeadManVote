@@ -1,3 +1,4 @@
+import { useWorld } from "../world/store";
 import { useEffect } from "react";
 import { zeroHash, type Hex } from "viem";
 import { EXPLORER } from "../config";
@@ -134,7 +135,7 @@ export function JudgePanel() {
   const { judgeOpen, setJudge, cs, known, file, evidence, api, lastTx } = useGame();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (useGame.getState().panel || e.code !== "KeyJ" || e.repeat || isPlaying()) return;
+      if (useWorld.getState().mapOpen || useWorld.getState().talk || useWorld.getState().scenic || useGame.getState().busy || useGame.getState().panel || e.code !== "KeyJ" || e.repeat || isPlaying()) return;
       if ((e.target as HTMLElement)?.closest?.("input,textarea")) return;
       setJudge(!useGame.getState().judgeOpen);
     };

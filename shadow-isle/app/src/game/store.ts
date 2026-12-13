@@ -9,7 +9,7 @@ import { useWorld } from "../world/store";
 import { HINTS, MAX_DIGS, NPC_NAMES, Phase, type CaseFile, type CaseState, type GameApi, type TxInfo } from "./types";
 import { runChecks, type Check } from "./verify";
 
-export type Panel = "room" | "book" | "duel" | "lab" | "bribe" | "vote" | "file" | null;
+export type Panel = "pause" | "room" | "book" | "duel" | "lab" | "bribe" | "vote" | "file" | null;
 
 /** Hal yang hanya diketahui pemain (hasil dekripsi). Disimpan di localStorage supaya selamat dari refresh. */
 export type Known = {

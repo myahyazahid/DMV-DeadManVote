@@ -1,4 +1,3 @@
-import { MenuButton } from "../menu/MenuButton";
 import { useRef } from "react";
 import { canNarrate, toggleNarration, useNarration } from "./narration";
 import { CREDITS } from "./credits";
@@ -12,7 +11,6 @@ export default function Extras({ creditsOnly = false }: { creditsOnly?: boolean 
   return (
     <div className="extras">
       {!creditsOnly && <>
-      <MenuButton/>
       <button
         className="ghost"
         aria-pressed={on}

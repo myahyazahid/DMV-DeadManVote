@@ -11,7 +11,7 @@ import { changeMode, DEMO, deployed, pendingStart } from "./mode";
 import { preferences } from "./preferences";
 import "./title.css";
 
-function Settings() {
+export function Settings() {
   const prefs = preferences();
   const quality = useLightMode(s => s.quality);
   const sound = useSound(s => s.on);
@@ -32,6 +32,12 @@ function Settings() {
           step={0.05} value={prefs[key]} onChange={e => preferences.setState({ [key]: e.target.valueAsNumber })}/>
         <output>{Math.round(prefs[key] * 100)}%</output>
       </label>)}
+    {(["scale","opacity"] as const).map(key => <label key={key}>
+      {key === "scale" ? "HUD size" : "HUD opacity"}
+      <input type="range" min={key === "scale" ? .75 : .5} max={key === "scale" ? 1.3 : 1}
+        step={.01} value={prefs[key]} onChange={e => preferences.setState({[key]:e.target.valueAsNumber})}/>
+      <output>{Math.round(prefs[key]*100)}%</output>
+    </label>)}
     <label>Graphics<select value={quality} onChange={e => chooseQuality(presets[e.target.selectedIndex])}>
       {presets.map(q => <option key={q}>{q}</option>)}
     </select></label>
@@ -43,14 +49,15 @@ function Settings() {
   </>;
 }
 
-function Guide() {
+export function Guide() {
   return <>
     <p>As Kotak, follow the trail of a stolen ballot box. Start at Old Ruby Mine and find three pieces of evidence.</p>
     <dl>
       <dt>W A S D</dt><dd>Move. Hold Shift to run.</dd>
       <dt>Mouse</dt><dd>Look around. Click to capture the cursor.</dd>
       <dt>E</dt><dd>Talk, inspect or dig</dd>
-      <dt>Q</dt><dd>Main menu. Esc releases the mouse.</dd>
+      <dt>Q</dt><dd>Pause and menus. Esc releases the mouse.</dd>
+      <dt>Z</dt><dd>Toggle immersive mode</dd>
       <dt>M</dt><dd>Open the travel map</dd>
       <dt>N / V</dt><dd>Notes / detective lens</dd>
       <dt>Space</dt><dd>Advance the story. Hold to skip.</dd>

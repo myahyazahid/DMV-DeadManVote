@@ -1,3 +1,4 @@
+import { Tracker, Tools } from "../menu/CaseTools";
 import {foundTone} from "../audio/sound";
 import {play} from "../cutscene/store";
 import { useEffect,useRef } from "react";
@@ -12,7 +13,7 @@ import { MAX_DIGS, Phase } from "./types";
 
 /** HUD kasus di atas dunia 3D: tujuan, bukti, tombol Mulai Kasus, status transaksi, panel bab. */
 export function GameHud({ onStart, canStart, note }: { onStart: () => void; canStart: boolean; note?: string }) {
-  const { api, cs, evidence, busy, lastTx, known, setPanel, file, reveal, judgeOpen, setJudge, error, retry, dismissError } = useGame();
+  const { api, cs, evidence, busy, lastTx, known, setPanel, file, reveal, error, retry, dismissError } = useGame();
 
   const lens=book(s=>s.lens);
   const nearby=useWorld(s=>s.nearby?.id);
@@ -48,8 +49,9 @@ export function GameHud({ onStart, canStart, note }: { onStart: () => void; canS
   },[phase]);
   return (
     <>
-      <div className="hud-case">
-        {api?.kind === "demo" && <div className="badge-demo">LOCAL SIMULATION · no FHE, nothing on-chain</div>}
+      <Tools />
+      {lens && <div className="lens-hint chrome">{nearby?.startsWith("npc-") && cs?.phase===Phase.Nights && cs.nightsDone>0 ? "T - Follow this suspect" : "Lens active"}</div>}
+      <Tracker>
         <div className="objective">{objective(cs)}</div>
         {cs && phase !== Phase.None && (
           <div className="stats">
@@ -57,10 +59,7 @@ export function GameHud({ onStart, canStart, note }: { onStart: () => void; canS
             {known.gold && ` · GOLD ${known.gold}`}
           </div>
         )}
-        {lens&&<p className="handle">{nearby?.startsWith("npc-") && cs?.phase===Phase.Nights &&cs.nightsDone>0?"T · Follow this suspect":"Detective mode · Violet rings mark leads"}</p>}
         <div className="row">
-          <button className="ghost" disabled={!!busy} onClick={()=>setPanel("book")}>Notes (N)</button>
-          <button className="ghost" aria-pressed={lens} disabled={!!busy} onClick={()=>book.setState({lens:!lens,tail:null})}>Lens (V)</button>
           {(phase === Phase.None || phase === Phase.Revealed) && (
             <button disabled={!!busy || !canStart} onClick={onStart}>
               {phase === Phase.None ? "Start Case" : "New case"}
@@ -72,11 +71,6 @@ export function GameHud({ onStart, canStart, note }: { onStart: () => void; canS
               Case File
             </button>
           )}
-          {cs && phase !== Phase.None && (
-            <button className="ghost" aria-pressed={judgeOpen} onClick={() => setJudge(!judgeOpen)}>
-              Judge&apos;s Eye (J)
-            </button>
-          )}
         </div>
         {note && <div className="handle">{note}</div>}
         {lastTx && api?.kind === "chain" && lastTx.seconds > 0 && (
@@ -84,7 +78,7 @@ export function GameHud({ onStart, canStart, note }: { onStart: () => void; canS
             Last transaction · {lastTx.seconds.toFixed(1)} s
           </a>
         )}
-      </div>
+      </Tracker>
       {busy && (
         <div className={`hud-busy${digging ? " low" : ""}`} role="status">
           <div className="spinner" />

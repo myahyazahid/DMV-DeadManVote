@@ -68,7 +68,7 @@ export function Beacon() {
   );
 }
 
-const W = 190;
+const W = 140;
 const H = 140;
 const K = 2.6; // piksel per meter
 /** Peta kecil di sekitar pemain: bangunan, air, jalan, tokoh (titik putih), hewan (titik cokelat), tujuan (kuning), dan tempat yang belum ditemukan (?). */
@@ -100,12 +100,13 @@ export function Minimap() {
     /** Titik di luar peta kecil digeser ke tepinya, jadi arahnya tetap terlihat. */
     const edge = (x: number, z: number): [number, number] => {
       const [dx, dz] = [X(x) - W / 2, Z(z) - H / 2];
-      const k = Math.min(1, (W / 2 - 11) / Math.abs(dx || 1), (H / 2 - 11) / Math.abs(dz || 1));
+      const k = Math.min(1, (W / 2 - 11) / (Math.hypot(dx, dz) || 1));
       return [W / 2 + dx * k, H / 2 + dz * k];
     };
     const people = new Set(def.people.map((p) => p.id));
     const pets = new Set(def.pets.map((p) => p.id));
     const draw = () => {
+      if (document.hidden || !cv.offsetWidth || useGame.getState().panel) return;
       c.setTransform(r, 0, 0, r, 0, 0);
       c.clearRect(0, 0, W, H);
       if (sea) {
@@ -158,10 +159,10 @@ export function Minimap() {
       c.restore();
     };
     draw();
-    const id = setInterval(draw, 60);
+    const id = setInterval(draw, 90);
     return () => clearInterval(id);
   }, [def, goal, here, found, places, base]);
-  return <canvas ref={canvas} className={`minimap ${here}`} style={{ width: W, height: H }} aria-label="Small map of this place" role="img" />;
+  return <canvas ref={canvas} className={`minimap ${here}`} aria-label="Small map of this place" role="img" />;
 }
 /** Bagian peta yang tidak berubah, digambar sekali dengan kerapatan dua kali. */
 function drawBase(def: LocationDef) {

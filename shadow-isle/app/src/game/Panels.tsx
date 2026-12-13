@@ -22,7 +22,7 @@ function Head({ who, children }: { who: CastId; children: ReactNode }) {
 export function GamePanels() {
   const panel = useGame((s) => s.panel);
   const setPanel = useGame((s) => s.setPanel);
-  if (!panel) return null;
+  if (!panel || panel === "pause") return null;
   return (
     <div className="hud-map" onClick={() => setPanel(null)}>
       <div className="map-card game-card" onClick={(e) => e.stopPropagation()}>
