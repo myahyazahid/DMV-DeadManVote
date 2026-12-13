@@ -16,7 +16,7 @@ const of = (at: LocationId, id: string): Goal => {
   const i = LOCATION_DEFS[at].interactables.find((q) => q.id === id)!;
   return { at, x: i.x, z: i.z };
 };
-/** Tujuan bab saat ini. Di tempat lain, tujuannya papan penunjuk jalan terdekat. */
+/** Tujuan bab saat ini. Di tempat lain, tujuannya loket perjalanan. */
 function useGoal(): Goal | null {
   const cs = useGame((s) => s.cs);
   const evidence = useGame((s) => s.evidence);
@@ -40,7 +40,7 @@ function useGoal(): Goal | null {
       default:
         return null;
     }
-    return g.at === here ? g : of(here, "sign");
+    return g.at === here ? g : of(here, "station");
   }, [cs, evidence, declined, here]);
 }
 

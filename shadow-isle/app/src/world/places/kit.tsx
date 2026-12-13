@@ -50,7 +50,6 @@ export const doIt = (id: string, label: string, x: number, z: number, run: () =>
 export const read = (id: string, label: string, x: number, z: number, lines: string[], radius = 1.8): Interactable => ({
   id, label, x, z, radius, action: { kind: "talk", name: label, lines: lines.map((l) => `*${l}`) },
 });
-export const sign = (x: number, z: number): Interactable => ({ id: "sign", label: "Open the map", x, z, radius: 1.8, action: { kind: "travel" } });
 
 export const spot = (x: number, z: number, w = 0.8, d = w, h?: number): Collider => ({ x, z, w, d, h });
 /** Penghalang untuk sederet batu/pohon/kaktus: [x, z, ukuran]. */

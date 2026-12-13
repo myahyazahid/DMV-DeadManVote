@@ -10,7 +10,7 @@ import type { Collider } from "../store";
 import { G, M, bake, flat, lathe, noCast, box, cylinder } from "../toon/geo";
 import * as P from "../toon/props";
 import * as B from "../toon/things";
-import { doIt, Flame, Moving, read, sign, solids, spot, Static, toast } from "./kit";
+import { doIt, Flame, Moving, read, solids, spot, Static, toast } from "./kit";
 import { onDock, PIER_BUTTES, PIER_LAND, pierWild, shore } from "./wild-pier";
 import { buttes, explore } from "./wild-kit";
 
@@ -50,7 +50,6 @@ export function buildPier(g: T.Group) {
 function buildVillage(g: T.Group) {
   P.path(g, [[0, 1], [0, -6], [0, -18.5]], 2.6, "#dcb987", 0.014);
   P.path(g, [[-26, -7], [-10, -5], [0, -5.4], [12, -5], [27, -11]], 2.2, "#dcb987", 0.016);
-  P.signpost(g, 3.4, -5.6);
   P.signBoard(G(g, [0, 0, -1.72], [0, PI, 0]), "WELCOME TO FOGGY PIER", 6.4, [0, 3.5, 0], { ink: "#fff3d6", bg: "#2f5a6b", edge: "#1c3a48" });
   B.lighthouse(g, -22.5, -7.5);
   P.building(g, { x: 14.5, z: -13.4, w: 5.4, d: 4.4, h: 3.4, wall: "#8fb3bd", trim: "#fff6e6", door: "#cf4636", name: "BAIT & TACKLE", top: "step", awning: ["#2f5a6b", "#fff3dc"] });
@@ -83,7 +82,6 @@ const colliders: Collider[] = [
   spot(-3.3, -1.6, 0.3), spot(3.3, -1.6, 0.3), spot(-2.2, 0.7, 0.35), spot(2.2, 0.7, 0.35),
   spot(-3.4, 0, 0.88, 0.88, 0.9), spot(-3.5, 0.05, 0.6, 0.6, 1.5), spot(-4.3, -0.4, 0.75, 0.75, 0.75), spot(-5.1, 0.3, 0.88, 0.88, 0.9),
   spot(3.5, 0.2, 0.75, 0.75, 0.9), spot(4.3, -0.3, 0.65, 0.65, 0.76),
-  spot(3.4, -5.6, 0.4),
   spot(-22.5, -7.5, 3.3), // mercusuar
   spot(14.5, -13.4, 5.4, 4.4), spot(-9, -14.4, 5.4, 4.4),
   spot(8.6, -7.6, 2.5, 0.4), spot(11.6, -1.8, 2.4, 0.7),
@@ -191,7 +189,6 @@ export const pier = explore({
     { kind: "flyingGull", n: 3, x: -20, z: -4, y: 13, r: 8, speed: 0.35 },
   ],
   interactables: [
-    sign(3.4, -5.6),
     doIt("fish", "Cast a fishing line", 0.6, 9.4, fish, 1.9),
     doIt("foghorn", "Sound the foghorn", -20.9, -5.4, () => {
       pulse("beam");
@@ -218,7 +215,7 @@ export const pier = explore({
       <Static id="pier" build={buildPier} />
       <Static id="pier-village" build={buildVillage} />
       <Waves />
-      <Moving make={B.ship} at={[6.4, 0, 14]} move={(o, t) => ((o.position.y = Math.sin(t * 0.8) * 0.12), (o.rotation.z = Math.sin(t * 0.6) * 0.03))} />
+      <Moving make={B.ship} at={[10.8, 0, 15.5]} move={(o, t) => ((o.position.y = Math.sin(t * 0.8) * 0.12), (o.rotation.z = Math.sin(t * 0.6) * 0.03))} />
       <Moving make={redBoat} at={[-2.6, -0.36, 7]} move={bob(0.3)} />
       <Moving make={blueBoat} at={[-7.4, -0.36, 5.4]} move={bob(1.7)} />
       <Moving make={beam} at={[-22.5, 10.4, -7.5]} move={(o, _, dt) => (o.rotation.y += dt * (0.5 + 2.5 * Math.max(0, 1 - since("beam") / 4)))} />

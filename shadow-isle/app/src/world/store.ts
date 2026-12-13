@@ -97,7 +97,7 @@ export const useWorld = create<WorldState>((set) => ({
     if (s.trip !== trip) return s;
     const { to } = trip;
     markArrival(to);
-    const yaw = LOCATIONS[to].yaw + ({ dusty: -.2, mine: .34, valley: -.38, pier: .28 })[to];
+    const yaw = Math.PI;
     return { trip: null, location: to, spawn: [...routes[to].arrival], yaw };
   }),
   setMapOpen: (open) => set({ mapOpen: open }),

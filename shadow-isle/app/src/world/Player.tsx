@@ -1,5 +1,5 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { type Group } from "three";
 import { isNarrating } from "../audio/narration";
 import { footstep, sfx, splash } from "../audio/sound";
@@ -19,7 +19,7 @@ const JUMP = 6.4; // kecepatan awal lompatan: sekitar 1,35 m tingginya
 const GRAVITY = 15;
 const DIG_DISTANCE = 1.15; // jarak berdiri dari pusat petak saat menggali
 const ARRIVE_S = 5.5; // lama penerbangan kamera saat masuk game
-const EYE = 1.75; // tinggi titik yang dilihat kamera
+export const EYE = 1.75; // tinggi titik yang dilihat kamera
 
 /** Jarak kamera yang tidak menembus bangunan atau bukit. */
 function clearDistance(x: number, y: number, z: number, dx: number, dy: number, dz: number, want: number, def: LocationDef) {
@@ -49,7 +49,7 @@ export function Player({ def, onInteract }: { def: LocationDef; onInteract: (i: 
   const golden = useBallots((s) => hasAllBallots(s.found));
 
   // reset posisi + kamera tiap pindah lokasi
-  useEffect(() => {
+  useLayoutEffect(() => {
     const { yaw } = useWorld.getState();
     // Setelah cutscene pemain dipasang ulang. Sinkronkan juga posisi yang dipakai saat mengganti topi.
     Object.assign(playerPos, { x: spawn[0], y: def.land.at(...spawn), z: spawn[1], yaw });
@@ -68,6 +68,7 @@ export function Player({ def, onInteract }: { def: LocationDef; onInteract: (i: 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const w = useWorld.getState();
+      if (w.trip) return;
       if (w.scenic) {
         // tombol apa pun mengakhiri menikmati pemandangan
         e.preventDefault();
@@ -97,6 +98,7 @@ export function Player({ def, onInteract }: { def: LocationDef; onInteract: (i: 
     if (!g) return;
     const dt = Math.min(rawDt, 0.05);
     const w = useWorld.getState();
+    if (w.trip) return;
     const a = air.current;
     const p = g.position;
     // arah depan dan kanan menurut pandangan

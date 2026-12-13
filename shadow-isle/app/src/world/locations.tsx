@@ -19,6 +19,6 @@ for (const id of Object.keys(routes) as LocationId[]) {
   const def = LOCATION_DEFS[id];
   const { booth: [x, z], park: [px, pz], stop } = routes[id];
   def.colliders.push({ x, z, w: 3.2, d: 1.5 },
-    { x: px + (id === "dusty" ? -1 : 0), z: pz, w: id === "dusty" ? 5.8 : id === "pier" ? 1.3 : 2.4, d: id === "pier" ? 3 : 1.6 });
-  def.interactables.push({ id: "station", label: stop + " ? Open the map", x, z, radius: 2.6, action: { kind: "travel" } });
+    { x: px, z: pz - (id === "dusty" ? 1.35 : 0), w: id === "dusty" ? 2 : 1.6, d: id === "dusty" ? 6 : id === "pier" ? 3 : 2.4 });
+  def.interactables.push({ id: "station", label: stop + " - Open the map", x, z, radius: 2.6, action: { kind: "travel" } });
 }

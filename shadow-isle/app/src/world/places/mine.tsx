@@ -13,7 +13,7 @@ import { flat, G } from "../toon/geo";
 import * as P from "../toon/props";
 import { DIG_HIT, digSwing } from "../toon/rig";
 import * as B from "../toon/things";
-import { along, doIt, Flame, inside, Moving, read, sign, solids, spot, Static, toast } from "./kit";
+import { along, doIt, Flame, inside, Moving, read, solids, spot, Static, toast } from "./kit";
 import { CREEK, MINE_BUTTES, MINE_LAND, mineWild } from "./wild-mine";
 import { buttes, explore } from "./wild-kit";
 
@@ -144,7 +144,6 @@ const colliders: Collider[] = [
   spot(0, -12.6, 12, 3), // mulut tambang
   spot(-9, -12, 8, 4.6), spot(9, -12, 8, 4.6), spot(-15, -11, 6, 4), spot(15.4, -11, 6, 4),
   spot(9, 4, 1.6, 1.9, 1.3), // gerobak
-  spot(-6, 7, 0.4), // papan
   spot(-7.2, -2, 0.75, 0.75, 0.9),
   spot(-10.9, 4.1, 0.9, 0.9, 1.75), spot(-9.9, 4.2, 0.7, 0.7, 0.7), // peti bertumpuk
   spot(-5.6, 3.6, 0.4), spot(5.6, 3.6, 0.4),
@@ -165,7 +164,6 @@ function buildMine(g: Group) {
   P.path(g, [[2, 13], [7, 16.5], [15, 17], [21, 4], [21.5, -1]], 2.4, "#d09a68", 0.018);
   P.mineEntrance(g);
   P.railsAndCart(g, 9, -9.4, 9.5, 4);
-  P.signpost(g, -6, 7);
   P.lampPost(g, -5.6, 3.6);
   P.lampPost(g, 5.6, 3.6, PI);
   P.crate(g, -10.9, 4.1, 0.9);
@@ -273,7 +271,6 @@ export const mine = explore({
     { kind: "vulture", n: 2, x: 12, z: 8, y: 17, r: 14, speed: 0.22 },
   ],
   interactables: [
-    sign(-6, 7),
     ...digCells,
     doIt("tnt", "Press the red plunger", -9, 12.6, blast, 1.7),
     doIt("pan", "Pan for gold", along(STREAM, 8.5) + 1.8, 8.5, () => {

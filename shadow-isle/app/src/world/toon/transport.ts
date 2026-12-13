@@ -93,10 +93,10 @@ export function vehicle(id: LocationId) {
   } else if (id === "pier") {
     root.add(rowboat());
     for (const s of [-1, 1]) {
-      const oar = G(root, [s * .58, .43, 0]);
+      const oar = G(root, [s * .55, .43, 0]);
       oars.push(oar);
-      plank(oar, wood, [s * .45, 0, 0], [1.75, .07, .07]);
-      plank(oar, "#d78a40", [s * 1.17, 0, 0], [.58, .085, .26]);
+      plank(oar, wood, [s * .32, 0, 0], [1.36, .07, .07]);
+      plank(oar, "#d78a40", [s * .88, 0, 0], [.44, .085, .26]);
     }
   }
   bake(body);
@@ -104,11 +104,12 @@ export function vehicle(id: LocationId) {
     if (horse) animateBeast(horse, t, dt, gait, { speed });
     for (const w of wheels) w.rotation.x = distance / radius;
     if (id === "pier") {
-      root.rotation.z = .045 * Math.cos(t * 3);
-      root.position.y = .04 * Math.sin(t * 3.5);
+      const stroke = Math.min(1, speed);
+      root.rotation.z = stroke * .045 * Math.cos(t * 3);
+      root.position.y = stroke * .04 * Math.sin(t * 3.5);
       oars.forEach((o, i) => {
-        o.rotation.y = (i ? 1 : -1) * .62 * Math.cos(5 * t);
-        o.rotation.z = (i ? -1 : 1) * (.27 + .23 * Math.sin(5 * t));
+        o.rotation.y = (i ? 1 : -1) * (stroke * .62 * Math.cos(5 * t) + (1 - stroke) * 1.52);
+        o.rotation.z = (i ? -1 : 1) * (.12 + stroke * (.15 + .23 * Math.sin(5 * t)));
       });
     }
   }
@@ -117,17 +118,12 @@ export function vehicle(id: LocationId) {
 
 export function station(id: LocationId) {
   return detail(.68, () => {
-    const { booth: [x, z], park: [a, b], yaw } = routes[id];
+    const { booth: [x, z], park: [a, b], length } = routes[id];
     const g = new Group();
     const kiosk = depot(id);
     kiosk.position.set(x, 0, z);
-    kiosk.rotation.y = id === "pier" ? Math.PI : 0;
     g.add(kiosk);
-    const parked = G(g, [a, id === "pier" ? -.3 : 0, b], [0, yaw, 0]);
-    const transport = vehicle(id);
-    if (id === "pier") transport.move(0, 0, 0, 0);
-    parked.add(transport.root);
-    if (id === "mine") track(parked, 5);
+    if (id === "mine") track(G(g, [a, 0, b + length / 2]), length + 6);
     return g;
   });
 }

@@ -13,7 +13,7 @@ import * as P from "../toon/props";
 import * as B from "../toon/things";
 import { DUSTY_BUTTES, DUSTY_LAND, dustyWild } from "./wild-dusty";
 import { buttes, explore } from "./wild-kit";
-import { corralWalls, doIt, Flame, inside, Moving, read, sign, solids, spot, Static, swing, toast } from "./kit";
+import { corralWalls, doIt, Flame, inside, Moving, read, solids, spot, Static, swing, toast } from "./kit";
 
 const PI = Math.PI;
 const CACTI = [[14.5, -11.4, 1.1], [-15, -11, 1.4], [-20.5, 12.4, 1.3], [33, 14, 1.4], [10.5, 22.5, 1.1], [-31, 22, 1.5], [-9.6, 19.5, 1]];
@@ -33,7 +33,6 @@ const square: Collider[] = [
   spot(-8, -6, 6, 5), spot(0, -8, 7, 5), spot(8, -6, 6, 5),
   spot(-10, 5, 4, 5), // toko, menghadap alun-alun
   spot(0, 0, 1.9), // sumur
-  spot(4, 5, 0.4), // papan
   spot(12, -2.8, 0.75, 0.75, 0.9), spot(12.7, -2.2, 0.65, 0.65, 0.76), // tong
   spot(-4.2, -4.4, 0.75, 0.75, 0.75),
   spot(11.5, 4.5, 0.95, 1, 0.98), spot(12.6, 4.2, 0.95, 1, 0.98), spot(12.05, 4.35, 0.95, 0.9, 1.84), // jerami bertumpuk
@@ -64,14 +63,14 @@ const outskirts: Collider[] = [
 
 export function buildDusty(g: Group) {
   DUSTY_LAND.build(g);
-  P.path(g, [[0, 25.5], [0.6, 14], [0, 5], [0, -5]], 4.6, "#dfb072");
+  P.path(g, [[-3.9, 27], [-3.9, 11], [-3.9, 7], [0, 4], [0, -5]], 4.6, "#dfb072");
   P.path(g, [[-34.5, -1.8], [-16, -1.4], [-6, -1.2], [2, -1.6], [12, -1.2], [24, -2.2], [34.5, -1.8]], 3.4, "#dfb072", 0.018);
   P.building(g, { x: -8, z: -6, w: 6, d: 5, h: 3.9, wall: "#d98452", trim: "#7a3b24", door: "#5a7f9c", name: "SHERIFF", top: "step", extra: "star" });
   P.building(g, { x: 0, z: -8, w: 7, d: 5, h: 4.5, wall: "#f2d9a0", trim: "#1f8a7d", door: "#b8452f", name: "TOWN HALL", top: "bell", entry: "double", extra: "clock" });
   P.building(g, { x: 8, z: -6, w: 6, d: 5, h: 4, wall: "#c4506a", trim: "#f0c987", door: "#8a3048", name: "SALOON", top: "arch", entry: "swing", extra: "lantern" });
   P.building(g, { x: -10, z: 5, w: 5, d: 4, h: 3.6, rot: PI / 2, wall: "#7fb5a4", trim: "#fff0d0", door: "#c4632f", name: "STORE", top: "bell", awning: ["#d8402f", "#fff3dc"], flowers: "#ff8fb0" });
+  P.path(g, [[-8, 14], [-4, 14], [0, 12], [0, 4]], 2.8, "#dfb072", 0.017);
   P.well(g);
-  P.signpost(g, 4, 5);
   P.bunting(g, [-5.1, 4.1, -3.6], [-3.4, 4.6, -5.5], 0.35);
   P.bunting(g, [3.4, 4.6, -5.5], [5.1, 4.2, -3.6], 0.35);
   P.lampPost(g, -3.2, -1.6);
@@ -237,7 +236,7 @@ const people: Person[] = [
     lines: ["Quiet bunch, my neighbours. Except on election day.", "Every one of them voted for Fatwell last time. Remarkable, for people with no pulse."],
   },
   {
-    id: "button", who: "button", name: "Button", x: 3, z: 12, run: true, path: [[3, 12], [-5, 13], [-11, 10], [-3, 16], [8, 14], [10.8, 7], [9.1, 2.3], [5.6, 1.7], [1.3, 3], [1.1, 9]],
+    id: "button", who: "button", name: "Button", x: 3, z: 12, run: true, path: [[3, 12], [-.6, 13], [-4, 15], [-2, 16], [8, 14], [10.8, 7], [9.1, 2.3], [5.6, 1.7], [1.3, 3], [1.1, 9]],
     lines: ["Can't talk! I'm racing the dog!", "There are twelve burned ballots hidden on this island. I found none. You have to jump for some of them!"],
   },
   {
@@ -268,7 +267,6 @@ export const dusty = explore({
   pets,
   flocks: [{ kind: "vulture", n: 3, x: -22, z: 4, y: 15, r: 13, speed: 0.25 }],
   interactables: [
-    sign(4, 5),
     { id: "townhall", label: "Enter Town Hall", x: 0, z: -4.2, radius: 1.6, action: { kind: "door", name: "Town Hall" } },
     { id: "saloon", label: "Enter the Saloon", x: 8, z: -2.2, radius: 1.6, action: { kind: "door", name: "Saloon" } },
     { id: "sheriff", label: "Enter the Sheriff's Office", x: -8, z: -2.2, radius: 1.6, action: { kind: "door", name: "Sheriff's Office" } },

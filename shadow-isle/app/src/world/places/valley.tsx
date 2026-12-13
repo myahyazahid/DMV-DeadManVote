@@ -11,7 +11,7 @@ import type { CastId } from "../toon/cast";
 import { G, M, blob, flat } from "../toon/geo";
 import * as P from "../toon/props";
 import * as B from "../toon/things";
-import { along, doIt, Flame, inside, Moving, read, sign, solids, spot, Static, toast, wall } from "./kit";
+import { along, doIt, Flame, inside, Moving, read, solids, spot, Static, toast, wall } from "./kit";
 import { BROOK, onDock, VALLEY_LAND, valleyWild } from "./wild-valley";
 import { explore } from "./wild-kit";
 
@@ -33,7 +33,6 @@ const core: Collider[] = [
   spot(-7, -7, 8, 6),
   spot(7, -8.2, 8.6, 0.4),
   spot(7, -6.2, 7, 0.8), // barisan 4 NPC
-  spot(5, 7, 0.4), // papan
   spot(-12.6, -4.2, 0.95, 1, 0.98), spot(-12.4, -4.4, 0.9, 0.9, 1.84), // jerami bertumpuk
   ...solids(WILLOWS, 0.9), ...solids(TREES, 0.7), ...solids(ROCKS, 1.1, 0.5),
 ];
@@ -53,7 +52,7 @@ const farm: Collider[] = [
 
 export function buildValley(g: Group) {
   VALLEY_LAND.build(g);
-  P.path(g, [[5.4, 26.4], [4, 13], [1, 5], [-3, 1], [-7, -3]], 3, "#e6cf95");
+  P.path(g, [[4, 26.4], [4, 7], [1, 5], [-3, 1], [-7, -3]], 3, "#e6cf95");
   P.path(g, [[1, 4], [4, 0], [7, -4.6]], 2.6, "#e6cf95", 0.018);
   P.path(g, [[0, 4], [-9, 4.5], [-18, 7.6]], 2, "#e6cf95", 0.017);
   P.path(g, [[2, 4.4], [10, 3.2], [16.4, 3.6]], 2, "#e6cf95", 0.0175);
@@ -67,12 +66,12 @@ export function buildValley(g: Group) {
   P.lampPost(g, 11.3, -4.8, PI);
   P.signBoard(g, "QUESTIONING", 3.6, [7, 3.4, -8.15]);
   for (const x of [5.5, 8.5]) P.post(g, x, -8.2, 3.5);
-  P.signpost(g, 5, 7);
   for (const [x, z, s] of WILLOWS) P.tree(g, x, z, { willow: true, s });
   TREES.forEach(([x, z, s], i) => P.tree(g, x, z, { s, leaf: ["#63a84f", "#5aa04c", "#74b556"][i % 3] }));
   P.hay(g, -12.6, -4.2, 0.4);
   P.hay(g, -12.4, -4.4, 0.5, 0.86);
   P.river(g, RIVER, 2.6);
+  P.path(g, [[4, 7], [8.5, 7.5], [10, 3.2]], 2, "#e6cf95", .019);
   P.bridge(g, 4, 12.9, 3.8);
   ROCKS.forEach(([x, z, s], i) => P.rock(g, x, z, s, i % 2 ? "#a9a89e" : "#b9b8ae"));
   const clear = (x: number, z: number) => inside(core, x, z, 0.8) || inside(farm, x, z, 0.5) || Math.abs(z - along(RIVER, x)) < 2.2 || Math.hypot(x - POND.x, z - POND.z) < POND.r * 1.25;
@@ -182,7 +181,6 @@ export const valley = explore({
     { kind: "flyingGull", n: 2, x: 4, z: 13, y: 11, r: 15 },
   ],
   interactables: [
-    sign(5, 7),
     {
       id: "lab", label: "Enter Dr. Ada's lab", x: -6.2, z: -2.8, radius: 2.2,
       action: {

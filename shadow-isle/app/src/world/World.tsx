@@ -18,7 +18,7 @@ import { Critter, Flock } from "./Critter";
 import { Fx } from "./fx";
 import { Discover, PLACE_TOTAL, PlaceBanner, usePlaces } from "./discover";
 import { Beacon, Minimap } from "./Guide";
-import { Journey, JourneyOverlay, Station } from "./Journey";
+import { Journey, JourneyOverlay, Station, TravelFade } from "./Journey";
 import { routes } from "./routes";
 import { attachKeys } from "./input";
 import { LOCATION_DEFS } from "./locations";
@@ -192,7 +192,13 @@ export default function World({
   const [dpr, setDpr] = useState(() => Math.max(1, Math.min(window.devicePixelRatio, 1.75)));
   const location = useWorld((s) => s.location);
   const trip = useWorld((s) => s.trip);
-  const def = LOCATION_DEFS[trip?.to ?? location];
+  const [ready, setReady] = useState<typeof trip>(null);
+  const riding = trip && ready === trip ? trip : null;
+  const at = riding?.to ?? location;
+  const def = LOCATION_DEFS[at];
+  const fade = useRef<HTMLDivElement>(null);
+  const overlay = useRef<HTMLDivElement>(null);
+  const skip = useRef<typeof trip>(null);
   // selama cutscene, langit dan cahaya mengikuti latar shot yang sedang tampil
   const setId = useCutscene((s) => s.active && timeline(s.active.id)[s.active.shot].set);
   const opening = useCutscene((s) => s.active?.id === "opening");
@@ -257,15 +263,16 @@ export default function World({
         gl={{ toneMapping: NeutralToneMapping }}
       >
         <color attach="background" args={[env.sky[1]]} />
-        <fog attach="fog" args={[env.sky[1], trip?.to === "pier" ? 6 : env.fog[0], trip?.to === "pier" ? 34 : env.fog[1]]} />
+        <fog attach="fog" args={[env.sky[1], env.fog[0], env.fog[1]]} />
         {/* laptop lemah: turunkan resolusi gambar 3D sedikit demi sedikit selama fps di bawah 55 */}
         <PerformanceMonitor bounds={() => [55, Infinity]} onDecline={() => setDpr((d) => Math.max(0.75, d * 0.87))} />
         <SoftLight power={night ? 0.2 : 0.5} />
         <Sky top={env.sky[0]} bottom={env.sky[1]} night={night} />
         <hemisphereLight args={["#fff4e0", "#c99a6a", env.ambient]} />
-        <Sun color={env.sun} power={env.sunPower} follow={!setId && !trip} />
-        {!trip && (!setId || opening) && <Town key={location} at={location} hidden={!!setId} />}
-        {trip ? <Journey trip={trip} /> : setId ? (
+        <Sun color={env.sun} power={env.sunPower} follow={!setId} />
+        <TravelFade {...{ trip, riding, setReady, fade, skip }} />
+        {(!setId || opening) && <Town key={at} at={at} hidden={!!setId} />}
+        {riding ? <Journey trip={riding} overlay={overlay} /> : setId ? (
           <Stage />
         ) : (
           <>
@@ -276,13 +283,14 @@ export default function World({
           </>
         )}
       </Canvas>
-      <div hidden={!!setId || !!trip || scenic}>
+      <div ref={fade} className="travel-fade" />
+      <div className="play-hud" hidden={!!setId || !!trip || scenic}>
         <Hud />
         {hud}
       </div>
       {scenic && !setId && (arriving ? <Arrival /> : <Scenic />)}
       {!setId && !trip && <PlaceBanner />}
-      {trip && <JourneyOverlay trip={trip} />}
+      {trip && <JourneyOverlay trip={trip} skip={skip} overlay={overlay} />}
       <Overlay />
       <Soundtrack />
     </div>
@@ -368,7 +376,7 @@ function Hud() {
       </div>
       <Minimap />
       {!talk && !mapOpen && (
-        <div className={`hud-look${locked ? " on" : ""}`}>{locked ? "Esc frees the cursor" : "Click the world to look around with the mouse"}</div>
+        <div className={`hud-look${locked ? " on" : ""}`}>{locked ? "Esc frees the cursor" : "Click to look around"}</div>
       )}
       {nearby && !mapOpen && !talk && (
         <div className="hud-prompt">

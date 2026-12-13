@@ -168,6 +168,19 @@ pre { background: #3a2318; color: #ffeccb; padding: 12px; border-radius: 12px; m
 @media (prefers-reduced-motion: reduce) { .cut-bar, .cut-big, .cut-title, .cut-flash, .place-banner { animation: none; } .spinner { animation-duration: 3s; } }
 
 .map-card .route-name { float: right; margin: 2px 0 0 14px; font: 700 12px Georgia, serif; text-transform: uppercase; letter-spacing: 1px; }
+@media (max-width: 940px) { .hud-look { display: none; } }
+@media (min-width: 641px) and (max-height: 760px) {
+  .hud-top, .hud-case { padding: 9px 12px; border-radius: 12px; }
+  .hud-case { width: min(310px, 42%); }
+  .hud-top strong { font-size: 19px; }
+  .hud-top .keys { gap: 1px 8px; }
+  .hud-top span { font-size: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .play-hud:not([hidden]) { animation: hud-in .45s ease-out; }
+  @keyframes hud-in { from { opacity: 0; } }
+}
+.travel-fade { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: #21140f; opacity: 0; }
 .journey { cursor: default; pointer-events: auto; background: linear-gradient(transparent 60%, #21100788 91%); }
 .journey-title { position: absolute; left: 6%; bottom: 14%; display: grid; gap: 4px; color: #fff4d7; text-shadow: 0 2px 6px #261108; animation: station-title .45s ease-out; }
 .journey-title small { text-transform: uppercase; font: bold 13px Georgia, serif; letter-spacing: 4px; }
