@@ -1,0 +1,86 @@
+# DMV: Dead Men Vote, Audio Pendukung (v2, semua gratis)
+
+Dicek 5 Des 2026 dari halaman aslinya. **Aturan kita: cuma pakai yang gratis dan lisensinya jelas boleh komersial** (hadiah lomba berupa uang). Lisensi bisa berubah: cek lagi sebelum dipakai, dan tulis semua kredit di README repo + layar kredit.
+
+**Update 13 Des 2026:** daftar yang benar-benar dipakai (dengan lisensi yang dicek ulang) ada di `shadow-isle/app/src/audio/credits.ts`. Semuanya dari OpenGameArt. Incompetech, Freesound, Quendel, dan Sonniss tidak jadi dipakai, jadi **satu-satunya yang wajib kredit adalah "Western" oleh shalpin (CC-BY 3.0)**.
+
+**Revisi 13 Des 2026:** tambah 4 efek (lompat, ledakan, kaleng, ketukan) dari Kenney dan rubberduck, CC0. Suara hewan, lonceng, klakson kapal, piano, landasan besi, gemuruh air terjun, nyanyian paus, dan nada penemuan tempat dibuat di kode (`app/src/audio/sound.ts`, osilator), jadi tidak ada lisensi atau AI. Musik mengecil otomatis saat tokoh bicara.
+
+**Suara dialog (13 Des 2026):** memakai suara manusia asli, bukan osilator lagi. Suku kata dipotong dari 15 pembaca LibriVox (domain publik, lisensi dicek di archive.org), lalu dirangkai acak jadi ocehan dengan lagu kalimat. Bukan suara AI. Berkas: `public/audio/voice-*.mp3`, data potongan: `src/audio/syllables.ts`, daftar pembaca: `credits.ts`.
+
+Legenda: ✅ CC0 (bebas, tanpa kredit) · 🅱️ CC-BY (bebas, **wajib kredit**) · ⚠️ cek lisensinya dulu sebelum dipakai
+
+**Jangan pakai audio buatan AI** (misal generator musik/suara AI) di game maupun di video. Zama tidak menilai video dengan suara AI, jadi lebih aman semua audio buatan manusia dengan lisensi jelas.
+
+---
+
+## 1. Musik
+
+| Status | Nama | Pembuat | Lisensi | Isi | Dipakai untuk |
+|---|---|---|---|---|---|
+| ✅ | [Lasso Lady (seamless loop)](https://opengameart.org/content/lasso-lady-seamless-loop) | congusbongus | CC0 | Chiptune western 140 bpm, ceria, loop mulus (OGG) | Prolog kejar Cinder Jack, menu |
+| ✅ | [Old West Style](https://opengameart.org/content/old-west-style) | Tozan | CC0 | Lagu western (OGG) | Jelajah Dusty Hollow, saloon |
+| ✅ | [Western Style Song](https://opengameart.org/content/western-style-song) | DaGameKnower | CC0 (dual CC0/CC-BY 3.0, kita pilih CC0) | Lagu western (WAV) | Pembuka C0, ending Maize menang |
+| 🅱️ | [Western](https://opengameart.org/content/western) | shalpin | CC-BY 3.0 | 37 detik suasana tegang "sebelum duel" (MP3) | Duel Bab 2 (C4), tawaran sogokan (C10) |
+| 🅱️ | [incompetech](https://incompetech.com) | Kevin MacLeod | CC-BY (cek per lagu) | Katalog besar, banyak lagu "sneaky/comedic/suspense" | Interogasi Bab 3, panel komik, Lima Penjaga (C11). Pilih 2–3 lagu dan catat judul + lisensinya |
+
+---
+
+## 2. Efek suara (SFX)
+
+| Status | Nama | Pembuat | Lisensi | Isi | Dipakai untuk |
+|---|---|---|---|---|---|
+| ✅ | [Interface Sounds](https://kenney.nl/assets/interface-sounds) | Kenney | CC0 | 100 suara klik/tombol | Tombol UI, panel Mata Juri, notifikasi petunjuk |
+| ✅ | [RPG Audio](https://kenney.nl/assets/rpg-audio) | Kenney | CC0 | 50 suara foley, langkah kaki, senjata | Langkah Kotak, interaksi, pintu/peti |
+| ✅ | [Casino Audio](https://kenney.nl/assets/casino-audio) | Kenney | CC0 | 50 suara kartu, dadu, chip | Koin sogokan, dana disetor, saloon |
+| 🅱️ | [Free Crowd Cheering Sounds](https://gregor-quendel.itch.io/free-crowd-cheering-sounds) | Gregor Quendel | CC-BY 4.0 | 11 rekaman sorak penonton + ambience (download $0) | Pengumuman 99,7% (C1), hasil pemilu (C11/C12) |
+| ✅ | [Freesound](https://freesound.org) | banyak | **Filter License: Creative Commons 0 saja** | Rekaman per suara | Tembakan, kembang api, kunci diputar, cangkul di kerikil, stempel, taji sepatu, angin, ombak, camar, api, borgol, jangkrik |
+| ⚠️ | [Sonniss GDC Bundle](https://bedroomproducersblog.com/2026/03/16/sonniss-gdc-2026-bundle/) | Sonniss | Disebut "royalty-free, commercially usable", tapi teks lisensinya belum berhasil kami baca | 7,47 GB WAV profesional | Cadangan kalau Freesound kurang. Baca lisensi di gdc.sonniss.com dulu sebelum dipakai |
+
+Kata kunci Freesound (pakai filter CC0): `gunshot revolver`, `fireworks`, `key turn lock`, `shovel gravel`, `rubber stamp`, `spurs`, `wind desert`, `ocean waves pier`, `seagull`, `fire crackling`, `handcuffs`, `crickets`, `ship horn`, `drum roll`.
+
+---
+
+## 3. Peta audio per adegan
+
+| Adegan / cutscene | Musik | SFX |
+|---|---|---|
+| C0 Pembuka (Foggy Pier) | Western Style Song (CC0) | Ombak, camar, klakson kapal (Freesound CC0) |
+| Prolog kejar Cinder Jack | Lasso Lady (CC0) | Langkah lari (Kenney RPG), kotak kayu jatuh |
+| C1 Pengumuman 99,7% | — | Sorak penonton (Quendel), kembang api (Freesound) |
+| Jelajah Dusty Hollow | Old West Style (CC0) | Angin, derit kayu |
+| Bab 1 Gali di Old Ruby Mine | Ambience gua (Freesound) | Cangkul (Freesound), "ting" petunjuk (Kenney Interface): makin panas makin tinggi nadanya |
+| Bab 2 Duel (C4) | Western, shalpin (CC-BY) | Detak jam, tembakan, taji sepatu (Freesound) |
+| Bab 3 Interogasi | Lagu sneaky incompetech (CC-BY) | Stempel Tibbs (Freesound), koin (Kenney Casino) |
+| Panel komik Bab 4–5 | Lagu suspense incompetech | Api (Freesound), kertas dibalik (Kenney RPG) |
+| C10 Tawaran sogokan | Western, shalpin (pelan) | Kantong koin (Kenney Casino) |
+| C11 Lima Penjaga memutar kunci | Drum roll loop selama dekripsi | 5x kunci diputar (Freesound) |
+| C12 Ending Maize menang | Western Style Song (CC0) | Sorak penonton, borgol |
+| Ending satir Fatwell menang | Old West Style diperlambat | Satu tepuk tangan canggung, jangkrik |
+| Kotak dialog | — | Ocehan tokoh dari potongan suara manusia LibriVox (domain publik) |
+
+---
+
+## 4. Tidak dipakai (dan alasannya)
+
+| Nama | Alasan |
+|---|---|
+| Complete Western Music Pack (Xander Wood) | Berbayar ($4) |
+| Wild West Music (Harvey Carman) | Gratis, tapi lisensi cuma ditulis "Creative Commons 4.0" tanpa varian, jadi belum jelas boleh komersial |
+| Wild West Music (Umplix, opengameart) | Tidak ada lisensi formal di halamannya |
+| Generator musik/suara AI | Risiko dengan aturan Zama soal konten AI, dan hak ciptanya tidak jelas |
+
+---
+
+## 5. Teks kredit (README & layar kredit)
+
+```
+Music: "Western" by shalpin — opengameart.org/content/western — CC-BY 3.0
+Music: [judul] by Kevin MacLeod (incompetech.com) — CC-BY 4.0
+Crowd cheering: "Free Crowd Cheering Sounds" by Gregor Quendel — CC-BY 4.0
+"Lasso Lady" by congusbongus, "Old West Style" by Tozan, "Western Style Song" by DaGameKnower — CC0
+Interface, RPG and Casino sounds by Kenney (kenney.nl) — CC0
+Additional sounds from freesound.org — CC0
+```
+
+Catatan teknis: konversi ke OGG/MP3 96–128 kbps supaya ringan, putar pakai `howler.js`.

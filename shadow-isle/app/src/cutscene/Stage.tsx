@@ -1,0 +1,164 @@
+import { useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Group, Vector3, type Object3D } from "three";
+import { footstep } from "../audio/sound";
+import { Static } from "../world/locations";
+import { buildCharacter, type CastId } from "../world/toon/cast";
+import { ease } from "../world/toon/geo";
+import { animate, sweat, type Motion, type Rig } from "../world/toon/rig";
+import { fill, shotSeconds, type ActorId } from "./scripts";
+import { PROPS, SETS, fireworks, isProp } from "./sets";
+import { finish, next, shotsOf, useCutscene } from "./store";
+import { timeline } from "./timeline";
+import { useReady, warmUp } from "../world/warm";
+
+type Actor = { root: Object3D; rig?: Rig; drip?: ReturnType<typeof sweat>; motion: Motion };
+/** Tokoh dan properti dirakit sekali, lalu dipakai ulang di cutscene berikutnya. */
+const actors = new Map<ActorId, Actor>();
+function actor(id: ActorId): Actor {
+  let a = actors.get(id);
+  if (!a) {
+    const motion = { phase: 0, offset: actors.size * 1.3 };
+    if (isProp(id)) a = { root: PROPS[id](), motion };
+    else {
+      const rig = buildCharacter(id as CastId);
+      a = { root: rig.root, rig, drip: sweat(rig), motion };
+    }
+    actors.set(id, a);
+  }
+  return a;
+}
+
+/** Panggung cutscene: menggantikan lokasi + pemain selama cutscene berjalan, di Canvas yang sama. */
+export function Stage() {
+  const active = useCutscene((s) => s.active)!;
+  const camera = useThree((s) => s.camera);
+  const frames = useMemo(() => timeline(active.id), [active.id]);
+  const cast = useMemo(() => [...new Set(frames.flatMap((f) => Object.keys(f.actors) as ActorId[]))].map((id) => ({ id, ...actor(id) })), [frames]);
+  const roots = useMemo(() => cast.map((c) => c.root), [cast]);
+  const sky = useMemo(() => fireworks(), []);
+  const clock = useRef({ shot: -1, t: 0 });
+  const look = useRef(new Vector3());
+  const holder = useRef<Group>(null);
+  const frame = frames[active.shot];
+  const set = SETS[frame.set];
+
+  // cutscene tidak boleh menggantung kalau panggungnya dilepas (mis. pindah halaman)
+  useEffect(
+    () => () => {
+      const left = useCutscene.getState().active;
+      setTimeout(() => {
+        const now = useCutscene.getState().active;
+        if (left && now && now.resolve === left.resolve && !holder.current) finish();
+      });
+    },
+    [],
+  );
+
+  useFrame(({ clock: time }, rawDt) => {
+    const a = useCutscene.getState().active;
+    if (!a) return;
+    const dt = Math.min(rawDt, 0.1);
+    const c = clock.current;
+    if (c.shot !== a.shot) {
+      c.shot = a.shot;
+      c.t = 0;
+    }
+    c.t += dt;
+    const shot = shotsOf(a.id)[a.shot];
+    const text = shot.line && fill(shot.line.text, a.vars);
+    const seconds = shotSeconds(shot, text);
+
+    // kamera: satu gerakan halus per shot. Adegan tunggu bergerak bolak-balik.
+    const u = shot.hold || shot.gate ? 0.5 - 0.5 * Math.cos((c.t / shot.dur) * Math.PI) : ease(0, 1, Math.min(1, c.t / seconds));
+    const [p0, l0] = shot.cam;
+    const [p1, l1] = shot.to ?? shot.cam;
+    const mix = (i: 0 | 1 | 2, x: readonly number[], y: readonly number[]) => x[i] + (y[i] - x[i]) * u;
+    camera.position.set(mix(0, p0, p1), mix(1, p0, p1), mix(2, p0, p1));
+    camera.lookAt(look.current.set(mix(0, l0, l1), mix(1, l0, l1), mix(2, l0, l1)));
+
+    const poses = timeline(a.id)[a.shot].actors;
+    const moved = Math.min(1, c.t / shot.dur);
+    for (const { id, root, rig, drip, motion } of cast) {
+      const p = poses[id];
+      if (!p && warming.on) continue;
+      root.visible = !!p;
+      if (!p) continue;
+      const x = p.from[0] + (p.to[0] - p.from[0]) * moved;
+      const z = p.from[1] + (p.to[1] - p.from[1]) * moved;
+      const t = time.elapsedTime;
+      if (!p.carriedBy) {
+        root.position.set(x, p.y + Math.sin(t * 2) * (root.userData.bob ?? 0), z);
+        root.rotation.y = root.userData.spin ? t * root.userData.spin : p.rot;
+      }
+      root.userData.lit?.(p.lit);
+      root.userData.flame?.scale.set(1 + Math.sin(t * 11) * 0.08, 1 + Math.sin(t * 8.3) * 0.16 + Math.sin(t * 17) * 0.07, 1);
+      if (root.userData.roll) {
+        root.userData.roll.rotation.x += dt * 5;
+        root.position.y = Math.abs(Math.sin(c.t * 3.2)) * 0.45;
+      }
+      if (rig) {
+        const speaking = shot.line?.who === id;
+        const walking = p.from !== p.to && moved < 1;
+        const rest = p.mode === "walk" || p.mode === "run" ? "idle" : p.mode;
+        const mode = walking ? (p.mode ?? "walk") : speaking && rest !== "nervous" ? "talk" : (rest ?? "idle");
+        const before = motion.phase;
+        animate(rig, mode, t, Math.min(dt, 0.05), motion);
+        if (Math.floor(before / Math.PI) !== Math.floor(motion.phase / Math.PI)) footstep();
+        drip?.(mode === "nervous", t);
+      }
+    }
+    // barang bawaan mengikuti pembawanya
+    for (const { id, root } of cast) {
+      const by = poses[id]?.carriedBy;
+      if (!by) continue;
+      const o = actor(by).root;
+      root.position.set(o.position.x + Math.sin(o.rotation.y) * 0.62, 0.62, o.position.z + Math.cos(o.rotation.y) * 0.62);
+      root.rotation.y = o.rotation.y;
+    }
+    sky.group.visible = shot.fx === "fireworks";
+    if (sky.group.visible) sky.update(time.elapsedTime);
+
+    if (shot.gate) return;
+    if (shot.hold ? a.released && c.t > 1.2 : c.t >= seconds) next();
+  });
+
+  return (
+    <group ref={holder}>
+      <Static id={set.base} build={set.build} copy />
+      {shotsOf(active.id)[active.shot].gate && <Prepare frames={frames} cast={roots} />}
+      {cast.map((c) => (
+        <primitive key={c.id} object={c.root} dispose={null} />
+      ))}
+      <primitive object={sky.group} />
+    </group>
+  );
+}
+
+/** Selagi layar judul tampil, latar dan tokoh film dirakit lalu dipanaskan, supaya pergantian adegan tidak tersendat. */
+function Prepare({ frames, cast }: { frames: ReturnType<typeof timeline>; cast: Object3D[] }) {
+  const sets = useMemo(() => [...new Map(frames.map((f) => [SETS[f.set].base, SETS[f.set]])).values()], [frames]);
+  const [n, setN] = useState(1);
+  const group = useRef<Group>(null);
+  const { gl, camera, scene } = useThree();
+  useEffect(() => {
+    if (useReady.getState().stage) return;
+    if (n <= sets.length) {
+      const id = setTimeout(() => setN(n + 1), 120);
+      return () => clearTimeout(id);
+    }
+    warming.on = true; // tokoh yang belum tampil dibiarkan diatur pemanasan, bukan Stage
+    void warmUp([group.current!, ...cast.filter((c) => !c.visible)], gl, camera, scene).finally(() => {
+      warming.on = false;
+      useReady.setState({ stage: true });
+    });
+  }, [n, sets, cast, gl, camera, scene]);
+  return (
+    <group ref={group} visible={false}>
+      {sets.slice(1, n).map((s) => (
+        <Static key={s.base} id={s.base} build={s.build} copy />
+      ))}
+    </group>
+  );
+}
+const warming = { on: false };

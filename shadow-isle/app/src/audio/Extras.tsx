@@ -1,0 +1,49 @@
+import { useRef } from "react";
+import { CREDITS } from "./credits";
+import { toggleSound, useSound } from "./sound";
+
+/** Tombol suara dan layar kredit di kepala halaman. */
+export default function Extras() {
+  const on = useSound((s) => s.on);
+  const dialog = useRef<HTMLDialogElement>(null);
+  return (
+    <div className="extras">
+      <button
+        className="ghost"
+        aria-pressed={on}
+        onClick={(e) => {
+          e.currentTarget.blur(); // supaya Spasi kembali ke game, bukan ke tombol ini
+          toggleSound();
+        }}
+      >
+        Sound: {on ? "on" : "off"}
+      </button>
+      <button className="ghost" onClick={() => dialog.current?.showModal()}>
+        Credits
+      </button>
+      <dialog ref={dialog} className="credits" onClick={(e) => e.target === dialog.current && dialog.current?.close()}>
+        <div>
+          <h2>Credits</h2>
+          <p>Every character, building, and prop is modelled in code for this game. All sounds come from people who share their work freely.</p>
+          {CREDITS.map((g) => (
+            <section key={g.title}>
+              <h3>{g.title}</h3>
+              <ul>
+                {g.items.map((c) => (
+                  <li key={c.url}>
+                    <a href={c.url} target="_blank" rel="noreferrer">
+                      {c.what}
+                    </a>{" "}
+                    by {c.by} <small>{c.license}</small>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          <p className="handle">Files were trimmed, looped, and levelled for the game.</p>
+          <button autoFocus onClick={() => dialog.current?.close()}>Close</button>
+        </div>
+      </dialog>
+    </div>
+  );
+}

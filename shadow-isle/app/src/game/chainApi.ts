@@ -1,0 +1,273 @@
+// Implementasi GameApi di atas kontrak ShadowIsleCase (Sepolia + Zama relayer).
+import { parseAbi, parseEther, zeroHash, type Abi, type Hex } from "viem";
+import { abi as caseAbiRaw } from "../contracts/ShadowIsleCase.abi";
+import { abi as goldAbi } from "../contracts/GoldToken.abi";
+import { CASE_ADDRESS, GOLD_ADDRESS, KMS_VERIFIER } from "../config";
+import { encryptBool, encryptU8, getFhevm, publicDecrypt, userDecrypt } from "../fhe/relayer";
+import { ensureGas, publicClient, type Session } from "../fhe/session";
+import { sendTx } from "../fhe/tx";
+import type { CaseFile, CaseState, GameApi } from "./types";
+
+const caseAbi = caseAbiRaw as unknown as Abi;
+const kmsAbi = parseAbi([
+  "function verifyDecryptionEIP712KMSSignatures(bytes32[] handlesList, bytes decryptedResult, bytes decryptionProof) returns (bool)",
+]);
+/** Saldo minimal burner sebelum tx; di bawah ini minta faucet. dig ≈ 0,9 jt gas. */
+const MIN_GAS = parseEther("0.003");
+
+type RawCase = {
+  phase: number | bigint;
+  caseNumber: number | bigint;
+  digsUsed: number | bigint;
+  duelRound: number | bigint;
+  nightsDone: number | bigint;
+  interrogations: number | bigint;
+  fundAnnounced: boolean;
+  bribeTaken: boolean;
+  electionRecorded: boolean;
+  maizeWon: boolean;
+  maizeVotesClear: number | bigint;
+  fatwellVotesClear: number | bigint;
+  evX: readonly Hex[];
+  evY: readonly Hex[];
+  npcMoves: readonly Hex[];
+  evidence: Hex;
+  lastHint: Hex;
+  lastDuelResult: Hex;
+  duelWon: Hex;
+  moleIdx: Hex;
+  fund: Hex;
+  fundOk: Hex;
+  lastClue: Hex;
+  accuseCorrect: Hex;
+  maizeVotes: Hex;
+  fatwellVotes: Hex;
+};
+
+export function createChainApi(session: Session): GameApi {
+  const me = session.address;
+  let lastTally: { abi: Hex; proof: Hex } | null = null;
+  // kunci publik + WASM butuh beberapa detik, jadi dimuat sebelum aksi terenkripsi pertama
+  getFhevm().catch(() => undefined);
+
+  const tx = async (fn: string, args: readonly unknown[] = []) => {
+    if (session.mode === "burner") await ensureGas(me, MIN_GAS);
+    return sendTx(session, CASE_ADDRESS, caseAbi, fn, args);
+  };
+
+  /**
+   * Aksi dua langkah: kirim transaksi, lalu dekripsi hasilnya. Kalau dekripsinya gagal dan aksi yang sama
+   * dicoba lagi, transaksinya tidak dikirim dua kali.
+   */
+  let sent: { key: string; out: unknown } | null = null;
+  async function step<S, R>(key: string, send: () => Promise<S>, read: (out: S) => Promise<R>): Promise<R> {
+    const out = sent?.key === key ? (sent.out as S) : await send();
+    sent = { key, out };
+    const r = await read(out);
+    sent = null;
+    return r;
+  }
+
+  const raw = async () =>
+    (await publicClient.readContract({
+      address: CASE_ADDRESS,
+      abi: caseAbi,
+      functionName: "getCase",
+      args: [me],
+    })) as unknown as RawCase;
+
+  const mine = async (handles: Hex[]) => userDecrypt(session, CASE_ADDRESS, handles);
+
+  const toState = (v: RawCase): CaseState => ({
+    phase: Number(v.phase),
+    caseNumber: Number(v.caseNumber),
+    digsUsed: Number(v.digsUsed),
+    duelRound: Number(v.duelRound),
+    nightsDone: Number(v.nightsDone),
+    interrogations: Number(v.interrogations),
+    fundAnnounced: v.fundAnnounced,
+    bribeTaken: v.bribeTaken,
+    electionRecorded: v.electionRecorded,
+    maizeWon: v.maizeWon,
+    maizeVotes: Number(v.maizeVotesClear),
+    fatwellVotes: Number(v.fatwellVotesClear),
+    handles: {
+      evX: [...v.evX],
+      evY: [...v.evY],
+      npcMoves: [...v.npcMoves],
+      evidence: v.evidence,
+      lastHint: v.lastHint,
+      lastDuelResult: v.lastDuelResult,
+      duelWon: v.duelWon,
+      moleIdx: v.moleIdx,
+      fund: v.fund,
+      fundOk: v.fundOk,
+      lastClue: v.lastClue,
+      accuseCorrect: v.accuseCorrect,
+      maizeVotes: v.maizeVotes,
+      fatwellVotes: v.fatwellVotes,
+    },
+  });
+
+  return {
+    kind: "chain",
+    address: me,
+    caseContract: CASE_ADDRESS,
+
+    readCase: async () => toState(await raw()),
+
+    async startCase(onStatus) {
+      sent = null;
+      if (session.mode === "burner") await ensureGas(me, MIN_GAS, onStatus);
+      onStatus?.("creating the case on-chain");
+      return sendTx(session, CASE_ADDRESS, caseAbi, "startCase");
+    },
+
+    dig: (x, y) =>
+      step(`dig ${x},${y}`, () => tx("dig", [x, y]), async (t) => {
+        const v = await raw();
+        const r = await mine([v.lastHint, v.evidence]);
+        return { tx: t, hint: Number(r[v.lastHint]), evidence: Number(r[v.evidence]) };
+      }),
+
+    duel: (move, round) =>
+      step(
+        `duel ${round} ${move}`,
+        async () => {
+          const enc = await encryptU8(CASE_ADDRESS, me, move);
+          return tx("duelMove", [enc.handle, enc.inputProof]);
+        },
+        async (t) => {
+          const v = await raw();
+          const finished = Number(v.duelRound) >= 3;
+          const hs = finished ? [v.lastDuelResult, v.duelWon, v.evidence] : [v.lastDuelResult];
+          const r = await mine(hs);
+          return {
+            tx: t,
+            result: Number(r[v.lastDuelResult]),
+            finished,
+            won: finished ? Boolean(r[v.duelWon]) : undefined,
+            evidence: finished ? Number(r[v.evidence]) : undefined,
+          };
+        },
+      ),
+
+    async nightDeposit() {
+      return { tx: await tx("nightDeposit") };
+    },
+
+    interrogate: (npc, night) =>
+      step(`interrogate ${night} ${npc}`, () => tx("interrogate", [npc]), async (t) => {
+        const v = await raw();
+        const r = await mine([v.lastClue]);
+        return { tx: t, nervous: Boolean(r[v.lastClue]) };
+      }),
+
+    announceFund: () =>
+      step("announceFund", () => tx("announceFund"), async (t) => {
+        const v = await raw();
+        const r = await publicDecrypt([v.fundOk]);
+        return { tx: t, ok: Boolean(r.clearValues[v.fundOk]) };
+      }),
+
+    accuse: (npc) =>
+      step(`accuse ${npc}`, () => tx("accuse", [npc]), async (t) => {
+        const v = await raw();
+        const r = await mine([v.accuseCorrect, v.evidence]);
+        return { tx: t, correct: Boolean(r[v.accuseCorrect]), evidence: Number(r[v.evidence]) };
+      }),
+
+    acceptBribe: () =>
+      step("acceptBribe", () => tx("acceptBribe"), async (t) => {
+        const bal = (await publicClient.readContract({
+          address: GOLD_ADDRESS,
+          abi: goldAbi as unknown as Abi,
+          functionName: "confidentialBalanceOf",
+          args: [me],
+        })) as Hex;
+        const r = await userDecrypt(session, GOLD_ADDRESS, [bal]);
+        return { tx: t, gold: BigInt(r[bal] as bigint), goldHandle: bal };
+      }),
+
+    vote: (maize) =>
+      step(
+        `vote ${maize}`,
+        async () => {
+          const enc = await encryptBool(CASE_ADDRESS, me, maize);
+          return { tx: await tx("castVote", [enc.handle, enc.inputProof]), voteHandle: enc.handle };
+        },
+        async (out) => {
+          const v = await raw();
+          const r = await publicDecrypt([v.maizeVotes, v.fatwellVotes]);
+          lastTally = { abi: r.abiEncodedClearValues, proof: r.decryptionProof };
+          return { ...out, maize: Number(r.clearValues[v.maizeVotes]), fatwell: Number(r.clearValues[v.fatwellVotes]) };
+        },
+      ),
+
+    async recordElection() {
+      if (!lastTally) {
+        const v = await raw();
+        const r = await publicDecrypt([v.maizeVotes, v.fatwellVotes]);
+        lastTally = { abi: r.abiEncodedClearValues, proof: r.decryptionProof };
+      }
+      return { tx: await tx("recordElection", [lastTally.abi, lastTally.proof]) };
+    },
+
+    async reveal() {
+      const before = await raw();
+      const t =
+        before.phase === 5 || Number(before.phase) === 5 ? { hash: zeroHash, seconds: 0 } : await tx("revealCase");
+      const v = await raw();
+      const list: { label: string; handle: Hex }[] = [
+        ...[0, 1, 2].flatMap((i) => [
+          { label: `Evidence ${i + 1}, x`, handle: v.evX[i] },
+          { label: `Evidence ${i + 1}, y`, handle: v.evY[i] },
+        ]),
+        ...[0, 1, 2].map((i) => ({ label: `Rusty, round ${i + 1}`, handle: v.npcMoves[i] })),
+        { label: "Insider", handle: v.moleIdx },
+        { label: "Evidence count", handle: v.evidence },
+        { label: "Campaign fund", handle: v.fund },
+      ];
+      const r = await publicDecrypt(list.map((l) => l.handle));
+      const val = (h: Hex) => Number(r.clearValues[h]);
+      const file: CaseFile = {
+        evidenceSpots: [0, 1, 2].map((i) => ({ x: val(v.evX[i]), y: val(v.evY[i]) })),
+        npcMoves: [0, 1, 2].map((i) => val(v.npcMoves[i])),
+        mole: val(v.moleIdx),
+        evidence: val(v.evidence),
+        fund: val(v.fund),
+        handles: list.map((l) => ({ ...l, value: String(r.clearValues[l.handle]) })),
+      };
+      return { tx: t, file };
+    },
+
+    async verifyProof() {
+      const v = await raw();
+      const handles = [...v.evX, ...v.evY, ...v.npcMoves, v.moleIdx, v.evidence, v.fund];
+      const r = await publicDecrypt(handles);
+      // eth_call: kontraknya sendiri yang memutuskan, tanpa gas
+      const kmsValid = await publicClient
+        .simulateContract({
+          address: KMS_VERIFIER,
+          abi: kmsAbi,
+          functionName: "verifyDecryptionEIP712KMSSignatures",
+          args: [handles, r.abiEncodedClearValues, r.decryptionProof],
+          account: me,
+        })
+        .then((x) => x.result)
+        .catch((e) => {
+          // revert = tanda tangan ditolak; gangguan jaringan dilempar supaya tidak terbaca sebagai "palsu"
+          if (/revert/i.test(String((e as Error).message))) return false;
+          throw e;
+        });
+      return { kmsValid };
+    },
+
+    async readEvidence() {
+      const v = await raw();
+      if (v.evidence === zeroHash) return null;
+      const r = await mine([v.evidence]);
+      return Number(r[v.evidence]);
+    },
+  };
+}

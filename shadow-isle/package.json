@@ -1,0 +1,13 @@
+{
+  "name": "dead-men-vote",
+  "private": true,
+  "type": "module",
+  "description": "Root: dipakai Vercel untuk api/ (faucet). Frontend di app/, kontrak di contracts/.",
+  "dependencies": {
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.30",
+    "typescript": "^5.9.3"
+  }
+}

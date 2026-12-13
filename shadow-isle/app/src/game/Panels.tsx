@@ -1,0 +1,307 @@
+import type { ReactNode } from "react";
+import { EXPLORER } from "../config";
+import { NPCS } from "../world/locations";
+import { Portrait } from "../world/portrait";
+import type { CastId } from "../world/toon/cast";
+import { useGame } from "./store";
+import { DUEL_MOVES, NPC_NAMES, Phase } from "./types";
+
+const short = (h: string) => `${h.slice(0, 10)}…${h.slice(-6)}`;
+
+function Head({ who, children }: { who: CastId; children: ReactNode }) {
+  return (
+    <div className="panel-head">
+      <Portrait who={who} size={84} />
+      <h2>{children}</h2>
+    </div>
+  );
+}
+
+export function GamePanels() {
+  const panel = useGame((s) => s.panel);
+  const setPanel = useGame((s) => s.setPanel);
+  if (!panel) return null;
+  return (
+    <div className="hud-map" onClick={() => setPanel(null)}>
+      <div className="map-card game-card" onClick={(e) => e.stopPropagation()}>
+        {panel === "duel" && <DuelPanel />}
+        {panel === "lab" && <LabPanel />}
+        {panel === "bribe" && <BribePanel />}
+        {panel === "vote" && <VotePanel />}
+        {panel === "file" && <FilePanel />}
+        <button className="ghost close" onClick={() => setPanel(null)}>
+          Close (Esc)
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function DuelPanel() {
+  const { cs, known, busy, duel } = useGame();
+  const round = (cs?.duelRound ?? 0) + 1;
+  const done = (cs?.phase ?? 0) > Phase.Digging;
+  return (
+    <>
+      <Head who="rusty">Chapter 2 · Duel with Sheriff Rusty</Head>
+      <p className="handle">
+        Rusty&apos;s moves have been locked and encrypted since the case opened. Yours is sent encrypted too. Shoot beats
+        Reload, Reload beats Dodge, Dodge beats Shoot. Win 2 of 3 for +1 evidence. Lose and you drop 1.
+      </p>
+      {cs?.duelRound === 0 && <p className="warn">Round one closes the dig site in Old Ruby Mine.</p>}
+      <ul className="list">
+        {known.duel.map((d) => (
+          <li key={d.round}>
+            Round {d.round}: {DUEL_MOVES[d.move]}, {["a draw", "you WON", "you lost"][d.result]}
+          </li>
+        ))}
+      </ul>
+      {!done ? (
+        <>
+          <div>Round {round} of 3</div>
+          {DUEL_MOVES.map((m, i) => (
+            <button key={m} disabled={!!busy} onClick={() => duel(i)}>
+              {m}
+            </button>
+          ))}
+        </>
+      ) : (
+        <p className="ok">
+          {known.duelWon ? "You won the duel! +1 evidence." : "The duel is over."} Next stop: Willow Valley.
+        </p>
+      )}
+    </>
+  );
+}
+
+function LabPanel() {
+  const { cs, known, busy, nightDeposit, announceFund, accuse } = useGame();
+  if (!cs) return null;
+  const allNights = cs.nightsDone >= 3;
+  return (
+    <>
+      <Head who="ada">Chapter 3 · Dr. Ada&apos;s lab · The Insider</Head>
+      <p className="handle">
+        One of Rusty, Ruby, Pebble, and Tibbs is the Insider, picked at random and encrypted on-chain. Every night all
+        four pay into the Honest Campaign Fund, and the Insider quietly steals from it. Question one suspect per night.
+        Each clue is right 75% of the time.
+      </p>
+      <div>
+        Nights: {cs.nightsDone}/3 · Questioned: {cs.interrogations}/{cs.nightsDone}
+      </div>
+      <ul className="list">
+        {known.clues.map((c, i) => (
+          <li key={i}>
+            Night {c.night}: {NPC_NAMES[c.npc]} looked {c.nervous ? "NERVOUS" : "calm"}
+          </li>
+        ))}
+        {known.fundOk !== undefined && <li>Public news: the fund is {known.fundOk ? "full" : "SHORT"}</li>}
+      </ul>
+      {!allNights && (
+        <button disabled={!!busy || cs.interrogations < cs.nightsDone} onClick={nightDeposit}>
+          {cs.interrogations < cs.nightsDone
+            ? "Question someone first (walk up and press E)"
+            : `Pass night ${cs.nightsDone + 1}`}
+        </button>
+      )}
+      {allNights && (
+        <>
+          {!cs.fundAnnounced && (
+            <button className="ghost" disabled={!!busy} onClick={announceFund}>
+              Announce the fund (public)
+            </button>
+          )}
+          <div>Accuse the Insider:</div>
+          <div className="choices">
+            {NPC_NAMES.map((n, i) => (
+              <button key={n} className="choice" disabled={!!busy} onClick={() => accuse(i)}>
+                <Portrait who={NPCS[i].who} size={92} />
+                {n}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+function BribePanel() {
+  const { busy, acceptBribe, declineBribe } = useGame();
+  return (
+    <>
+      <Head who="jack">Finale · An offer at the Saloon</Head>
+      <p>“Governor Fatwell sends 50 GOLD. Vote the right way tomorrow, detective.”</p>
+      <p className="handle">
+        The GOLD lands as an encrypted balance (ERC-7984). Your vote stays secret either way: there is no receipt you
+        could show the man who paid you.
+      </p>
+      <button disabled={!!busy} onClick={acceptBribe}>
+        Take the 50 GOLD
+      </button>
+      <button className="ghost" disabled={!!busy} onClick={declineBribe}>
+        Refuse
+      </button>
+    </>
+  );
+}
+
+function VotePanel() {
+  const { cs, known, busy, vote, reveal, finishElection, setPanel, file } = useGame();
+  if (!cs) return null;
+  const tally = cs.electionRecorded ? { maize: cs.maizeVotes, fatwell: cs.fatwellVotes } : known.tally;
+  return (
+    <>
+      <h2>Finale · Election at Town Hall</h2>
+      {cs.phase === Phase.Finale ? (
+        <>
+          <p className="handle">
+            Your vote is encrypted in your browser. 20 townsfolk vote too, and the more evidence you have, the more of
+            them dare to pick Maize. Only the totals are ever opened.
+          </p>
+          <div className="choices two">
+            <button className="choice" disabled={!!busy} onClick={() => vote(true)}>
+              <Portrait who="maize" size={132} />
+              Granny Maize
+            </button>
+            <button className="choice" disabled={!!busy} onClick={() => vote(false)}>
+              <Portrait who="fatwell" size={132} />
+              Governor Fatwell
+            </button>
+          </div>
+        </>
+      ) : !cs.electionRecorded ? (
+        <>
+          <p>Your vote is in, but the contract has not recorded the result yet.</p>
+          <button disabled={!!busy} onClick={finishElection}>
+            Open the result
+          </button>
+        </>
+      ) : (
+        tally && (
+          <>
+            <div className="tally">
+              <Portrait who={tally.maize > tally.fatwell ? "maize" : "fatwell"} size={84} />
+              Maize <span className="val">{tally.maize}</span> · Fatwell <span className="val">{tally.fatwell}</span>
+            </div>
+            <p className={tally.maize > tally.fatwell ? "ok" : "warn"}>
+              {tally.maize > tally.fatwell
+                ? "Granny Maize wins! For the first time in 28 years, every vote was counted honestly."
+                : "Fatwell wins, and this time honestly. It turns out people really did vote for him."}
+            </p>
+            {cs.electionRecorded && <p className="handle">Recorded on-chain after the contract checked the KMS decryption proof.</p>}
+            <button disabled={!!busy} onClick={() => (file ? setPanel("file") : reveal())}>
+              Open the Case File
+            </button>
+          </>
+        )
+      )}
+    </>
+  );
+}
+
+const MARK = { pass: "Match", fail: "Mismatch", skip: "Not checked" } as const;
+
+function FilePanel() {
+  const { file, known, api, lastTx, checks, busy, verify } = useGame();
+  if (!file) return <p>Not opened yet.</p>;
+  const failed = checks?.filter((c) => c.state === "fail").length ?? 0;
+  const passed = checks?.filter((c) => c.state === "pass").length ?? 0;
+  return (
+    <>
+      <h2>Case File</h2>
+      <p className="handle">The case is closed, so every secret is now open to everyone.</p>
+      <table className="file">
+        <tbody>
+          <tr>
+            <th>Evidence was at</th>
+            <td>{file.evidenceSpots.map((e) => `(${e.x},${e.y})`).join("  ")}</td>
+          </tr>
+          <tr>
+            <th>Rusty&apos;s duel moves</th>
+            <td>
+              {file.npcMoves
+                .map((m, i) => {
+                  const mine = known.duel.find((d) => d.round === i + 1);
+                  return mine ? `${DUEL_MOVES[m]} (you: ${DUEL_MOVES[mine.move]})` : DUEL_MOVES[m];
+                })
+                .join(", ")}
+            </td>
+          </tr>
+          <tr>
+            <th>The Insider</th>
+            <td>
+              {NPC_NAMES[file.mole]}
+              {known.accused && `. You accused ${NPC_NAMES[known.accused.npc]}.`}
+            </td>
+          </tr>
+          <tr>
+            <th>Evidence at the election</th>
+            <td>{file.evidence}</td>
+          </tr>
+          <tr>
+            <th>Campaign fund</th>
+            <td>{file.fund} of 120 needed</td>
+          </tr>
+          <tr>
+            <th>Your ballot</th>
+            <td>Still sealed. It is never opened.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      {!checks ? (
+        <div className="verify">
+          <p>Do not take our word for it. Replay the whole case against what you saw while playing.</p>
+          <button disabled={!!busy} onClick={verify}>
+            Verify this case
+          </button>
+        </div>
+      ) : (
+        <div className="verify" role="status">
+          <strong className={failed ? "err" : "ok"}>
+            {failed ? `${failed} checks did not match.` : `${passed} checks passed. Nothing was changed behind your back.`}
+          </strong>
+          <ul className="checks">
+            {checks.map((c) => (
+              <li key={c.label} className={c.state}>
+                <b>{MARK[c.state]}</b>
+                <span>
+                  {c.label}
+                  <small>{c.detail}</small>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {file.handles.length > 0 && (
+        <details>
+          <summary>All {file.handles.length} ciphertext handles</summary>
+          <ul className="list handle">
+            {file.handles.map((h) => (
+              <li key={h.handle}>
+                {h.label}: {short(h.handle)} = {h.value}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {api?.kind === "chain" && (
+        <p className="handle">
+          <a href={`${EXPLORER}/address/${api.caseContract}#events`} target="_blank" rel="noreferrer">
+            Contract events
+          </a>
+          {lastTx && lastTx.seconds > 0 && (
+            <>
+              {" · "}
+              <a href={`${EXPLORER}/tx/${lastTx.hash}`} target="_blank" rel="noreferrer">
+                Latest transaction
+              </a>
+            </>
+          )}
+        </p>
+      )}
+    </>
+  );
+}

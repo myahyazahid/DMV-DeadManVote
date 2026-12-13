@@ -1,0 +1,5 @@
+node_modules
+.env
+.env.local
+dist
+contracts/hardhat.local-solc.config.ts
