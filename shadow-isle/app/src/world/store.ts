@@ -1,3 +1,4 @@
+import type { Reaction } from "../audio/reactions";
 import { create } from "zustand";
 import type { CastId } from "./toon/cast";
 
@@ -35,7 +36,7 @@ export type Collider = { x: number; z: number; w: number; d: number; h?: number 
 /** Posisi pemain terkini, dibaca NPC tiap frame tanpa memicu render React. */
 export const playerPos = { x: 0, y: 0, z: 6, yaw: Math.PI };
 
-export type Talk = { id: string; who?: CastId; name: string; lines: string[]; i: number };
+export type Talk = { reaction?: Reaction; id: string; who?: CastId; name: string; lines: string[]; i: number };
 
 type WorldState = {
   location: LocationId;

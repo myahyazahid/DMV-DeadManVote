@@ -1,8 +1,9 @@
+import type { Reaction } from "../audio/reactions";
 import { create } from "zustand";
 import { playerPos, useWorld } from "../world/store";
 import { CUTSCENES, type Cutscene, type CutsceneId } from "./scripts";
 
-export type Vars = Record<string, string>;
+export type Vars = Record<string, string> & { reaction?: Reaction };
 type Active = {
   id: CutsceneId;
   shot: number;

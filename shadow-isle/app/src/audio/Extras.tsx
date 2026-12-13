@@ -40,7 +40,8 @@ export default function Extras() {
               </ul>
             </section>
           ))}
-          <p className="handle">Files were trimmed, looped, and levelled for the game.</p>
+          <p className="handle">Voice clips were trimmed and levelled. Tatoeba recordings are licensed under{" "}
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.</p>
           <button autoFocus onClick={() => dialog.current?.close()}>Close</button>
         </div>
       </dialog>

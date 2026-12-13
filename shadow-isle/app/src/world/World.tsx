@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Group, NeutralToneMapping, PMREMGenerator, Vector3, type DirectionalLight } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { talkReaction } from "../audio/reactions";
 import { Soundtrack } from "../audio/Soundtrack";
 import { Arrival, Overlay, Typed } from "../cutscene/Overlay";
 import { SETS, type SetDef } from "../cutscene/sets";
@@ -285,7 +286,8 @@ function TalkBox() {
   const talk = useWorld((s) => s.talk);
   if (!talk) return null;
   const raw = talk.lines[talk.i];
-  const told = !talk.who || raw.startsWith("*");
+  const voice = !talk.who || raw.startsWith("*") ? undefined
+    : talk.i === 0 && talk.reaction ? talk.reaction : talkReaction(talk.who, talk.i, raw);
   const last = talk.i + 1 >= talk.lines.length;
   return (
     <div className="talk" onClick={() => useWorld.getState().nextLine()}>
@@ -293,7 +295,7 @@ function TalkBox() {
         {talk.who && <Portrait who={talk.who} size={76} />}
         <div>
           <strong>{talk.name}</strong>
-          <Typed key={`${talk.id}${talk.i}`} text={raw.replace(/^\*/, "")} who={told ? undefined : talk.who} />
+          <Typed key={`${talk.id}${talk.i}`} text={raw.replace(/^\*/, "")} voice={voice} />
         </div>
         <span className="next">
           <kbd>E</kbd> {last ? "Close" : "Next"}

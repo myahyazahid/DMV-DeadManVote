@@ -183,6 +183,7 @@ export const useGame = create<GameState>((set, get) => {
       const round = (get().cs?.duelRound ?? 0) + 1;
       return act("Duel: 3, 2, 1, draw!", async (api) => {
         const r = await playDuring(round === 1 ? "standoff" : "draw", api.duel(move, round), (r) => ({
+          reaction: (["thinking", "touche", "tooBad"] as const)[r.result],
           result: [
             "Both of us moved the same way. Nobody falls.",
             "You got me, stranger. Fair and square.",
@@ -214,6 +215,9 @@ export const useGame = create<GameState>((set, get) => {
         useWorld.getState().startTalk({
           id: `npc-${npc}`,
           who: SUSPECTS[npc],
+          reaction: r.nervous
+            ? (["well", "what", "question", "noNo"] as const)[npc]
+            : (["thinking", "noWorries", "okay", "nowThen"] as const)[npc],
           name: NPC_NAMES[npc],
           lines: [ALIBIS[npc][r.nervous ? 1 : 0], `*${NPC_NAMES[npc]} looks ${r.nervous ? "NERVOUS. Keep an eye on this one." : "calm."}`],
         });
@@ -234,6 +238,7 @@ export const useGame = create<GameState>((set, get) => {
         patch({ accused: { npc, correct: r.correct } });
         await get().refresh();
         await play("fiveKeys", {
+          reaction: r.correct ? "thanks" : "sigh",
           verdict: r.correct
             ? `You were right. ${NPC_NAMES[npc]} was the Insider. That gives us two more pieces of evidence.`
             : `It was not ${NPC_NAMES[npc]}. The real Insider slipped away with the fund.`,

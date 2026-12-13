@@ -2,7 +2,7 @@
 // Nada petunjuk dan suara hewan dibuat langsung dari osilator, tanpa berkas.
 import { Howl, Howler } from "howler";
 import { create } from "zustand";
-import { SYLLABLES, type Syllable } from "./syllables";
+import { REACTIONS, type Reaction } from "./reactions";
 
 /** Volume dasar tiap berkas. Musik sudah disamakan kerasnya, jadi angkanya cukup menentukan lapisan. */
 const MUSIC = { "music-theme": 0.5, "music-town": 0.4, "music-duel": 0.45, "music-chase": 0.42 };
@@ -79,7 +79,7 @@ function effect(name: Sfx): Howl {
 /** Efek kecil dan suara tokoh dimuat di awal supaya bunyi pertamanya tidak terlambat. */
 export const preloadSfx = () => {
   (Object.keys(SFX) as Sfx[]).forEach(effect);
-  (Object.keys(SYLLABLES) as Reader[]).forEach((n) => void reader(n).catch(() => undefined));
+  void loadReactions().catch(() => undefined);
 };
 export function sfx(name: Sfx, rate = 1) {
   // sebelum ada klik/tombol, browser menahan suara. Jangan ditumpuk untuk nanti.
@@ -124,7 +124,7 @@ export const errorTone = () => tone(196, 0, 0.4, 0.18, "sawtooth", 98);
 
 const ready = () => (Howler.ctx?.state === "running" ? Howler.ctx : null);
 let noiseBuf: AudioBuffer | undefined;
-/** Desis pendek: percikan air, ledakan pasir, huruf S. */
+/** Desis pendek: percikan air dan ledakan pasir. */
 export function noise(at: number, dur: number, gain: number, freq: number, q = 0.8, out?: AudioNode) {
   const ctx = ready();
   if (!ctx) return;
@@ -153,114 +153,68 @@ export const splash = () => {
 /** Lonceng: beberapa nada tak selaras yang memudar lama. */
 export const bell = () => [1, 2, 2.4, 3, 4.2].forEach((k, i) => tone(392 * k, 0, 2.6 - i * 0.4, 0.16 / (i + 1), "sine"));
 
-// ---------------------------------------------------------------- suara tokoh
-/**
- * Ocehan tokoh dari suara manusia asli: suku kata dipotong dari pembaca LibriVox (domain publik, bukan AI),
- * lalu dirangkai acak mengikuti lagu kalimat. `from` pembacanya, `rate` kecepatan putar (lebih dari 1 = lebih tinggi dan kecil).
- */
-type Reader = keyof typeof SYLLABLES;
-const VOICES: Record<string, { from: Reader; rate: number }> = {
-  fatwell: { from: "vendetti", rate: 1.04 }, jack: { from: "bobr", rate: 0.9 }, rusty: { from: "wales", rate: 1.04 },
-  petugas: { from: "kilmer", rate: 1.1 }, mandor: { from: "melin", rate: 0.92 }, tibbs: { from: "penn", rate: 1.16 },
-  maize: { from: "sue", rate: 0.96 }, ada: { from: "michelle", rate: 1.04 }, ruby: { from: "laurie", rate: 1 }, pebble: { from: "like", rate: 1.24 },
-  penny: { from: "laura", rate: 1.12 }, annie: { from: "rowdy", rate: 0.94 }, pete: { from: "barkley", rate: 1.06 },
-  moss: { from: "wilcox", rate: 0.9 }, button: { from: "mary", rate: 1.5 }, nugget: { from: "kilmer", rate: 1.22 }, barley: { from: "wilcox", rate: 1.02 },
-  flint: { from: "melin", rate: 1.14 }, coral: { from: "mary", rate: 1.02 },
-  sol: { from: "rowdy", rate: 1.08 }, digby: { from: "barkley", rate: 0.93 }, birch: { from: "wales", rate: 0.92 }, marina: { from: "like", rate: 0.98 },
-  brine: { from: "vendetti", rate: 0.92 }, narrator: { from: "penn", rate: 0.96 },
-};
-const readers = new Map<Reader, Promise<AudioBuffer>>();
-function reader(name: Reader) {
-  let r = readers.get(name);
-  if (!r) {
-    // dekode tanpa menunggu klik pertama; kalau gagal, dicoba lagi saat tokoh itu bicara
-    r = fetch(src(`voice-${name}`)[0]).then((x) => x.arrayBuffer()).then((b) => new OfflineAudioContext(1, 1, 44100).decodeAudioData(b));
-    r.catch(() => readers.delete(name));
-    readers.set(name, r);
-  }
-  return r;
+// ---------------------------------------------------------------- reaksi suara manusia
+export const TYPE_S = 0.034; // kecepatan teks saja, independen dari suara
+let recording: Promise<AudioBuffer> | undefined;
+function loadReactions() {
+  return recording ??= fetch(src("reactions")[0])
+    .then((r) => {
+      if (!r.ok) throw new Error("Could not load voice recordings");
+      return r.arrayBuffer();
+    })
+    .then((bytes) => new OfflineAudioContext(1, 1, 32000).decodeAudioData(bytes))
+    .catch((error) => {
+      recording = undefined; // coba lagi pada percakapan berikutnya
+      throw error;
+    });
 }
-/** Kecepatan teks mengetik (detik per huruf). Suaranya dijadwalkan dengan laju yang sama. */
-export const TYPE_S = 0.034;
 
-const VOICE_GAIN = 1.15;
-type Cue = { at: number; from: number; dur: number; rate: number };
-/** Susun suku kata untuk satu kalimat: nada melandai per anak kalimat, naik di akhir pertanyaan, jeda di tanda baca. */
-export function phrase(who: string, text: string): Cue[] {
-  const v = VOICES[who] ?? VOICES.narrator;
-  const pool: Syllable[] = SYLLABLES[v.from];
-  const used: Syllable[] = [];
-  const cues: Cue[] = [];
-  for (const m of text.matchAll(/[^.,!?;:]*[a-z0-9][^.,!?;:]*[.,!?;:]*/gi)) {
-    const start = m.index * TYPE_S;
-    const end = start + m[0].length * TYPE_S;
-    const asks = /\?/.test(m[0]);
-    const lift = /!/.test(m[0]) ? 0.1 : 0;
-    let t = Math.max(start, cues.length ? cues[cues.length - 1].at + 0.2 : 0);
-    let beat = Math.random() < 0.5 ? 1 : 0;
-    do {
-      const u = Math.min(1, (t - start) / Math.max(0.2, end - start - 0.2)); // 0 awal, 1 akhir anak kalimat
-      const aim = 1.1 + lift - 0.2 * u + (beat % 3 === 0 ? 0.09 : -0.03) + (asks && u > 0.7 ? 0.34 : 0);
-      const want = text.slice(Math.floor(t / TYPE_S)).match(/[aeiou]/i)?.[0].toLowerCase();
-      let best = pool[0];
-      let low = Infinity;
-      for (const q of pool) {
-        const cost = Math.abs(Math.log(q[2] / aim)) * 5 + (q[3] === want ? 0 : 0.35) + (used.includes(q) ? 2 : 0) + Math.abs(q[1] - (u > 0.8 ? 0.27 : beat % 3 ? 0.19 : 0.23)) * 5 + Math.random() * 0.3;
-        if (cost < low) [best, low] = [q, cost];
+let currentVoice: AudioBufferSourceNode | undefined;
+
+/** Putar satu rekaman pada kecepatan asli. Abaikan klip yang terlambat dimuat setelah dialog berganti. */
+export function speak(clip: Reaction) {
+  const ctx = Howler.ctx;
+  if (!ctx || !useSound.getState().on || document.hidden) return;
+  const [offset, duration] = REACTIONS[clip];
+  let cancelled = false;
+  let cancelPlayback: (() => void) | undefined;
+  const requested = performance.now();
+  void loadReactions().then((buffer) => {
+    if (cancelled || document.hidden || !useSound.getState().on || performance.now() - requested > 900) return;
+    const voice = ctx.createBufferSource();
+    const volume = ctx.createGain();
+    voice.buffer = buffer;
+    voice.connect(volume).connect(Howler.masterGain);
+    const start = ctx.currentTime + 0.035;
+    const end = start + duration / 1000;
+    volume.gain.setValueAtTime(0, start);
+    volume.gain.linearRampToValueAtTime(1, start + 0.008);
+    volume.gain.setValueAtTime(1, end - 0.024);
+    volume.gain.linearRampToValueAtTime(0, end);
+    voice.onended = () => {
+      voice.disconnect();
+      volume.disconnect();
+      if (currentVoice === voice) {
+        currentVoice = undefined;
+        music.duck(1);
       }
-      used.push(best);
-      if (used.length > 14) used.shift();
-      const rate = v.rate * Math.min(1.06, Math.max(0.95, aim / best[2]));
-      const dur = best[1] / rate;
-      cues.push({ at: t, from: best[0], dur: best[1], rate });
-      // suku kata dalam satu kata saling menempel, antar kata ada celah kecil
-      t += dur - 0.035 + (++beat % 3 === 0 ? 0.035 : 0);
-    } while (t < end - 0.16);
-  }
-  return cues;
-}
-
-let speech = 0;
-/** Ucapkan satu kalimat, selaras dengan teks yang sedang mengetik. Mengembalikan fungsi untuk berhenti. */
-export function speak(who: string, text: string): () => void {
-  const ctx = ready();
-  if (!ctx) return () => undefined;
-  const out = ctx.createGain();
-  out.gain.value = VOICE_GAIN;
-  out.connect(Howler.masterGain);
-  const t0 = ctx.currentTime + 0.03;
-  // musik mengalah selama ada yang bicara
-  const id = ++speech;
-  music.duck(0.4);
-  const rest = () => void (id === speech && music.duck(1));
-  let stopped = false;
-  const cues = phrase(who, text);
-  reader((VOICES[who] ?? VOICES.narrator).from).then((buffer) => {
-    if (stopped) return;
-    let last: AudioBufferSourceNode | undefined;
-    for (const c of cues) {
-      if (t0 + c.at < ctx.currentTime) continue; // berkasnya baru selesai dimuat: susul dari tengah kalimat
-      const n = ctx.createBufferSource();
-      n.buffer = buffer;
-      n.playbackRate.value = c.rate;
-      n.connect(out);
-      n.start(t0 + c.at, c.from, c.dur);
-      last = n;
-    }
-    const done = () => {
-      out.disconnect();
-      rest();
     };
-    if (last) last.onended = done;
-    else done();
-  }, rest);
+    voice.start(start, offset / 1000, duration / 1000);
+    currentVoice = voice;
+    music.duck(0.32);
+    cancelPlayback = () => {
+      if (currentVoice !== voice) return;
+      const now = ctx.currentTime;
+      const value = volume.gain.value;
+      volume.gain.cancelScheduledValues(now);
+      volume.gain.setValueAtTime(value, now);
+      volume.gain.linearRampToValueAtTime(0, now + 0.025);
+      voice.stop(now + 0.026);
+    };
+  }, () => { /* Teks dan musik tetap jalan saat berkas gagal dimuat. */ });
   return () => {
-    stopped = true;
-    out.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
-    setTimeout(() => {
-      out.disconnect();
-      rest(); // kalau baris berikutnya langsung menyusul, musik tetap pelan
-    }, 350);
+    cancelled = true;
+    cancelPlayback?.();
   };
 }
 

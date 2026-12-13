@@ -1,5 +1,6 @@
 // Semua cutscene sebagai data: daftar shot berisi kamera, posisi tokoh, dan satu baris dialog.
 // Pemutarnya ada di Stage.tsx (3D) dan Overlay.tsx (dialog). Teks berbahasa Inggris sesuai PRD.
+import type { Reaction } from "../audio/reactions";
 import type { Ambience, Music, Sfx } from "../audio/sound";
 import type { CastId } from "../world/toon/cast";
 import type { P2, P3 } from "../world/toon/geo";
@@ -28,7 +29,7 @@ export type Shot = {
   cam: [pos: P3, look: P3];
   to?: [pos: P3, look: P3];
   actors?: Partial<Record<ActorId, Pose>>;
-  line?: { who?: CastId; text: string };
+  line?: { who?: CastId; text: string; voice?: Reaction | "outcome" };
   set?: SetId;
   /** teks besar di tengah layar */
   big?: string;
@@ -81,7 +82,7 @@ const countdown: Shot[] = [
     sfx: [["shot", 0]],
     fx: "flash",
     actors: { rusty: { mode: "talk" }, tumbleweed: { hidden: true } },
-    line: { who: "rusty", text: "{result}" },
+    line: { voice: "outcome", who: "rusty", text: "{result}" },
   },
 ];
 
@@ -116,7 +117,7 @@ export const CUTSCENES = {
           pebble: { at: [2.6, 7.5], rot: W },
           rusty: { at: [3.8, 7.1], rot: W },
         },
-        line: { text: "Long ago, the people of Shadow Isle made a promise. Every four years, every voice counts." },
+        line: { voice: "remember", text: "Long ago, the people of Shadow Isle made a promise. Every four years, every voice counts." },
       },
       {
         dur: 5.5,
@@ -132,7 +133,7 @@ export const CUTSCENES = {
           ruby: { at: [2.6, 9.2], rot: -2.5 },
           fatwell: { at: [0, 7], rot: 0.1, mode: "wave" },
         },
-        line: { text: "Then Buckley Fatwell won the vote. And won. And won again. Seven times in a row." },
+        line: { voice: "thankYou", text: "Then Buckley Fatwell won the vote. And won. And won again. Seven times in a row." },
       },
       {
         set: "dustyNight",
@@ -150,7 +151,7 @@ export const CUTSCENES = {
           realBox: { carriedBy: "jack" },
           graves: { at: [0, 0] },
         },
-        line: { text: "Ninety-nine point seven percent, every single time. Even the graveyard voted for him." },
+        line: { voice: "thinking", text: "Ninety-nine point seven percent, every single time. Even the graveyard voted for him." },
       },
       {
         dur: 5.5,
@@ -164,7 +165,7 @@ export const CUTSCENES = {
           bonfire: { at: [0.75, 20.1] },
           ballot: { carriedBy: "jack" },
         },
-        line: { text: "And anyone who asked to see the count was shown a fire instead." },
+        line: { voice: "theyLie", text: "And anyone who asked to see the count was shown a fire instead." },
       },
       {
         set: "valley",
@@ -179,7 +180,7 @@ export const CUTSCENES = {
           bonfire: { hidden: true },
           ballot: { at: [-2.75, -1.9], y: 1.45, rot: 0.25, carriedBy: undefined },
         },
-        line: { text: "Far away, a banished scientist invented a strange new ink. A machine can count it. Nobody can read it." },
+        line: { voice: "hmm", text: "Far away, a banished scientist invented a strange new ink. A machine can count it. Nobody can read it." },
       },
       {
         set: "pier",
@@ -195,14 +196,14 @@ export const CUTSCENES = {
           ship: { at: [4.4, 9.5] },
           kotak: { at: [0, 10.6], to: [0, 4.6], mode: "walk" },
         },
-        line: { text: "All the island needed was someone to ask the right questions. One foggy morning, a detective stepped off the boat." },
+        line: { voice: "morning", text: "All the island needed was someone to ask the right questions. One foggy morning, a detective stepped off the boat." },
       },
       {
         dur: 5,
         cam: [[-1.5, 1.2, 0.9], [0, 1.6, 4.6]],
         to: [[-0.8, 1.35, 1.6], [0, 1.65, 4.6]],
         actors: { kotak: { rot: N + 0.15, mode: "idle" } },
-        line: { text: "That detective is you. Find the truth, and give the island one honest count." },
+        line: { voice: "hereWeGo", text: "That detective is you. Find the truth, and give the island one honest count." },
       },
     ],
   },
@@ -223,7 +224,7 @@ export const CUTSCENES = {
           box: { at: [0, 7], y: 0.75 },
           maize: { at: [-1.3, 7], rot: 0.7 },
         },
-        line: { who: "maize", text: "Funny. My ballot box was a different colour this morning." },
+        line: { voice: "hmm", who: "maize", text: "Funny. My ballot box was a different colour this morning." },
       },
       {
         dur: 3.5,
@@ -236,7 +237,7 @@ export const CUTSCENES = {
           realBox: { carriedBy: "jack" },
           maize: { rot: 0.9, mode: "nervous" },
         },
-        line: { who: "jack", text: "Out of the way! Official election business!" },
+        line: { voice: "comingThrough", who: "jack", text: "Out of the way! Official election business!" },
       },
       {
         set: "dustyNight",
@@ -256,14 +257,14 @@ export const CUTSCENES = {
           kotak: { at: [-5.6, 2.4], rot: 1.2 },
           fatwell: { at: [0, 7], rot: 0.1 },
         },
-        line: { who: "fatwell", text: "99.7 percent! What a surprise. Again!" },
+        line: { voice: "alright", who: "fatwell", text: "99.7 percent! What a surprise. Again!" },
       },
       {
         dur: 4,
         cam: [[-3.4, 1.9, 5.2], [-4.9, 1.5, 2]],
         fx: "fireworks",
         actors: { maize: { rot: -0.45 } },
-        line: { who: "maize", text: "Even my husband voted for him. He has been dead for twelve years." },
+        line: { voice: "surprised", who: "maize", text: "Even my husband voted for him. He has been dead for twelve years." },
       },
       {
         dur: 3.2,
@@ -276,7 +277,7 @@ export const CUTSCENES = {
           petugas: { at: [-7.2, 11], to: [-4.7, 9.2], rot: 1.2, mode: "walk" },
           ballot: { carriedBy: "petugas" },
         },
-        line: { who: "petugas", text: "Psst. Detective. Over here." },
+        line: { voice: "hey", who: "petugas", text: "Psst. Detective. Over here." },
       },
       {
         dur: 5,
@@ -284,13 +285,13 @@ export const CUTSCENES = {
         to: [[-3.9, 1.8, 12.0], [-4.3, 0.9, 9.2]],
         sfx: [["page", 0.2]],
         actors: { petugas: { rot: 0.3, mode: "talk" } },
-        line: { who: "petugas", text: "This ballot survived the fire. A machine can count its ink, but no one can read it." },
+        line: { voice: "nowThen", who: "petugas", text: "This ballot survived the fire. A machine can count its ink, but no one can read it." },
       },
       {
         dur: 4,
         cam: [[-4.6, 1.9, 13], [-3.7, 1.3, 9.1]],
         actors: { petugas: { rot: 1.1 } },
-        line: { who: "petugas", text: "The real boxes are buried in Old Ruby Mine. Then find Dr. Quill!" },
+        line: { voice: "digDeep", who: "petugas", text: "The real boxes are buried in Old Ruby Mine. Then find Dr. Quill!" },
       },
     ],
   },
@@ -310,7 +311,7 @@ export const CUTSCENES = {
           rusty: { at: [4.5, 7.5], rot: W },
           tumbleweed: { at: [6, 11], to: [-3, 5.4] },
         },
-        line: { who: "rusty", text: "Pick your move, stranger. Mine has been locked since sunrise." },
+        line: { voice: "dare", who: "rusty", text: "Pick your move, stranger. Mine has been locked since sunrise." },
       },
       ...countdown,
     ],
@@ -328,13 +329,13 @@ export const CUTSCENES = {
         dur: 4.5,
         cam: [[-2.8, 1.9, 2.0], [-3.2, 1.3, -2.4]],
         actors: { ada: { at: [-4.2, -2.4], rot: 0.9 }, kotak: { at: [-2.0, -2.4], rot: -1.1 } },
-        line: { who: "ada", text: "{verdict}" },
+        line: { voice: "outcome", who: "ada", text: "{verdict}" },
       },
       {
         dur: 5,
         cam: [[-3.4, 1.8, 1.0], [-4.2, 1.4, -2.4]],
         to: [[-3.5, 1.8, 0.5], [-4.2, 1.4, -2.4]],
-        line: { who: "ada", text: "Now for election day. My Shadow Ink lets a machine add up votes that it cannot read." },
+        line: { voice: "hmm", who: "ada", text: "Now for election day. My Shadow Ink lets a machine add up votes that it cannot read." },
       },
       {
         dur: 5.5,
@@ -342,18 +343,18 @@ export const CUTSCENES = {
         to: [[-2.8, 2.1, 2.9], [-3.2, 1.9, -2.4]],
         sfx: [["key", 0.3]],
         actors: { keys: { at: [-3.1, -2.4], y: 2.7 } },
-        line: { who: "ada", text: "But ink is worthless if one man holds the key. So I broke the key into five pieces." },
+        line: { voice: "why", who: "ada", text: "But ink is worthless if one man holds the key. So I broke the key into five pieces." },
       },
       {
         dur: 5.5,
         cam: [[-3.3, 1.8, 1.4], [-4.0, 1.6, -2.4]],
-        line: { who: "ada", text: "Granny, Rusty, Ruby, Pebble, and one of Fatwell's own. Nobody can open the count alone. Not even me." },
+        line: { voice: "who", who: "ada", text: "Granny, Rusty, Ruby, Pebble, and one of Fatwell's own. Nobody can open the count alone. Not even me." },
       },
       {
         dur: 5,
         cam: [[-0.6, 2.8, 5.4], [-3.5, 1.9, -2]],
         to: [[-0.2, 3.0, 6.2], [-3.5, 2.0, -2]],
-        line: { text: "The blockchain works the same way. Zama splits its key across a network, and most of it must agree to open anything." },
+        line: { voice: "see", text: "The blockchain works the same way. Zama splits its key across a network, and most of it must agree to open anything." },
       },
     ],
   },
@@ -370,18 +371,18 @@ export const CUTSCENES = {
         cam: [[8.7, 1.9, 4.2], [8.0, 1.3, -1.3]],
         to: [[8.5, 1.8, 3.6], [8.0, 1.3, -1.3]],
         actors: { jack: { at: [8.9, -1.7], rot: -0.9 }, kotak: { at: [7.0, -0.9], rot: 2.0 } },
-        line: { who: "jack", text: "Fifty GOLD, detective. All you do is vote Fatwell tomorrow." },
+        line: { voice: "heyYou", who: "jack", text: "Fifty GOLD, detective. All you do is vote Fatwell tomorrow." },
       },
       {
         dur: 3.4,
         cam: [[7.3, 1.8, 0.9], [8.9, 1.6, -1.7]],
-        line: { who: "jack", text: "Then you show us your ballot. Simple." },
+        line: { voice: "gotThat", who: "jack", text: "Then you show us your ballot. Simple." },
       },
       {
         dur: 4.4,
         cam: [[9.6, 1.9, 1.5], [7.0, 1.5, -0.9]],
         to: [[9.3, 1.8, 1.1], [7.0, 1.5, -0.9]],
-        line: { text: "Except there is nothing to show. An encrypted ballot cannot prove how you voted, not even if you want it to." },
+        line: { voice: "truth", text: "Except there is nothing to show. An encrypted ballot cannot prove how you voted, not even if you want it to." },
       },
     ],
   },
@@ -404,7 +405,7 @@ export const CUTSCENES = {
           pebble: { at: [1.8, 5.5], rot: -0.5 },
           tibbs: { at: [3.1, 7.2], rot: -1.1 },
         },
-        line: { text: "Every ballot is in, and still sealed. Five keepers step up with five keys." },
+        line: { voice: "shallWe", text: "Every ballot is in, and still sealed. Five keepers step up with five keys." },
       },
       { dur: 1.7, sfx: [["key", 0.2]], cam: [[-1.5, 1.9, 9.8], [-3.0, 1.5, 7.2]], actors: { maize: { mode: "wave" }, engine: { lit: 1 } } },
       { dur: 1.7, sfx: [["key", 0.2]], cam: [[-0.2, 1.9, 8.8], [-1.8, 1.6, 5.5]], actors: { maize: { mode: "idle" }, rusty: { mode: "wave" }, engine: { lit: 2 } } },
@@ -416,7 +417,7 @@ export const CUTSCENES = {
         cam: [[1.0, 1.9, 9.8], [3.0, 1.5, 7.2]],
         to: [[1.7, 1.8, 9.9], [3.0, 1.5, 7.2]],
         actors: { pebble: { mode: "idle" }, tibbs: { mode: "nervous" } },
-        line: { who: "tibbs", text: "One moment. I had it right here. I need three stamps before I can use a key." },
+        line: { voice: "whatToDo", who: "tibbs", text: "One moment. I had it right here. I need three stamps before I can use a key." },
         hold: { wait: "The key network is opening the totals. Single ballots stay sealed." },
       },
       {
@@ -428,7 +429,7 @@ export const CUTSCENES = {
         sfx: [["key", 0], ["cheer", 0.4], ["fireworks", 0.4]],
         actors: { tibbs: { mode: "wave" }, maize: { mode: "wave" }, ruby: { mode: "wave" }, pebble: { mode: "wave" }, rusty: { mode: "wave" }, engine: { lit: 5 } },
         big: "{maize} : {fatwell}",
-        line: { text: "Granny Maize {maize}, Governor Fatwell {fatwell}." },
+        line: { voice: "done", text: "Granny Maize {maize}, Governor Fatwell {fatwell}." },
       },
     ],
   },
@@ -444,13 +445,13 @@ export const CUTSCENES = {
         cam: [[-3.6, 2.0, 4.4], [0, 1.4, 0.8]],
         to: [[-3.0, 1.9, 4.0], [0, 1.4, 0.8]],
         actors: { ribbon: { at: [0, 1.9] }, fatwell: { at: [0, 0.9], rot: 0 }, rusty: { at: [-7, -1.5], rot: 1.4 } },
-        line: { who: "fatwell", text: "Construction of this dock is proceeding exactly as planned!" },
+        line: { voice: "alrightThen", who: "fatwell", text: "Construction of this dock is proceeding exactly as planned!" },
       },
       {
         dur: 4.2,
         cam: [[1.9, 2.0, 5.4], [-0.6, 1.3, 0.8]],
         actors: { rusty: { to: [-1.5, 0.9], rot: E, mode: "walk" }, fatwell: { rot: -0.8, mode: "nervous" } },
-        line: { who: "rusty", text: "Governor, you lost. And this time, somebody counted." },
+        line: { voice: "enough", who: "rusty", text: "Governor, you lost. And this time, somebody counted." },
       },
       {
         dur: 4.4,
@@ -464,7 +465,7 @@ export const CUTSCENES = {
           ada: { at: [1.9, 0.1], rot: -0.3 },
           kotak: { at: [-1.4, 0.1], rot: 0.5 },
         },
-        line: { who: "maize", text: "Right. Who here can hold a hammer? That dock will not build itself." },
+        line: { voice: "thankYouMaize", who: "maize", text: "Right. Who here can hold a hammer? That dock will not build itself." },
       },
       {
         dur: 4.6,
@@ -473,7 +474,7 @@ export const CUTSCENES = {
         fx: "fireworks",
         sfx: [["cheer", 0], ["fireworks", 0.3]],
         actors: { maize: { mode: "wave" }, ada: { mode: "wave" } },
-        line: { text: "{maize} votes to {fatwell}. The first honest count in twenty-eight years." },
+        line: { voice: "done", text: "{maize} votes to {fatwell}. The first honest count in twenty-eight years." },
       },
     ],
   },
@@ -494,7 +495,7 @@ export const CUTSCENES = {
           ada: { at: [3.1, 0.2], rot: -0.9 },
           kotak: { at: [4.4, 0.9], rot: -1.1 },
         },
-        line: { who: "fatwell", text: "They chose me! And I did not even have to cheat! Wait, how did that happen?" },
+        line: { voice: "isThatSo", who: "fatwell", text: "They chose me! And I did not even have to cheat! Wait, how did that happen?" },
       },
       {
         dur: 5.2,
@@ -502,14 +503,14 @@ export const CUTSCENES = {
         rate: 0.8,
         amb: "amb-waves",
         cam: [[1.6, 1.9, 3.4], [3.4, 1.5, 0.4]],
-        line: { who: "ada", text: "Democracy does not promise a good choice, Kotak. Only that the choice is really yours." },
+        line: { voice: "sigh", who: "ada", text: "Democracy does not promise a good choice, Kotak. Only that the choice is really yours." },
       },
       {
         dur: 4.6,
         cam: [[-8, 3.6, 12], [0, 1.6, 0]],
         to: [[-10, 4.6, 15], [0, 2.0, 0]],
         actors: { fatwell: { mode: "wave" } },
-        line: { text: "{fatwell} votes to {maize}. The wrong man, perhaps. But the first honest count in twenty-eight years." },
+        line: { voice: "thinking", text: "{fatwell} votes to {maize}. The wrong man, perhaps. But the first honest count in twenty-eight years." },
       },
     ],
   },

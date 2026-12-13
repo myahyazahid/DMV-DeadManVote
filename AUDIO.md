@@ -2,11 +2,15 @@
 
 Dicek 5 Des 2026 dari halaman aslinya. **Aturan kita: cuma pakai yang gratis dan lisensinya jelas boleh komersial** (hadiah lomba berupa uang). Lisensi bisa berubah: cek lagi sebelum dipakai, dan tulis semua kredit di README repo + layar kredit.
 
-**Update 13 Des 2026:** daftar yang benar-benar dipakai (dengan lisensi yang dicek ulang) ada di `shadow-isle/app/src/audio/credits.ts`. Semuanya dari OpenGameArt. Incompetech, Freesound, Quendel, dan Sonniss tidak jadi dipakai, jadi **satu-satunya yang wajib kredit adalah "Western" oleh shalpin (CC-BY 3.0)**.
+**Update 13 Des 2026:** daftar yang benar-benar dipakai (dengan lisensi yang dicek ulang) ada di `shadow-isle/app/src/audio/credits.ts`. Musik dan berkas efek suara berasal dari OpenGameArt. Untuk reaksi manusia lihat pembaruan di bawah. Incompetech, Freesound, Quendel, dan Sonniss tidak jadi dipakai, jadi **musik yang wajib kredit adalah "Western" oleh shalpin (CC-BY 3.0)**.
 
 **Revisi 13 Des 2026:** tambah 4 efek (lompat, ledakan, kaleng, ketukan) dari Kenney dan rubberduck, CC0. Suara hewan, lonceng, klakson kapal, piano, landasan besi, gemuruh air terjun, nyanyian paus, dan nada penemuan tempat dibuat di kode (`app/src/audio/sound.ts`, osilator), jadi tidak ada lisensi atau AI. Musik mengecil otomatis saat tokoh bicara.
 
-**Suara dialog (13 Des 2026):** memakai suara manusia asli, bukan osilator lagi. Suku kata dipotong dari 15 pembaca LibriVox (domain publik, lisensi dicek di archive.org), lalu dirangkai acak jadi ocehan dengan lagu kalimat. Bukan suara AI. Berkas: `public/audio/voice-*.mp3`, data potongan: `src/audio/syllables.ts`, daftar pembaca: `credits.ts`.
+**Reaksi dialog dan cutscene (13 Des 2026)**
+
+Sapaan dan reaksi memakai satu rekaman manusia utuh per momen. Teks Inggris tetap menampilkan dialog lengkap. Hasil duel dan interogasi menentukan reaksi. Narasi objek bertanda `*` hanya berupa teks. Musik mengecil selama reaksi. Skip atau pindah baris menghentikan suaranya.
+
+`shadow-isle/app/public/audio/reactions.mp3` memuat 53 klip dengan jeda 160 ms. Indeks waktu ada di `src/audio/reactions.ts`, pemutaran di `src/audio/sound.ts`, dan pilihan reaksi film di `src/cutscene/scripts.ts`. Sumber dan kredit ada di [README game](shadow-isle/README.md#kredit-reaksi-suara) dan layar Credits. Rekaman LibriVox lama disimpan di `arsip/suara-suku-kata/` dan tidak ikut build.
 
 Legenda: ✅ CC0 (bebas, tanpa kredit) · 🅱️ CC-BY (bebas, **wajib kredit**) · ⚠️ cek lisensinya dulu sebelum dipakai
 
@@ -57,7 +61,7 @@ Kata kunci Freesound (pakai filter CC0): `gunshot revolver`, `fireworks`, `key t
 | C11 Lima Penjaga memutar kunci | Drum roll loop selama dekripsi | 5x kunci diputar (Freesound) |
 | C12 Ending Maize menang | Western Style Song (CC0) | Sorak penonton, borgol |
 | Ending satir Fatwell menang | Old West Style diperlambat | Satu tepuk tangan canggung, jangkrik |
-| Kotak dialog | — | Ocehan tokoh dari potongan suara manusia LibriVox (domain publik) |
+| Kotak dialog | — | Reaksi pendek dari rekaman manusia utuh |
 
 ---
 
