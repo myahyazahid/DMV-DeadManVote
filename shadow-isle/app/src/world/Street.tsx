@@ -1,3 +1,4 @@
+import type { Group } from "three";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useWorld, playerPos } from "./store";
@@ -8,12 +9,14 @@ import { buildCharacter, type CastId } from "./toon/cast";
 import { animate } from "./toon/rig";
 import { buildBeast, animateBeast } from "./toon/animals";
 import { wagon } from "./toon/things";
-import { crate } from "./toon/props";
+import { crate, lanternHead } from "./toon/props";
 import { tone, sfx } from "../audio/sound";
 import { award } from "./Keepsakes";
 import { lead } from "./casebook";
 import { burst } from "./fx";
 
+import { performanceState, streetPoses, startAct, action } from "./actions";
+const streetX = -1.65, streetZ = 6.4;
 const scenes = [
   ["Catch the runaway hen", "She was halfway to the saloon! Back to the coop, Mabel."],
   ["Help lift the wagon", "That did it! I’ll take the slow road home."],
@@ -33,12 +36,17 @@ function Local({ who, side = 0, running = false }: { who: CastId; side?: number;
   const motion = useRef({ phase: 0, offset: side });
   useFrame(({ clock }, dt) => {
     const t = clock.elapsedTime;
-    if (running) {
+    const chasing=running&&performanceState.current?.id!=="street";
+    if(running&&!chasing){
+      r.root.position.set(side*2,0,-.3);
+      r.root.rotation.y=-side;
+    }
+    if (chasing) {
       const a = t * 1.45 + side;
       r.root.position.set(1.85 * Math.sin(a), 0, 1.2 * Math.cos(a));
       r.root.rotation.y = a + Math.PI / 2;
     }
-    animate(r, running ? "run" : Math.sin(t + side * 2) > 0 ? "talk" : "wave", t, dt, motion.current);
+    animate(r, chasing ? "run" : Math.sin(t + side * 2) > 0 ? "talk" : "wave", t, dt, motion.current);
   });
   return (
     <primitive
@@ -55,25 +63,37 @@ function Chase({ hen }: { hen: boolean }) {
   const m = useRef({ phase: 0, offset: 0, graze: 0 });
   useFrame(({ clock }, dt) => {
     const a = clock.elapsedTime * 1.45 + 1.7;
-    pet.root.position.set(1.85 * Math.sin(a), 0, 1.2 * Math.cos(a));
-    pet.root.rotation.y = a + Math.PI / 2;
-    animateBeast(pet, clock.elapsedTime, dt, m.current, { speed: 2.4, flap: hen ? 1 : 0 });
+    const caught=performanceState.current?.id==="street";
+    if(caught)pet.root.position.set(0,0,.35);
+    else pet.root.position.set(1.85 * Math.sin(a), 0, 1.2 * Math.cos(a));
+    pet.root.rotation.y = caught?0:a + Math.PI / 2;
+    animateBeast(pet, clock.elapsedTime, dt, m.current, { speed: caught?0:2.4, flap: hen ? 1 : 0 });
   });
   return <primitive object={pet.root} dispose={null} />;
 }
 export function Street({ night }: { night: boolean }) {
   const [event, set] = useState(-1);
+  const [engaged,engage]=useState(false);
+  const talking=useWorld(s=>s.talk?.id==="street");
+  const cart=useRef<Group>(null);
+  useEffect(()=>{
+    if(engaged&&!talking){engage(false);set(-1)}
+  },[engaged,talking]);
+  useFrame(()=>{
+    const act=performanceState.current;
+    if(cart.current)cart.current.rotation.z=-.14*(1-(act?.pose==="wagon"?Math.min(1,act.time):0));
+  });
   const [close,approach]=useState(false);
   useFrame(()=>{if(event>=0&&close!==near())approach(!close)});
   const at = useWorld((s) => s.location);
-  const near = () => Math.hypot(playerPos.x + 3.6, playerPos.z - 8.5) < 3.2;
+  const near = () => Math.hypot(playerPos.x - streetX, playerPos.z - streetZ) < 3.2;
   useEffect(() => {
     set(-1);
     if (at !== "dusty") return;
     let bag: number[] = [];
     const pick = () => {
       const w = useWorld.getState();
-      if (w.talk || w.mapOpen || useGame.getState().panel) return;
+      if (performanceState.current || w.talk || w.mapOpen || useGame.getState().panel) return;
       if (!bag.length) bag = Array.from({ length: 8 }, (_, i) => i);
       set(night ? 8 : bag.splice(Math.floor(Math.random() * bag.length), 1)[0]);
     };
@@ -90,6 +110,8 @@ export function Street({ night }: { night: boolean }) {
       const w = useWorld.getState(),
         g = useGame.getState();
       if (e.code !== "KeyG" || e.repeat || !near() || w.mapOpen || w.talk || w.scenic || g.panel || g.busy || g.judgeOpen) return;
+      if (performanceState.current) return;
+      startAct(action("street",streetPoses[event],streetX,streetZ,()=>{},true));
       const [label, line] = scenes[event];
       if (event === 3) streetTune();
       else sfx("page");
@@ -97,17 +119,17 @@ export function Street({ night }: { night: boolean }) {
       if (event === 4 && localStorage.getItem("dmv.button") !== "returned") localStorage.setItem("dmv.button", "lost");
       if (event === 2) localStorage.setItem("dmv.carrot", "1");
       if (event !== 4) award(label);
-      burst({ x: -3.6, z: 8.5, y: 1, color: ["#ffca53", "#ffefb3"] });
+      burst({ x: streetX, z: streetZ, y: 1, color: ["#ffca53", "#ffefb3"] });
       w.startTalk({ id: "street", name: label, lines: [line] });
-      set(-1);
+      engage(true);
     };
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
   }, [event]);
   if (event < 0 || at !== "dusty") return null;
   return (
-    <group position={[-3.6, 0, 8.5]}>
-      <Label text={close?"G · " + scenes[event][0]:"?"} p={[0, 2.85, 0]} />
+    <group position={[streetX, 0, streetZ]}>
+      {!engaged && <Label text={close?"G · " + scenes[event][0]:"?"} p={[0, 2.85, 0]} />}
       {event === 0 ? (
         <Chase hen />
       ) : event === 6 ? (
@@ -117,17 +139,14 @@ export function Street({ night }: { night: boolean }) {
           <Local who="pip" side={-0.5} running />
         </>
       ) : event === 8 ? (
-        <mesh position={[0, 0.34, 0]}>
-          <octahedronGeometry args={[0.3]} />
-          <meshBasicMaterial color="#b569fc" />
-        </mesh>
+        <Static id="lost-lantern" build={g=>lanternHead(g,[0,.38,.35],1.55,"#b569fc")} />
       ) : (
         <>
-          <Local who={event === 3 ? "ruby" : "barley"} side={event === 5 ? -0.7 : 0} />
+          <Local who={event === 3 ? "ruby" : "barley"} side={event === 5 ? -0.7 : event===1 ? -1.65 : 0} />
           {event === 5 && <Local who="coral" side={0.7} />}
           {event === 1 && (
-            <group rotation={[0, 0, -0.14]}>
-              <Static id="lost-cart" build={(g) => wagon(g, 0, -1.6)} />
+            <group ref={cart} rotation={[0, 0, -0.14]}>
+              <Static id="lost-cart" build={(g) => wagon(g, 0, -.55)} />
             </group>
           )}
           {(event === 7 || event === 2) && (

@@ -308,7 +308,7 @@ export function building(parent: T.Object3D, o: BuildingOpts) {
 }
 
 // ---------------------------------------------------------------- properti kota
-function lanternHead(parent: T.Object3D, p: P3, s = 1, light = "#ffd36e") {
+export function lanternHead(parent: T.Object3D, p: P3, s = 1, light = "#ffd36e") {
   const hook = joint(G(parent, [p[0],p[1]+.33*s,p[2]]));
   hook.name = "hanging-lamp";
   const g = G(hook, [0,-.33*s,0]);

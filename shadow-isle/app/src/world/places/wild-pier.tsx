@@ -1,5 +1,5 @@
 // Alam di sekitar Foggy Pier: teluk palem, kapal karam, tebing camar, tanjung paus, dan lembah pakis tersembunyi.
-import type { Group, Object3D } from "three";
+import { Group, type Object3D } from "three";
 import { sfx, splash, whaleSong } from "../../audio/sound";
 import { burst, splashAt } from "../fx";
 import { ease, G } from "../toon/geo";
@@ -62,7 +62,7 @@ function build(g: Group) {
   ["#fff3dc", "#ff8fb0", "#8fc4e8"].forEach((c, i) => N.blooms(g, scatter(L, 80, 111 + i, { gap: 1.8, ok: (_, z) => z < -7 }).map(([x, z]) => [x, z]), c, L.at));
   // teluk palem
   const c = onLand(g, L, -54.4, -8.6, 0.5, 0);
-  N.hammock(c);
+
   for (const s of [-1, 1]) P.post(c, 0, s * 2, 2);
   N.sandcastle(onLand(g, L, -49.4, -4.4));
   // kapal karam
@@ -79,6 +79,12 @@ function build(g: Group) {
 }
 
 /** Paus yang melompat keluar dari laut setiap beberapa detik. */
+import { performanceState } from "../actions";
+const hammock = () => {
+  const g=new Group();
+  N.hammock(g);
+  return g;
+};
 const LEAP = 15;
 const WHALE = { x: 58, z: 44 };
 let landed = false;
@@ -170,6 +176,11 @@ export const pierWild: Wild = {
   ],
   Extra: () => (
     <>
+      <Moving make={hammock} at={[-54.4,L.at(-54.4,-8.6),-8.6]} move={o=>{
+        const a=performanceState.current;
+        o.rotation.y=.5;
+        o.rotation.z=a?.id==="hammock"?.085*Math.sin(a.time*3)*Math.sin(Math.PI*a.time/a.duration):0;
+      }}/>
       <Moving make={N.whale} at={[WHALE.x, -4, WHALE.z]} move={leap} />
       <Moving
         make={fireflies}

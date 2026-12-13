@@ -32,10 +32,10 @@ export type Interactable = {
 };
 
 /** Penghalang kotak di bidang XZ (pusat + ukuran). `h` = tinggi: kalau diisi, bisa dilompati dan dinaiki. */
-export type Collider = { x: number; z: number; w: number; d: number; h?: number; crown?: number };
+export type Collider = { x: number; z: number; w: number; d: number; h?: number; porch?: "x" | "z"; crown?: number };
 
 /** Posisi pemain terkini, dibaca NPC tiap frame tanpa memicu render React. */
-export const playerPos = { x: 0, y: 0, z: 6, yaw: Math.PI };
+export const playerPos = { x: 0, y: 0, z: 6, facing: Math.PI, yaw: Math.PI };
 
 type Response = {label:string; lines:string[]; meal?:boolean; run?:()=>void};
 export type Talk = { choices?: Response[]; meal?: boolean; reaction?: Reaction; id: string; who?: CastId; name: string; lines: string[]; i: number };

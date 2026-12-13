@@ -1,4 +1,5 @@
 import {Room} from "../world/Rooms";
+import { Toolkit } from "../menu/Toolkit";
 import { Notebook } from "../world/Notebook";
 import { useState, type ReactNode } from "react";
 import { EXPLORER } from "../config";
@@ -23,11 +24,11 @@ export function GamePanels() {
   const panel = useGame((s) => s.panel);
   const setPanel = useGame((s) => s.setPanel);
   if (!panel || panel === "pause") return null;
+  if (panel === "book") return <Toolkit kind="journal" close={()=>setPanel(null)}><Notebook/></Toolkit>;
   return (
     <div className="hud-map" onClick={() => setPanel(null)}>
       <div className="map-card game-card" onClick={(e) => e.stopPropagation()}>
         {panel==="room"&&<Room/>}
-        {panel === "book" && <Notebook/>}
         {panel === "duel" && <DuelPanel />}
         {panel === "lab" && <LabPanel />}
         {panel === "bribe" && <BribePanel />}

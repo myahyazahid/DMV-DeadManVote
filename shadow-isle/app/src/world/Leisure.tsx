@@ -1,3 +1,4 @@
+import { performanceState } from "./actions";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import type { Group } from "three";
@@ -9,6 +10,7 @@ import { Label } from "./Label";
 import { create } from "zustand";
 
 const line = create(() => ({ cast: 0, bite: 0, caught: 0 }));
+export const isFishing = () => !!line.getState().cast;
 export function castLine() {
   const now = performance.now(),
     { cast, bite } = line.getState();
@@ -88,7 +90,7 @@ export function CameraMode() {
     const key = (e: KeyboardEvent) => {
       const w = useWorld.getState(),
         g = useGame.getState();
-      if (e.repeat || w.arriving || w.mapOpen || g.panel || g.busy || g.judgeOpen || w.talk) return;
+      if (performanceState.current || e.repeat || w.arriving || w.mapOpen || g.panel || g.busy || g.judgeOpen || w.talk) return;
       if (e.code === "KeyP") {
         useWorld.setState({ scenic: !w.scenic });
         if (!w.scenic) sfx("click");
@@ -99,6 +101,14 @@ export function CameraMode() {
         a.download = "Shadow-Isle-" + w.location + ".png";
         a.href = gl.domElement.toDataURL("image/png");
         a.click();
+        try {
+          const thumb=document.createElement("canvas");
+          thumb.width=360;
+          thumb.height=Math.min(400,Math.round(360*gl.domElement.height/gl.domElement.width));
+          thumb.getContext("2d")!.drawImage(gl.domElement,0,0,thumb.width,thumb.height);
+          const album=JSON.parse(localStorage.getItem("dmv.album")??"[]");
+          localStorage.setItem("dmv.album",JSON.stringify([thumb.toDataURL("image/jpeg",.8),...album.slice(0,5)]));
+        } catch { useWorld.getState().showToast("Photo downloaded. Album storage unavailable."); }
         sfx("click");
       }
     };

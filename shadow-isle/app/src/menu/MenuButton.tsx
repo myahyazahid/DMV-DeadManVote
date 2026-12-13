@@ -68,7 +68,7 @@ export function MenuButton({ time }: { time: string }) {
   const [hint, setHint] = useState(true);
   const here = useWorld(s => s.location);
   const tip = {
-    dusty: "WASD to walk · Click to look",
+    dusty: "WASD move · Click to look · C recenter",
     mine: "E to dig · N to review clues",
     pier: "E to interact · M to travel",
     valley: "V for detective lens · N for notes",

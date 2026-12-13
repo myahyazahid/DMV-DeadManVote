@@ -53,14 +53,21 @@ export function Guide() {
   return <>
     <p>As Kotak, follow the trail of a stolen ballot box. Start at Old Ruby Mine and find three pieces of evidence.</p>
     <dl>
-      <dt>W A S D</dt><dd>Move. Hold Shift to run.</dd>
-      <dt>Mouse</dt><dd>Look around. Click to capture the cursor.</dd>
+      <dt>W A S D</dt><dd>Move. Hold Shift to sprint or X to walk.</dd>
+      <dt>Mouse</dt><dd>Click to capture. Orbit freely, scroll to zoom.</dd>
+      <dt>Right click</dt><dd>Hold to focus and strafe on foot.</dd>
+      <dt>C / Middle</dt><dd>Center the camera behind you.</dd>
+      <dt>H</dt><dd>Call, mount or leave Clover. W/S ride or brake, A/D steer.</dd>
       <dt>E</dt><dd>Talk, inspect or dig</dd>
       <dt>Q</dt><dd>Pause and menus. Esc releases the mouse.</dd>
       <dt>Z</dt><dd>Toggle immersive mode</dd>
+      <dt>J</dt><dd>Judge's Eye / case privacy</dd>
+      <dt>H / B</dt><dd>Call or mount Clover / feed on foot</dd>
+      <dt>G / I</dt><dd>Street events / enter buildings</dd>
+      <dt>P / O</dt><dd>Photo mode / save a photo</dd>
       <dt>M</dt><dd>Open the travel map</dd>
       <dt>N / V</dt><dd>Notes / detective lens</dd>
-      <dt>Space</dt><dd>Advance the story. Hold to skip.</dd>
+      <dt>Space</dt><dd>Jump. During a scene, advance or hold to skip.</dd>
     </dl>
     <h3>How privacy works</h3>
     <p>On Sepolia, Zama FHE lets the contract tally encrypted ballots. The result is public. Your individual vote stays sealed.</p>

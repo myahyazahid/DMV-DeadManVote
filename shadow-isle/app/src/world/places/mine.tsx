@@ -1,4 +1,5 @@
 // Old Ruby Mine: petak galian (dipakai kontrak), kemah penambang, sungai emas, dan area peledakan.
+import { Canary } from "../ActionObjects";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { Group } from "three";
@@ -280,6 +281,7 @@ export const mine = explore({
       toast(PANNED[pan++ % PANNED.length]);
     }, 1.7),
     doIt("canary", "Whistle to the canary", -6.2, -6.2, () => {
+      pulse("canary");
       CALLS.bird(1);
       setTimeout(() => CALLS.bird(1), 500);
       burst({ x: -5.7, y: 2, z: -6.6, color: ["#ffd84f"], n: 5, speed: 0.4, up: 1.2, gravity: 1, life: 1 });
@@ -292,6 +294,7 @@ export const mine = explore({
     <>
       <Static id="mine" build={buildMine} />
       <Static id="mine-camp" build={buildCamp} />
+      <Canary/>
       <MineGrid />
       <Flame x={6.8} z={16} />
       <Moving make={B.plunger} at={[-9, 0.52, 12.6]} move={(o) => (o.position.y = 0.52 - 0.32 * Math.max(0, 1 - since("plunger") / 2.5))} />

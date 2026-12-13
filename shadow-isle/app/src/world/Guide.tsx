@@ -1,4 +1,5 @@
 // Penunjuk jalan: panah memantul di atas tujuan bab saat ini, dan peta kecil di sudut layar.
+import { waypoint } from "../menu/waypoint";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { Group } from "three";
@@ -18,7 +19,7 @@ const of = (at: LocationId, id: string): Goal => {
   return { at, x: i.x, z: i.z };
 };
 /** Tujuan bab saat ini. Di tempat lain, tujuannya loket perjalanan. */
-function useGoal(): Goal | null {
+export function useGoal(global = false): Goal | null {
   const cs = useGame((s) => s.cs);
   const evidence = useGame((s) => s.evidence);
   const declined = useGame((s) => s.known.bribeDeclined);
@@ -41,8 +42,8 @@ function useGoal(): Goal | null {
       default:
         return null;
     }
-    return g.at === here ? g : of(here, "station");
-  }, [cs, evidence, declined, here]);
+    return global || g.at === here ? g : of(here, "station");
+  }, [cs, evidence, declined, here, global]);
 }
 
 export function Beacon() {
@@ -136,6 +137,11 @@ export function Minimap() {
         c.fillStyle = "#fff9ec";
         c.fillText(known ? "★" : "?", px, pz + 0.5);
       }
+      const pin=waypoint.getState().pin;
+      if(pin?.at===here){
+        const [x,y]=edge(pin.x,pin.z);
+        dot(x,y,5,"#fff4db");dot(x,y,3.8,"#9040cb");
+      }
       if (goal) {
         const [px, pz] = edge(goal.x, goal.z);
         const s = Math.sin(performance.now() / 220) * 1.2;
@@ -144,7 +150,7 @@ export function Minimap() {
       }
       c.save();
       c.translate(W / 2, H / 2);
-      c.rotate(Math.PI - playerPos.yaw);
+      c.rotate(Math.PI - playerPos.facing);
       c.beginPath();
       c.moveTo(0, -7);
       c.lineTo(5, 5);
@@ -165,7 +171,7 @@ export function Minimap() {
   return <canvas ref={canvas} className={`minimap ${here}`} aria-label="Small map of this place" role="img" />;
 }
 /** Bagian peta yang tidak berubah, digambar sekali dengan kerapatan dua kali. */
-function drawBase(def: LocationDef) {
+export function drawBase(def: LocationDef) {
   const [x0, x1, z0, z1] = def.bounds;
   const cv = document.createElement("canvas");
   cv.width = (x1 - x0) * K * 2;

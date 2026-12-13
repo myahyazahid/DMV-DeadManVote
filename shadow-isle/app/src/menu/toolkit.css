@@ -1,0 +1,138 @@
+﻿.kit { border:0; padding:0; color:#432619; background:transparent; width:min(1080px,96vw); max-width:none; max-height:96dvh; overflow:auto; border-radius:18px; box-shadow:0 15px 80px #190d0fa8; }
+.kit::backdrop { background:#26151dc2; backdrop-filter:blur(5px); }
+.kit .kit-inner { position:relative; border:7px solid #593126; box-shadow:inset 0 0 0 2px #d09c54,inset 0 0 42px #ab662c65; border-radius:16px; padding:clamp(14px,2vw,28px); background:repeating-linear-gradient(152deg,#6f412407 0 1px,transparent 1px 5px),#ffedc5; }
+.kit[data-still=false],.kit[data-still=false]::backdrop { animation:unpack .28s .35s both; }
+@keyframes unpack { from { opacity:0; } to {opacity:1} }
+.kit[data-still=false] .kit-inner { animation:unfold .32s .35s both; }
+@keyframes unfold { from { transform:perspective(900px) rotateX(12deg) scale(.86); } }
+.kit .kit-close { position:absolute; top:15px; right:15px; border-radius:50%; width:34px; height:34px; min-height:0; padding:0; font-size:23px; z-index:3; }
+.kit button { margin:0; min-height:32px; border-radius:8px; padding:7px 12px; font-size:14px; background:#643826; color:#ffefce; border:1px solid #ac7748; }
+.kit button:hover:enabled,.kit button[aria-pressed=true] { color:#fff6e5; background:#a13522; border-color:#df9963; }
+.kit button:focus-visible {outline:3px solid #ecac34}
+.kit nav { gap:5px; margin:12px 0; }
+.kit h2 {font:700 clamp(22px,3vw,34px) Georgia;margin:0}
+.kit h3 {font:700 21px Georgia; margin:10px 0}
+.kit p { margin:8px 0 }
+.kit header { padding-right:40px; gap:15px; }
+.kit small { font:bold 11px system-ui; letter-spacing:1.5px }
+.kit table { width:100%; text-align:left; border-collapse:collapse }
+.kit :is(th,td) {padding:9px 6px; border-bottom:1px solid #be8c5f80}
+.kit.cipher { width:min(920px,96vw); color:#faeacd }
+.cipher .kit-inner { border-color:#49312b; background:radial-gradient(ellipse at 85% 0,#503561,transparent 60%),#211a2b; }
+.cipher .iris { display:grid; place-items:center; width:62px;height:62px; border-radius:50%; border:4px double #edb664; background:repeating-conic-gradient(#ffda84 0deg 3deg,transparent 3deg 12deg) }
+.cipher .iris i { width:43px;height:43px; border-radius:50%; background:radial-gradient(circle at 34% 24%,white,transparent 15%),radial-gradient(circle,#231233 20%,#cf9aff 27%,#6338aa 56%,#160a22 69%); box-shadow:0 0 15px #a972f6}
+.cipher[data-still=false] .iris {animation:turn-rim 15s linear infinite}
+@keyframes turn-rim {to {transform:rotate(360deg)}}
+.cipher :is(small,a,.sim) {color:#ffd482}
+.cipher .sim { font-size:13px }
+.cipher button {background:#392d42; border-color:#a378675e}
+.cipher button:hover:enabled,.cipher button[aria-pressed=true] { background:#5a4072; border-color:#d7acf4; }
+.machine {height:clamp(280px,53vh,520px); overflow:auto; padding:6px 4px; scrollbar-color:#a683a2 #251d31}
+.vaults {display:grid; grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.vaults button {display:flex;align-items:center;justify-content:space-between;gap:4px;padding:11px 14px}
+.vaults b {font:700 24px Georgia}
+.cipher [data-access=sealed] {color:#dfbbff}
+.cipher [data-access=public] {color:#92eac7}
+.cipher [data-access=you] {color:#ffda86}
+.cipher-grid {display:grid;grid-template-columns:32% 1fr;gap:14px}
+.cipher-grid>div>button {display:block;text-align:left;width:100%;margin-bottom:6px}
+.cipher-grid article,.flow div,.machine li {padding:16px;border-radius:12px;border:1px solid #d2aa7552;background:#140f21a1;min-width:0}
+.cipher-grid article strong {font:700 19px Georgia;color:#e2b7ff}
+.cipher-grid .view-switch {float:right}
+.cipher-id {display:flex;align-items:center;gap:10px;margin:8px 0}
+.cipher-id code {font-size:12px;overflow-wrap:anywhere;user-select:all;color:#d7bcee}
+.flow {text-align:center}
+.flow div {max-width:420px;margin:auto;padding:10px}
+.flow b {display:block;color:#ffda86}
+.flow i {color:#cf91ff;font-size:22px}
+.machine li {margin:6px 0;padding:9px}
+.zoom-field {position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;isolation:isolate;border-radius:10px}
+.zoom-field:active {cursor:grabbing}
+.zoom-content,.cork {position:absolute;inset:0}
+.zoom-buttons {position:absolute;left:9px;bottom:8px;display:flex;gap:3px}
+.zoom-buttons button {padding:4px 8px;min-height:26px;font-size:12px}
+.journal .notebook {width:100%}
+.journal .notebook header {display:flex;justify-content:space-between;flex-direction:row-reverse}
+.journal .notebook nav button {flex:1}
+.spread {display:grid;grid-template-columns:34% 66%;box-shadow:0 4px 12px #47201942;border-radius:10px;background:#fff7dd;overflow:hidden}
+.spread .folio,.journal .notebook section {margin:0;padding:18px 22px;max-height:none;height:clamp(270px,54vh,620px);overflow:auto;border:0;border-radius:0;line-height:1.45}
+.folio {background:linear-gradient(90deg,#fff5d5,transparent 88%,#d8b882);border-right:1px solid #91603b}
+.journal .notebook section {box-shadow:inset 10px 0 18px -10px #68311263}
+.journal .notebook footer {display:flex;justify-content:space-between;align-items:center;margin-top:12px;font:bold 15px Georgia}
+.journal .notebook article {padding:12px 5px;border-bottom:1px dashed #b58550}
+.journal .notebook article>div {flex:1}
+.journal :is(article,.folio) img,.unknown {display:block;transform:rotate(-4deg);background:#ddc7a5;border:5px solid #fff;border-bottom-width:11px;box-shadow:1px 3px 6px #67321e4d}
+.journal .snapshot {width:94%;margin:14px auto}
+.unknown {width:74px;text-align:center;font:50px Georgia;color:#8b674b}
+.journal blockquote {margin:8px 0;padding:6px 12px;border-left:2px solid #a34230;font:italic 16px Georgia}
+.journal .stamp {display:inline-block;border:3px double #a23424;color:#a23424;letter-spacing:2px;text-transform:uppercase;transform:rotate(-5deg);padding:5px 12px;margin-top:10px}
+.journal .current {font-weight:bold;color:#9a3820}
+.journal .notebook :is(select,input:not([type=checkbox]),textarea) {width:100%; padding:6px; background:#fff9df; border:1px solid #bb9763;border-radius:7px;min-width:0;margin:4px 0}
+.journal .notebook section>button {margin:4px 5px 5px 0}
+.board-bar {display:flex;align-items:center;gap:6px;margin:6px 0}
+.board-bar button {flex:none}
+.board-bar select:nth-child(2){max-width:92px}
+.journal .zoom-field {height:clamp(260px,36vh,410px);background:radial-gradient(#78442155 .7px,transparent 1px) 0 0/4px 5px,#c08952;box-shadow:inset 0 0 24px #61321c99}
+.cork svg {width:100%;height:100%}
+.cork button[data-pin] {position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;background:#fff5df;color:#532718;box-shadow:2px 4px 8px #52210f61;cursor:move;touch-action:none;padding:6px;font:700 13px Georgia;max-width:23%}
+.cork button.finding {width:52%;max-width:52%;max-height:36%;overflow:auto;background:#ffee94}
+.cork button:before {content:"";width:9px;height:9px;border-radius:50%;background:#b0291c;box-shadow:1px 1px 2px #61170f}
+.cork img {pointer-events:none}
+.kit[data-still=true] * {animation:none!important}
+@media(max-width:740px){
+  .spread,.cipher-grid {grid-template-columns:1fr}
+  .spread {max-height:58vh;overflow:auto}
+  .spread .folio,.journal .notebook section {height:auto;overflow:visible;padding:12px}
+  .vaults button {display:grid;padding:7px}
+  .kit .kit-inner {padding:12px}
+  .kit button {font-size:12px;padding:6px}
+  .board-bar {flex-wrap:wrap}
+  .journal .notebook header {display:block}
+  .journal .notebook h2 {font-size:21px}
+  .journal .notebook article {align-items:start}
+  .journal .notebook .folio>img {float:right;max-width:32%}
+  .cork button[data-pin] {font-size:11px;padding:4px}
+}
+.atlas {width:min(1280px,97vw)}
+.atlas-layout {display:grid;grid-template-columns:1fr minmax(210px,24%);gap:18px}
+.atlas nav select {background:#fff2cc;color:#532d1c;border-radius:6px;font:700 14px Georgia;border:1px solid #a57448}
+.atlas .zoom-field {height:clamp(310px,63vh,740px);background:repeating-linear-gradient(0deg,#ffffff18 0 1px,transparent 1px 32px),repeating-linear-gradient(90deg,#ffffff18 0 1px,transparent 1px 32px),#83b2af;border:3px double #7c573b;box-shadow:inset 0 0 40px #52392277}
+.atlas .isle {height:100%;width:100%;font:bold 18px Georgia}
+.atlas .town-art {transition:transform .2s}
+.isle [role=button] {cursor:pointer}
+.isle [role=button]:hover .town-art {transform:translateY(-6px)}
+.atlas .gold-star {font-size:36px;fill:#ffdc42;stroke:#773e20;stroke-width:2}
+.atlas[data-still=false] .gold-star {animation:glint 1s infinite alternate}
+@keyframes glint {to {translate:0 -6px;filter:drop-shadow(0 0 7px orange)}}
+.atlas .clouds,.atlas .boat {animation:float-cloud 10s ease-in-out infinite alternate;pointer-events:none}
+.atlas .boat {animation-duration:6s}
+@keyframes float-cloud {to {translate:32px -5px}}
+.drawing {stroke-dasharray:1;animation:ink 1s linear both}
+@keyframes ink {from {stroke-dashoffset:1}}
+.atlas aside {background:#fff5daaa;border:1px solid #b08655;border-radius:10px;padding:14px;align-self:center}
+.atlas aside svg {width:100%;height:clamp(70px,18vh,175px)}
+.atlas aside button {margin-top:9px;width:100%}
+.atlas aside button:last-child {background:#a43621}
+.legend {font-size:13px;margin-top:6px;text-align:center}
+.atlas .terrain {top:50%;left:50%;transform:translate(-50%,-50%);position:absolute;height:96%;background:#e9c582 center/100% 100% no-repeat;cursor:crosshair}
+.atlas .terrain :is(button,b) {position:absolute;transform:translate(-50%,-50%);min-height:0;margin:0;font:700 13px Georgia;padding:1px 4px}
+.atlas .terrain b {pointer-events:none;font-size:22px;color:#ffda33;text-shadow:0 1px 3px #160e19}
+@media(max-width:740px){
+  .atlas-layout {grid-template-columns:1fr}
+  .atlas .zoom-field {height:45vh}
+  .atlas aside svg {float:left;width:32%;height:85px}
+  .atlas nav {gap:4px}
+  .atlas .terrain {height:auto;width:94%}
+}
+.journal .zoom-buttons {bottom:auto;top:6px;left:auto;right:6px}
+.journal .wildlife {display:inline-block;border:1px dashed #a8895b;padding:2px 6px;margin:2px;border-radius:4px;font-size:13px}
+.journal .notebook nav button[aria-pressed=true] {box-shadow:inset 0 -3px #ffbf56}
+.atlas .terrain {max-width:100%}
+.kit .kit-close {padding:0;width:32px;height:32px;font-size:20px}
+.kit .kit-close:focus:not(:focus-visible) {outline:none}
+@media(max-width:500px){.kit .kit-inner{padding:10px}.kit .kit-close{right:8px;top:8px}.journal .notebook nav button{padding:6px}.atlas nav select{max-width:100%}.cipher-grid article{padding:10px}.cipher-grid .view-switch{float:none;display:block;margin-bottom:9px}}
+.atlas .zoom-buttons {left:auto;right:8px}
+@media(max-width:740px){.atlas .zoom-buttons{bottom:3px}.atlas .zoom-buttons button{padding:3px 6px;min-height:22px}}
+.kit[data-still=false] .flow i {display:block;animation:flow-in 1.6s infinite alternate}
+.kit .flow i:nth-of-type(2) {animation-delay:.45s}
+@keyframes flow-in {from {opacity:.45;translate:0 -3px}to{opacity:1;translate:0 3px}}

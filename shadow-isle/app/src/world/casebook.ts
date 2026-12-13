@@ -1,5 +1,10 @@
 import { create } from "zustand";
-type Notes = { leads: string[]; links: string[]; marked: number[]; suspect: number; memo: string };
+type Notes = {
+  spots?: Record<string,[number,number]>;
+  stickies?: string[];
+  inks?: Record<string,string>;
+  talks?: Record<string,string[]>;
+ leads: string[]; links: string[]; marked: number[]; suspect: number; memo: string };
 const blank = (): Notes => ({ leads: [], links: [], marked: [], suspect: -1, memo: "" });
 export const book = create(() => ({ key: "", notes: blank(), lens: false, tail: null as null | number }));
 export function bindCase(key: string) {

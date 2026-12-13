@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Group, NeutralToneMapping, PMREMGenerator } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { sfx } from "../audio/sound";
 import { talkReaction } from "../audio/reactions";
 import { Field } from "../audio/Field";
 import { Soundtrack } from "../audio/Soundtrack";
@@ -15,32 +16,35 @@ import { isPlaying, useCutscene } from "../cutscene/store";
 import { timeline } from "../cutscene/timeline";
 import { useGame } from "../game/store";
 import { Phase } from "../game/types";
-import { BALLOT_TOTAL, Ballots, useBallots } from "./ballots";
+import { Ballots } from "./ballots";
 import { Npc } from "./Character";
 import { Critter, Flock } from "./Critter";
 import { Fx } from "./fx";
-import { Discover, PLACE_TOTAL, PlaceBanner, usePlaces } from "./discover";
+import { Discover, PlaceBanner } from "./discover";
 import { Beacon, Minimap } from "./Guide";
 import { Journey, JourneyOverlay, Station, TravelFade } from "./Journey";
-import { routes } from "./routes";
+import { Atlas } from "../menu/Atlas";
 import { attachKeys } from "./input";
 import { LOCATION_DEFS } from "./locations";
 import { HudFrame, MenuButton } from "../menu/MenuButton";
 import { useHud } from "../menu/hud";
-import { useMouseLook } from "./look";
+import { useLook, useMouseLook } from "./look";
 import { Player } from "./Player";
 import { Portrait } from "./portrait";
 import { LOCATIONS, useWorld, type Interactable, type LocationId } from "./store";
-import { Daylight, LightSwitch, palette, period, useLightMode } from "./Daylight";
+import { Daylight, palette, period, useLightMode } from "./Daylight";
 import { Atmosphere } from "./Atmosphere";
 import {restAt,retreat,forecast,Weather,weather} from "./Weather";
 import {useDoors,hasRoom} from "./Rooms";
 import {checkTrail,award} from "./Keepsakes";
-import {CameraMode} from "./Leisure";
+import { TossArc } from "./ActionObjects";
+import { Reading } from "./Reading";
+import { action, poseFor, startAct, performanceState } from "./actions";
+import {CameraMode, isFishing} from "./Leisure";
 import {Horse,saddle} from "./Ride";
 import {Street} from "./Street";
 import { Investigation } from "./Investigation";
-import { lead,ezra } from "./casebook";
+import { book,writeNotes,lead,ezra } from "./casebook";
 import { Moments } from "./Moments";
 import { personal } from "./stories";
 import { conversation } from "./conversation";
@@ -181,10 +185,12 @@ export default function World({
       if (isPlaying()) return;
       const game = useGame.getState();
       if (game.panel === "pause") return;
-      if (e.code === "KeyM" && !useWorld.getState().talk && !e.repeat && !game.busy && !game.panel && !game.judgeOpen) {
+      if (e.code === "KeyM" && !performanceState.current && !e.ctrlKey && !e.altKey && !e.metaKey && !useWorld.getState().scenic && !useWorld.getState().talk && !e.repeat && !game.busy && !game.panel && !game.judgeOpen) {
         setMapOpen(!useWorld.getState().mapOpen);
       }
       if (e.code === "Escape") {
+        const w=useWorld.getState();
+        if(w.talk && !w.talk.who) useWorld.setState({talk:null});
         game.setJudge(false);
         setMapOpen(false);
         onEscape?.();
@@ -194,7 +200,7 @@ export default function World({
     return () => removeEventListener("keydown", onKey);
   }, [setMapOpen, onEscape]);
 
-  const interact = useCallback(
+  const execute = useCallback(
     (i: Interactable) => {
       if(useGame.getState().panel||useGame.getState().judgeOpen)return;
       saddle.setState({mounted:false});
@@ -226,12 +232,29 @@ export default function World({
     },
     [onAction, setMapOpen, showToast, markDug, startTalk],
   );
+  const interact = useCallback((i: Interactable) => {
+    const active=performanceState.current;
+    const w=useWorld.getState();
+    if (useGame.getState().panel || useGame.getState().judgeOpen || w.talk || w.trip || w.mapOpen || w.scenic || w.digging) return;
+    if (active) {
+      if (active.pose!=="cast" || i.id!=="fish" || !isFishing()) return;
+      performanceState.current=null;
+    }
+    const pose = i.id === "fish" && isFishing() ? "reel" : poseFor(i.id);
+    if (!pose || (i.id === "seal" && !localStorage.getItem("dmv.fish"))) return execute(i);
+    saddle.setState({ mounted: false });
+    const hold = pose==="cast" || (i.action.kind === "talk" && !i.action.who);
+    startAct(action(i.id, pose, i.x, i.z, () => execute(i), hold));
+  }, [execute]);
   // klik saat kursor dipegang = tombol E
   const click = useCallback(() => {
     const { talk, nearby, scenic } = useWorld.getState();
     if (scenic) useWorld.setState({ scenic: false });
     else if (talk) nextLine();
-    else if (nearby) interact(nearby);
+    else if (performanceState.current?.pose==="cast" && isFishing()) {
+      const spot=LOCATION_DEFS[useWorld.getState().location].interactables.find(i=>i.id==="fish");
+      if (spot) interact(spot);
+    } else if (nearby) interact(nearby);
   }, [interact, nextLine]);
   useMouseLook(click);
 
@@ -264,10 +287,11 @@ export default function World({
             {!immersive && <Beacon />}
             <Discover at={location} />
             <Fx />
+            <TossArc/>
             <Player def={def} onInteract={interact} />
             <Field at={location} night={time==="night"}/>
             <CameraMode/>
-            <Horse/>
+            <Horse def={def}/>
             <Investigation/>
             <Weather morning={lightTime==="morning"} lite={lite}/>
             <Street night={time==="night"}/>
@@ -296,7 +320,16 @@ export default function World({
 /** Kotak obrolan dengan penduduk. Teksnya mengetik sambil tokohnya bersuara. */
 function TalkBox() {
   const talk = useWorld((s) => s.talk);
+  useEffect(()=>{
+    if(!talk?.who || !book.getState().key) return;
+    const talks=book.getState().notes.talks??{};
+    const line=talk.lines[talk.i];
+    const past=talks[talk.who]??[];
+    if(line && !past.includes(line))writeNotes({talks:{...talks,[talk.who]:[...past,line].slice(-12)}});
+  },[talk]);
   if (!talk) return null;
+  if (["notices","gazette","pier-end","telescope","scope-coyote","wreck-name"].includes(talk.id))
+    return <Reading key={talk.id} talk={talk} onPage={()=>sfx("page")}/>;
   const raw = talk.lines[talk.i];
   const voice = !talk.who || raw.startsWith("*") ? undefined
     : talk.i === 0 && talk.reaction ? talk.reaction : talkReaction(talk.who, talk.i, raw);
@@ -330,6 +363,7 @@ function Scenic() {
 }
 
 function Hud() {
+  const focused = useLook(s => s.focused);
   const location = useWorld((s) => s.location);
   const nearby = useWorld((s) => s.nearby);
   const [hideDogHint, setHideDogHint] = useState(false);
@@ -342,9 +376,7 @@ function Hud() {
   const toast = useWorld((s) => s.toast);
   const mapOpen = useWorld((s) => s.mapOpen);
   const talk = useWorld((s) => s.talk);
-  const found = useBallots((s) => s.found.length);
-  const places = usePlaces((s) => s.found.length);
-  const { travel, setMapOpen } = useWorld.getState();
+  const { setMapOpen } = useWorld.getState();
   return (
     <>
       <button className="compass chrome" aria-label="Open world map (M)" title="World map (M)" onClick={() => setMapOpen(true)}>
@@ -353,37 +385,13 @@ function Hud() {
         <span>{LOCATIONS[location].name}</span>
       </button>
       {nearby && !mapOpen && !talk && !(nearby.id === "dog" && hideDogHint) && (
-        <div className="hud-prompt" key={nearby.id}>
+        <div className="hud-prompt" data-focused={focused} key={nearby.id}>
           <kbd>E</kbd> {nearby.label} {hasRoom(nearby.id)&&<><kbd>I</kbd> Inside</>}
         </div>
       )}
       {toast && !talk && <div key={toast} className="hud-toast" role="status">{toast}</div>}
       <TalkBox />
-      {mapOpen && (
-        <div className="hud-map" onClick={() => setMapOpen(false)}>
-          <div className="map-card" onClick={(e) => e.stopPropagation()}>
-            <h2>Map of Shadow Isle</h2>
-            <p>Burned ballots {found}/{BALLOT_TOTAL} | Places discovered {places}/{PLACE_TOTAL}</p>
-            <small>H · Call, mount or dismount Clover. B · Feed on foot.</small>
-            <small>G · Street events. I · Interiors. N · Journal and collection.</small>
-            <small>P · Photo mode / back. O · Save photo during orbit.</small>
-            <svg viewBox="0 0 340 104" width="100%" height="104" role="img" aria-label="Routes from the pier through Dusty Hollow to the mine and valley">
-              <path fill="#eaca92" stroke="#926032" strokeWidth="2" d="M8 76Q25 22 64 29T131 17Q169 0 191 22T294 12L331 36Q301 88 273 84T219 97L130 82Q76 110 8 76Z"/>
-              <path stroke="#923b29" strokeWidth="2" strokeDasharray="5 3" fill="none" d="M40 72Q81 32 149 50T265 32M149 50Q197 37 256 76"/>
-              {(["pier","dusty","mine","valley"] as const).map((id,i)=><g key={id} transform={"translate("+[40,149,265,256][i]+" "+[72,50,32,76][i]+")"}><circle r={location===id?7:4} fill={location===id?"#b53117":"#543626"}/><text y="-10" fontSize="13" textAnchor="middle" fontFamily="Georgia">{["Pier","Dusty Hollow","Ruby Mine","Willow Valley"][i]}</text></g>)}
-            </svg>
-            {(Object.keys(LOCATIONS) as LocationId[]).map((id) => (
-              <button key={id} className={id === location ? "ghost" : ""} onClick={() => travel(id)}>
-                {LOCATIONS[id].name}
-                <span className="route-name">{id === location ? "You are here" : routes[id].ride}</span>
-                <small>{LOCATIONS[id].desc}</small>
-              </button>
-            ))}
-            <LightSwitch />
-            <p className="handle">Press Esc or M to close</p>
-          </div>
-        </div>
-      )}
+      {mapOpen && <Atlas/>}
     </>
   );
 }

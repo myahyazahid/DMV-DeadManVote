@@ -1,12 +1,13 @@
 import { useWorld } from "../world/store";
-import { useEffect } from "react";
+import { Toolkit } from "../menu/Toolkit";
+import { sfx } from "../audio/sound";
+import { useEffect, useState } from "react";
 import { zeroHash, type Hex } from "viem";
 import { EXPLORER } from "../config";
 import { isPlaying } from "../cutscene/store";
 import { useGame, type Known } from "./store";
 import { NPC_NAMES, Phase, type CaseFile, type CaseState } from "./types";
 
-const short = (h: Hex) => `${h.slice(0, 8)}…${h.slice(-4)}`;
 const CLUES = ["cold", "warm", "hot", "FOUND"];
 const DUEL_RESULT = ["draw", "you won", "Rusty won"];
 const MOVES = ["Shoot", "Dodge", "Reload"];
@@ -16,7 +17,7 @@ type Access = "sealed" | "you" | "public";
 type Row = { name: string; access: Access; you: string; handles: Hex[]; why?: string; note?: string };
 
 const GROUPS: { access: Access; title: string; note: string }[] = [
-  { access: "sealed", title: "Sealed", note: "Nobody can read these. Not you, not us, not the server." },
+  { access: "sealed", title: "Sealed", note: "The case contract can compute with these values without publishing them." },
   { access: "you", title: "Only you", note: "Decrypted in your browser, with your key." },
   { access: "public", title: "Public", note: "Opened on purpose by the contract." },
 ];
@@ -60,9 +61,14 @@ function rowsFor(cs: CaseState, known: Known, file: CaseFile | null, evidence: n
       why: "each night's change would expose the thief.",
     },
     {
+      name: "Duel outcome", access:"you", handles:[h.duelWon],
+      you:known.duelWon === undefined ? "Not saved here" : known.duelWon ? "Won" : "Lost",
+      why:"everyone could see your result.",
+    },
+    {
       name: "Your ballot",
       access: "sealed",
-      you: known.votedMaize === undefined ? "Not cast yet" : "Only in your memory",
+      you: cs.phase < Phase.Voted ? "Not cast yet" : "Cast. Choice hidden",
       handles: known.voteHandle ? [known.voteHandle] : [],
       why: "Fatwell could check who he paid, and buy the election.",
     },
@@ -113,7 +119,7 @@ function rowsFor(cs: CaseState, known: Known, file: CaseFile | null, evidence: n
       access: "public",
       you: known.fundOk === undefined ? "Announced" : known.fundOk ? "Yes" : "No",
       handles: [h.fundOk],
-      note: "One yes or no. The amount itself stays sealed.",
+      note: "Only the threshold is announced before the case opens.",
     },
     {
       name: "Election result",
@@ -127,12 +133,12 @@ function rowsFor(cs: CaseState, known: Known, file: CaseFile | null, evidence: n
       note: "Only the totals are opened. No single ballot ever is.",
     },
   ];
-  return rows.filter((r) => r.name === "Your ballot" || (r.handles.length > 0 && r.handles.some((x) => x !== zeroHash)));
+  return rows.filter((r) => (r.name === "Your ballot" && cs.phase >= Phase.Voted) || (r.handles.length > 0 && r.handles.some((x) => x !== zeroHash)));
 }
 
 /** Panel Mata Juri (tombol J): apa yang rahasia, siapa yang bisa baca, dan ciphertext aslinya. */
 export function JudgePanel() {
-  const { judgeOpen, setJudge, cs, known, file, evidence, api, lastTx } = useGame();
+  const { judgeOpen, setJudge } = useGame();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (useWorld.getState().mapOpen || useWorld.getState().talk || useWorld.getState().scenic || useGame.getState().busy || useGame.getState().panel || e.code !== "KeyJ" || e.repeat || isPlaying()) return;
@@ -144,54 +150,88 @@ export function JudgePanel() {
   }, [setJudge]);
 
   if (!judgeOpen) return null;
+  return <Toolkit kind="cipher" close={()=>setJudge(false)}><Cipher/></Toolkit>;
+}
+
+function Handle({value}:{value:string}) {
+  const [label,set]=useState("Copy");
+  return <div className="cipher-id"><code>{value}</code><button onClick={async()=>{
+    try {await navigator.clipboard.writeText(value);set("Copied")} catch {set("Select manually")}
+  }}>{label}</button></div>;
+}
+
+function Cipher(){
+  const {cs,known,file,evidence,api,lastTx,checks,busy,verify}=useGame();
+  const [page,go]=useState("Records");
+  const [chosen,pick]=useState("");
+  const [technical,toggle]=useState(false);
+
   const rows = cs && cs.phase !== Phase.None ? rowsFor(cs, known, file, evidence) : [];
-  return (
-    <aside className="judge" aria-label="Judge's Eye">
-      <div className="judge-head">
-        <h2>Judge&apos;s Eye</h2>
-        <button className="ghost" onClick={() => setJudge(false)}>
-          Close (J)
-        </button>
-      </div>
-      {api?.kind === "demo" && <p className="warn">Local simulation. These ciphertexts are made up, not on-chain.</p>}
-      {rows.length === 0 && <p>Start a case first. Its secrets will show up here the moment they are created.</p>}
-      {GROUPS.map((g) => {
-        const list = rows.filter((r) => r.access === g.access);
-        if (!list.length) return null;
-        return (
-          <div key={g.access} className={`judge-group ${g.access}`}>
-            <h3>{g.title}</h3>
-            <p className="note">{g.note}</p>
-            {list.map((r) => (
-              <div key={r.name} className="judge-row">
-                <strong>{r.name}</strong>
-                <dl>
-                  <dt>You see</dt>
-                  <dd className="you">{r.you}</dd>
-                  <dt>The world sees</dt>
-                  <dd className="cipher" title={r.handles.join("\n")}>
-                    {r.handles.length === 0 ? "Nothing yet" : short(r.handles[0])}
-                    {r.handles.length > 1 && ` +${r.handles.length - 1} more`}
-                  </dd>
-                </dl>
-                <p className="why">{r.note ?? `If it had been public, ${r.why}`}</p>
-              </div>
-            ))}
-          </div>
-        );
-      })}
-      {api?.kind === "chain" && (
-        <p className="judge-links">
-          <a href={`${EXPLORER}/address/${api.caseContract}#events`} target="_blank" rel="noreferrer">
-            Contract events
-          </a>
-          {lastTx && lastTx.seconds > 0 && (
-            <a href={`${EXPLORER}/tx/${lastTx.hash}`} target="_blank" rel="noreferrer">
-              Latest transaction
-            </a>
-          )}
-        </p>
-      )}
-    </aside>
-  );
+  const demo=api?.kind==="demo";
+  const selected=rows.find(r=>r.name===chosen)??rows[0];
+  const events=cs?.phase ? [
+    "Case #"+cs.caseNumber+" opened · locations and insider sealed",
+    cs.digsUsed>0 && cs.digsUsed+" digs recorded",
+    Object.keys(known.cells).length>0 && "Private dig clues received",
+    known.duel.length>0 && known.duel.length+" private duel results received",
+    cs.nightsDone>0 && cs.nightsDone+" nightly deposits processed",
+    known.clues.length>0 && known.clues.length+" interrogation clues received",
+    cs.fundAnnounced && "Fund threshold released",
+    known.accused && "Accusation result received",
+    cs.phase>=Phase.Voted && "Ballot submitted · totals released for decryption",
+    cs.electionRecorded && "Election tally recorded",
+    cs.phase===Phase.Revealed && "Case file released",
+  ].filter(Boolean):[];
+  const result=cs?.electionRecorded ? [cs.maizeVotes,cs.fatwellVotes] : known.tally ? [known.tally.maize,known.tally.fatwell] : null;
+  return <>
+    <header><div className="iris" aria-hidden="true"><i/></div>
+      <div><small>SHADOW INK  /  {demo?"LOCAL SIMULATION":"SEPOLIA"}</small><h2>Judge’s Eye</h2></div>
+    </header>
+    {demo && <p className="sim">Demo records are simulated. No encryption or blockchain transactions.</p>}
+    <nav>{["Records","How it works","Activity","Compare"].map(p=><button key={p} aria-pressed={p===page} onClick={()=>{go(p);sfx("click")}}>{p}</button>)}</nav>
+    <div className="machine" key={page}>
+      {page==="Records" && <>
+        <div className="vaults">{GROUPS.map(g=>{
+          const list=rows.filter(r=>r.access===g.access);
+          return <button key={g.access} disabled={!list.length} data-access={g.access} aria-pressed={selected?.access===g.access}
+            onClick={()=>{pick(list[0].name);sfx("key")}}>{g.title} <b>{list.length}</b></button>;
+        })}</div>
+        {!selected ? <p>Start a case to see its records.</p> :
+        <div className="cipher-grid">
+          <div>{rows.filter(r=>r.access===selected.access).map(r=>
+            <button key={r.name} aria-pressed={selected===r} onClick={()=>{pick(r.name);sfx("click")}}>{r.name}</button>)}</div>
+          <article key={selected.name}>
+            <button className="view-switch" onClick={()=>toggle(!technical)}>{technical?"Player view":"Technical view"}</button>
+            <small>{GROUPS.find(g=>g.access===selected.access)?.title}</small>
+            <h3>{selected.name}</h3><strong>{selected.you || "Unavailable"}</strong>
+            <p>{GROUPS.find(g=>g.access===selected.access)?.note}</p>
+            <p>{selected.note ?? (selected.access==="public" ? "Released when the case closed." : "If this were public, "+selected.why)}</p>
+            {technical && <>
+              <h4>{demo?"Simulated handles":"Ciphertext handles"}</h4>
+              {selected.handles.filter(v=>v!==zeroHash).map((v,i)=><Handle key={v+i} value={v}/>)}
+              {!selected.handles.length && <p>No handle saved on this device.</p>}
+              {api && !demo && <><h4>Case contract</h4><Handle value={api.caseContract}/>
+                <a target="_blank" rel="noreferrer" href={EXPLORER+"/address/"+api.caseContract+"#events"}>Contract events ↗</a>
+                {lastTx && lastTx.hash!==zeroHash && <><Handle value={lastTx.hash}/><a target="_blank" rel="noreferrer" href={EXPLORER+"/tx/"+lastTx.hash}>Latest transaction ↗</a></>}</>}
+              <h4>Case file checks</h4>
+              {file && <button disabled={!!busy} onClick={()=>void verify()}>Verify this case</button>}
+              {busy && <p role="status">{busy}</p>}
+              {checks?.map(c=><p key={c.label}><b>{c.state.toUpperCase()} · {c.label}</b> {c.detail}</p>) ?? <p>No verification run. Open the revealed Case File first.</p>}
+            </>}
+          </article>
+        </div>}
+      </>}
+      {page==="How it works" && <div className="flow">
+        <h3>How the island counts votes</h3>
+        <div>Individual ballots <b>▣　▣　▣　▣</b></div>
+        <i>↓</i><div>Encrypted tally <b>Zama FHE</b></div><i>↓</i>
+        <div>Public totals <b>{result?"Maize "+result[0]+" · Fatwell "+result[1]:"Awaiting results"}</b></div>
+        <p>The contract adds encrypted votes. The totals can be decrypted together while each ballot stays sealed.</p>
+      </div>}
+      {page==="Activity" && <><h3>Case milestones</h3><p>Reconstructed from this case and locally saved results.</p>
+        <ol>{events.map((v,i)=><li key={i}>{v}</li>)}</ol>{!events.length && <p>No case yet.</p>}</>}
+      {page==="Compare" && <table><thead><tr><th>Record</th><th>Public plaintext</th><th>Case access now</th></tr></thead>
+        <tbody>{rows.map(r=><tr key={r.name}><td>{r.name}</td><td>Visible</td><td data-access={r.access}>{GROUPS.find(g=>g.access===r.access)?.title}</td></tr>)}</tbody></table>}
+    </div>
+  </>;
 }

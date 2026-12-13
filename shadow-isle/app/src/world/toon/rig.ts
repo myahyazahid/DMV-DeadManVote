@@ -9,6 +9,7 @@ const PI = Math.PI;
 
 export type Face = { blink: number; brow: number; worry: number; mouth: number; look: [number, number] };
 export type Rig = {
+  hammer?: T.Group;
   hat?: T.Group;
   root: T.Group;
   body: T.Group;

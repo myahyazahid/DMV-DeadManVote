@@ -4,6 +4,7 @@ import { useMemo, useRef } from "react";
 import type { Group } from "three";
 import { bell, piano, sfx, splash, speak } from "../../audio/sound";
 import { Phase } from "../../game/types";
+import { ForgeWork } from "../ActionObjects";
 import { Square } from "../Square";
 import type { Person } from "../Character";
 import type { Pet } from "../Critter";
@@ -31,8 +32,8 @@ const GRAVES: [x: number, z: number, text: string][] = [
 ];
 
 const square: Collider[] = [
-  spot(-8, -6, 6, 5), spot(0, -8, 7, 5), spot(8, -6, 6, 5),
-  spot(-10, 5, 4, 5), // toko, menghadap alun-alun
+  { ...spot(-8, -6, 6, 5), porch: "z" }, { ...spot(0, -8, 7, 5), porch: "z" }, { ...spot(8, -6, 6, 5), porch: "z" },
+  { ...spot(-10, 5, 4, 5), porch: "x" }, // toko, menghadap alun-alun
   spot(0, 0, 1.9), // sumur
   spot(12, -2.8, 0.75, 0.75, 0.9), spot(12.7, -2.2, 0.65, 0.65, 0.76), // tong
   spot(-4.2, -4.4, 0.75, 0.75, 0.75),
@@ -41,8 +42,8 @@ const square: Collider[] = [
   ...[[-3.2, -1.6], [3.2, -1.6], [-6.4, 10.5], [7, 1.5]].map(([x, z]) => spot(x, z, 0.4)),
 ];
 const outskirts: Collider[] = [
-  spot(17.8, -7, 6, 5), spot(26.6, -7.4, 8, 5.6), // bank, hotel
-  spot(-18, -6.5, 6, 5), spot(-27.5, -7.5, 5.6, 6), // koran, kapel
+  { ...spot(17.8, -7, 6, 5), porch: "z" }, { ...spot(26.6, -7.4, 8, 5.6), porch: "z" }, // bank, hotel
+  { ...spot(-18, -6.5, 6, 5), porch: "z" }, spot(-27.5, -7.5, 5.6, 6), // koran, kapel
   spot(15.4, 10.5, 1.8, 1.4, 1.02), // tungku
   spot(13.8, 10.1, 0.7, 0.7, 0.92),
   ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => spot(20.4 + a, 19.2 + b, 0.35)), // kaki menara air
@@ -98,7 +99,9 @@ function buildEast(g: Group) {
   // bengkel pandai besi terbuka
   B.forge(g, 15.4, 10.5, PI);
   for (const [x, z] of [[12.4, 8.8], [17.4, 8.8], [12.4, 12.6], [17.4, 12.6]]) P.post(g, x, z, 2.9);
-  P.signBoard(G(g, [14.9, 0, 8.65], [0, PI, 0]), "ANNIE'S IRON", 3, [0, 3.05, 0]);
+  for (const side of [-1, 1]) {
+    P.signBoard(G(g, [14.9, 0, 8.65 + side * .09], [0, side < 0 ? PI : 0, 0]), "SAFIRA'S IRON", 3, [0, 3.05, 0]);
+  }
   P.crate(g, 17.0, 12.0, 0.7);
   P.barrel(g, 12.8, 12.3, 0.9);
   B.corral(g, ...CORRAL);
@@ -223,7 +226,7 @@ const people: Person[] = [
     lines: ["Welcome to the Dusty Bank. We keep your GOLD perfectly secret.", "I can't even see your balance. Very awkward at tax time."],
   },
   {
-    id: "annie", who: "annie", name: "Big Annie", x: 13.4, z: 11.2, rot: 2.87, pose: "work",
+    id: "annie", who: "annie", name: "Safira", x: 13.4, z: 11.2, rot: 2.87, pose: "work",
     lines: (p) => [
       "Mind the sparks, hat boy.",
       p === Phase.Digging
@@ -301,11 +304,9 @@ export const dusty = explore({
     doIt("hotel", "Knock at the hotel", 26.6, -3.5, () => (sfx("knock"), speak("helloThere"), toast("The innkeeper calls: “"+CLOSED.hotel+"”")), 1.6),
     doIt("store", "Knock at the store", -6.9, 5, () => (sfx("knock"), speak("heyThere"), toast("“Come on in!” someone calls through the shutters.")), 1.5),
     doIt("cans", "Shoot a tin can", -18, 10.6, shootCan, 2.2),
-    doIt("anvil", "Hit the anvil", 15.2, 9, () => {
-      sfx("can", 0.6);
-      burst({ x: 13.8, y: 1, z: 10.1, color: ["#ffd257", "#ff8a3c"], n: 14, speed: 2.2, up: 3 });
-      toast("Clang! You bent it. Annie pretends not to see.");
-    }, 1.5),
+    doIt("anvil", "Hit the anvil", 14.15, 9.35, () => {
+      toast("Clang! You bent it. Safira pretends not to see.");
+    }, 2),
     doIt("water-tower", "Kick the water tower", 18.5, 19.8, () => {
       sfx("knock", 0.7);
       shake();
@@ -330,6 +331,7 @@ export const dusty = explore({
       <Square />
       <Static id="dusty-west" build={buildWest} />
       <Moving make={B.bellModel} at={[-22.55, 3.4, -4.15]} move={(o) => (o.rotation.z = swing("bell", 0.75, 5, 4.5))} />
+      <ForgeWork/>
       <Cans />
       <Tumbleweeds />
       <Flame x={0.4} z={20.4} />

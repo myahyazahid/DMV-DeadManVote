@@ -202,7 +202,7 @@ function penny() {
   M(r.armL, rounded(0.24, 0.3, 0.04, 2, 0.015), soft("#fff6df"), [0, -0.5, 0.14], [-0.5, 0, 0.1]);
   return r;
 }
-/** Big Annie: pandai besi, celemek kulit dan palu. */
+/** Safira: pandai besi, celemek kulit dan palu. */
 function annie() {
   const r = human({ coat: "#6b7a4a", cuff: LIGHT.skin, pants: "#4d3b30", boot: "#33241c", skin: LIGHT.skin, girth: 1.2 });
   addHead(r, { ...LIGHT, ...GREEN, brow: "#8a3f1f", lash: 0.013 });
@@ -210,7 +210,7 @@ function annie() {
   bun(r.skull, "#a34a22", [0, 0.58, -0.3], 0.24);
   M(r.skull, torus(0.585, 0.05, 8, 40), soft("#d8402f"), [0, 0.2, -0.03], [Math.PI / 2 - 0.35, 0, 0], [1.02, 1, 1.4]);
   for (const y of [0.3, 0.42, 0.54, 0.66]) stick(M(r.body, blob(0.19, [], [1.1, 0.7, 0.18], 5), soft("#8a5632")), r.torso.at(y, 0), 0.01);
-  const h = G(r.armR, [0, -0.52, 0.1], [Math.PI / 2, 0, 0]);
+  const h = r.hammer = joint(G(r.armR, [0, -0.52, 0.1], [Math.PI / 2, 0, 0]));
   M(h, cylinder(0.03, 0.03, 0.55, 10), soft("#c98f56"), [0, 0.12, 0]);
   M(h, rounded(0.28, 0.16, 0.16, 2, 0.03), metal("#8a8f96", 0.4), [0, 0.4, 0]);
   return r;

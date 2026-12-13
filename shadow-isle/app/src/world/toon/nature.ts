@@ -160,8 +160,8 @@ export function hammock(g: T.Object3D) {
 /** Papan ayunan bergantung tali, `drop` = panjang talinya. Titik asal di dahannya. */
 export function swingSeat(drop: number) {
   const g = new T.Group();
-  for (const s of [-1, 1]) M(g, cylinder(0.02, 0.02, drop, 5), flat("#e8d7a8"), [s * 0.34, -drop / 2, 0]);
-  M(g, box(0.9, 0.08, 0.36, 0.03), flat("#c98f56"), [0, -drop, 0]);
+  for (const s of [-1, 1]) M(g, cylinder(0.02, 0.02, drop, 5), flat("#e8d7a8"), [s * .97, -drop / 2, 0]);
+  M(g, box(2.06, 0.08, 0.48, 0.03), flat("#c98f56"), [0, -drop, 0]);
   return g;
 }
 /** Tebing air terjun: dinding batu setengah lingkaran di belakang kolam, `w` lebar dan `h` tinggi jatuhnya air. */

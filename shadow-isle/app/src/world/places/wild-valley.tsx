@@ -1,5 +1,5 @@
 // Alam di sekitar Willow Valley: danau cermin, hutan tua, bukit lavender, air terjun perak, dan dedalu raksasa.
-import type { Group } from "three";
+import { Group } from "three";
 import { CALLS, sfx, splash } from "../../audio/sound";
 import { burst, pulse, since, splashAt } from "../fx";
 import { onLand, type XZ } from "../toon/land";
@@ -40,7 +40,7 @@ export const onDock = (x: number, z: number) => {
 /** Pohon jauh lama yang kini bisa didatangi. */
 const OLD_TREES = [[8, -20, 1.5], [-8, -21, 1.4], [26, -19, 1.7], [-27, -18, 1.7], [36, 2, 1.6], [-36, 2, 1.7], [38, 25, 1.5], [-37, 25, 1.6], [2, 34, 1.6], [-18, 36, 1.5], [22, 35, 1.7]];
 const GRAND: [number, number] = [50, -48];
-const SPOTS: number[][] = [[...GRAND, 9], [-58, 52, 15], [-78, 18, 13], [68, 20, 17], ...OLD_TREES.map(([x, z]) => [x, z, 3])];
+const SPOTS: number[][] = [[-12.4,-50.4,4.5],[-9,-47.6,3.2],[...GRAND, 9], [-58, 52, 15], [-78, 18, 13], [68, 20, 17], ...OLD_TREES.map(([x, z]) => [x, z, 3])];
 const FOREST = scatter(L, 62, 21, { around: [-6, -55, 27], gap: 3.7, size: [1.1, 2], avoid: [...SPOTS, [-6, -51, 4.5]] });
 const WOODS = scatter(L, 52, 33, { gap: 6.5, size: [1, 1.8], avoid: [...SPOTS, [-6, -55, 24], [20, 72, 8]] });
 const TREES = [...WOODS, ...FOREST];
@@ -58,7 +58,7 @@ function build(g: Group) {
   plant(g, L, ROCKS, (p, s, i) => P.rock(p, 0, 0, s, i % 2 ? "#a9a89e" : "#b9b8ae"));
   plant(g, L, BUSHES, (p, s, i) => N.bush(p, s, i % 2 ? "#5aa04c" : "#6db552", ["#d8402f", undefined, "#8a5cd6"][i % 3]));
   plant(g, L, scatter(L, 34, 83, { around: [-6, -54, 22], gap: 1.8, size: [0.5, 1.3] }), (p, s, i) => (i % 3 ? N.mushroom(p, s, i % 2 ? "#d8402f" : "#e8a03c") : N.fern(p, s * 1.2)));
-  N.mushroom(onLand(g, L, -12.4, -50.4), 1.5);
+
   plant(g, L, STUMPS, (p) => N.stump(p));
   // bukit lavender: barisan ungu mengikuti lereng
   const rows: [number, number][] = [];
@@ -80,6 +80,12 @@ function build(g: Group) {
   P.bench(onLand(g, L, -50.6, 44.4, -0.9), 0, 0);
   N.cairn(onLand(g, L, 20, 75.4));
 }
+import { swingAngle } from "../blocking";
+const cap = () => {
+  const g=new Group();
+  N.mushroom(g,1.5);
+  return g;
+};
 const swing = () => N.swingSeat(4.1);
 const boat = () => B.rowboat("#8a5cd6");
 
@@ -146,6 +152,7 @@ export const valleyWild: Wild = {
     }, 1.8),
     read("forest-stump", "Sit on the stump", -9, -47.6, ["You count the rings. One hundred and twelve.", "One hundred and twelve winters, and nobody had to rig a single one."], 1.6),
     doIt("mushroom", "Poke the giant mushroom", -12.4, -50.4, () => {
+      pulse("cap");
       sfx("can", 0.4);
       burst({ x: -12.4, y: L.at(-12.4, -50.4) + 1, z: -50.4, color: ["#f6e3a8", "#fff6df"], n: 18, speed: 0.6, up: 1, gravity: 0.3, life: 1.8, size: 0.06 });
       toast("Pffft. Spores everywhere. You feel slightly taller.");
@@ -153,13 +160,17 @@ export const valleyWild: Wild = {
   ],
   Extra: () => (
     <>
+      <Moving make={cap} at={[-12.4,L.at(-12.4,-50.4),-50.4]} move={o=>{
+        const t=since("cap");
+        const k=t<2?.28*Math.sin(t*15)*Math.exp(-t*3):0;
+        o.scale.set(1+k*.5,1-k,1+k*.5);
+      }}/>
       <Waterfall x={-82.6} z={18} rot={PI / 2} w={5} h={10} />
       <Moving
         make={swing}
         at={[53.2, L.at(53.2, -45.2) + 4.75, -45.2]}
         move={(o, t) => {
-          const u = since("willow-swing");
-          o.rotation.x = Math.sin(t * 1.4) * 0.05 + (u < 9 ? Math.sin(u * 2.4) * 0.65 * (1 - u / 9) : 0);
+          o.rotation.x = swingAngle(t);
         }}
       />
       <Moving make={boat} at={[63, -0.08, 10.6]} move={(o, t) => ((o.position.y = -0.1 + Math.sin(t * 1.1) * 0.04), (o.rotation.y = 0.7 + Math.sin(t * 0.3) * 0.1))} />

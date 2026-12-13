@@ -1,5 +1,5 @@
 // Willow Valley: lab Dr. Ada dan empat tersangka (dipakai juga oleh cutscene), pertanian Granny Maize, kolam, dan padang seberang sungai.
-import type { Group } from "three";
+import { Group } from "three";
 import { CALLS, sfx, splash } from "../../audio/sound";
 import { useGame } from "../../game/store";
 import { book } from "../casebook";
@@ -23,12 +23,12 @@ const onBridge = (x: number, z: number) => Math.abs(x - 4) < 0.95 && Math.abs(z 
 const pond = (x: number, z: number) => Math.hypot(x - POND.x, z - POND.z) < POND.r * 0.93;
 
 /** Pohon inti (juga terlihat di cutscene): [x, z, ukuran, willow]. */
-const WILLOWS = [[-13, 6, 1.15], [12.5, 6.5, 1], [-7.5, 9, 0.95]];
+const WILLOWS = [[-12, 4.85, 1.06], [12.5, 6.5, 1], [-7.5, 9, 0.95]];
 const TREES = [[15, -11.5, 1.15], [-14.5, -10.5, 1.2], [0.5, -12.3, 1.05], [-29, -11, 1.4], [27.5, -11.5, 1.3], [-21, 18.5, 1.5], [22, 20, 1.4], [-8, 22, 1.2], [13, 23.5, 1.3], [29.5, 12, 1.2], [-29, 14, 1.2]];
 const APPLES = [[16.5, 18.5, 1], [19, 23.5, 1.05], [9.5, 19, 0.95]];
 const ROCKS = [[-10, 11.6, 0.7], [9.5, 15.6, 0.9], [14.6, 0.5, 0.9], [-26.5, 23.5, 1.3], [30, 24.5, 1.2]];
 const CORN = [-27, -5.4, -17.6, 2.4] as const;
-const rows = (x: number, z: number) => Math.abs(x + 23) < 0.75 || Math.abs(z + 0.6) < 0.7; // lorong menuju orang-orangan sawah
+const rows = (x: number, z: number) => Math.abs(x + 23) < 0.75 || Math.abs(z + 0.6) < 1.05; // lorong menuju orang-orangan sawah
 
 const core: Collider[] = [
   spot(-7, -7, 8, 6),
@@ -86,6 +86,7 @@ export function buildValley(g: Group) {
 function buildFarm(g: Group) {
   P.building(g, { x: -21.5, z: 9, w: 5, d: 4.4, h: 3.2, rot: PI / 2, wall: "#f2d9a0", trim: "#cf4636", door: "#4f9a55", name: "MAIZE", top: "gable", flowers: "#ff8fb0" });
   B.windmill(g, -22, -9.5);
+  P.flower(g,-14.2,6.8,"#b28ae0");
   B.corn(g, ...CORN, rows);
   B.scarecrow(g, -23, -2.2, 0.2);
   for (const [x, z, s] of [[-17.2, 12.4, 1], [-16.3, 12.9, 0.75], [-18.2, 13, 1.25], [-15.8, 5, 0.9], [-9.5, -2.8, 1.1], [-9.9, -2.1, 0.7]]) B.pumpkin(g, x, z, s);
@@ -99,10 +100,6 @@ function buildEastSide(g: Group) {
   B.trough(g, 24.5, -8.6);
   B.pond(g, POND.x, POND.z, POND.r);
   P.bench(g, 16.9, 6.6, PI / 2);
-  for (const [x, z, s] of APPLES) {
-    P.tree(g, x, z, { s, leaf: "#5fa548" });
-    for (let i = 0; i < 9; i++) M(g, blob(0.11, [], [1, 1, 1], 3), flat("#d8352f", 0.5), [x + Math.sin(i * 2.4) * 1.15 * s, (2.5 + (i % 3) * 0.5) * s, z + Math.cos(i * 2.4) * 1.15 * s]);
-  }
   B.beehive(g, -4.5, 18.6);
   B.beehive(g, -3, 19.4);
   B.firepit(g, 26, 17);
@@ -160,7 +157,14 @@ const pets: Pet[] = [
 ];
 
 let shaken = 0;
+const appleTrees=APPLES.map(([, , s])=>()=>{
+    const g=new Group(), x=0,z=0;
+    P.tree(g, x, z, { s, leaf: "#5fa548" });
+    for (let i = 0; i < 9; i++) M(g, blob(0.11, [], [1, 1, 1], 3), flat("#d8352f", 0.5), [x + Math.sin(i * 2.4) * 1.15 * s, (2.5 + (i % 3) * 0.5) * s, z + Math.cos(i * 2.4) * 1.15 * s]);
+    return g;
+});
 function shakeTree(x: number, z: number) {
+  pulse("tree-"+x);
   sfx("step3", 0.8);
   for (let i = 0; i < 3; i++) setTimeout(() => (sfx("knock", 1.5), burst({ x: x + Math.sin(i * 2.3), y: 2.4, z: z + Math.cos(i * 2.3), color: ["#d8352f"], n: 1, size: 0.17, up: 0, speed: 0.2, life: 1.3, gravity: 6 })), 150 + i * 220);
   burst({ x, y: 2.8, z, color: ["#5fa548", "#7fc060"], n: 12, up: 0.6, gravity: 1.6, life: 1.6, size: 0.08 });
@@ -198,8 +202,8 @@ export const valley = explore({
       localStorage.setItem("dmv.bouquet","1");toast("A cornflower for Granny. Take it to her kitchen.");
     },1.9),
     doIt("feed", "Throw corn to the chickens", -16, 5.8, () => {
-      const x = playerPos.x + Math.sin(playerPos.yaw) * 1.8;
-      const z = playerPos.z + Math.cos(playerPos.yaw) * 1.8;
+      const x = playerPos.x + Math.sin(playerPos.facing) * 1.8;
+      const z = playerPos.z + Math.cos(playerPos.facing) * 1.8;
       scatterFeed(x, z);
       burst({ x, y: 0.8, z, color: ["#f2c14e", "#ffe08a"], n: 22, speed: 1, up: 1.6, size: 0.05, life: 1.6 });
       sfx("step3", 1.5);
@@ -229,6 +233,10 @@ export const valley = explore({
       <Static id="valley-farm" build={buildFarm} />
       <Static id="valley-east" build={buildEastSide} />
       <Suspects />
+      {APPLES.map(([x,z],i)=><Moving key={x} make={appleTrees[i]} at={[x,0,z]} move={o=>{
+        const u=since("tree-"+x);
+        o.rotation.z=u<1.7?.095*Math.sin(u*17)*Math.exp(-u*1.9):0;
+      }}/>) }
       <Moving make={B.sails} at={[-22, 5.2, -7.95]} move={(o, _, dt) => (o.rotation.z -= dt * (0.5 + 5 * Math.max(0, 1 - since("mill") / 5)))} />
       <Flame x={26} z={17} light={false} />
     </>

@@ -1,6 +1,11 @@
+import { propsFor } from "../menu/gesture";
+import { preferences } from "../menu/preferences";
 import { useFrame } from "@react-three/fiber";
 import { forwardRef, useLayoutEffect, useImperativeHandle, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { useGame } from "../game/store";
+import type { MotionState } from "./movement";
+import { actor } from "./acting";
+import { performanceState, action } from "./actions";
 import { period } from "./Daylight";
 import { porchLine, routine } from "./routine";
 import { Group } from "three";
@@ -25,11 +30,11 @@ import { animate, DIG_HIT, digSwing, sweat, type Mode } from "./toon/rig";
 const MAP_DETAIL = 0.55;
 
 /** Karakter pemain. `speed` 0 diam, 1 jalan, 2 lari, 3 di udara, -1 menggali. */
-export const PlayerCharacter = forwardRef<Group, { who: CastId; speedRef: MutableRefObject<number> }>(function PlayerCharacter(
-  { who, speedRef },
+export const PlayerCharacter = forwardRef<Group, { who: CastId; speedRef: MutableRefObject<number>; movement: MutableRefObject<MotionState> }>(function PlayerCharacter(
+  { who, speedRef, movement },
   ref,
 ) {
-  const { rig, tool, paper, lens } = useMemo(() => {
+  const { rig, tool, paper, lens, baseScale } = useMemo(() => {
     const rig = buildCharacter(who, MAP_DETAIL);
     const tool = G(rig.armR, [0, -0.5, 0], [2.35, 0, 0]);
     pickaxe(tool, [0, -0.2, 0], [0, Math.PI / 2, 0]);
@@ -46,9 +51,12 @@ export const PlayerCharacter = forwardRef<Group, { who: CastId; speedRef: Mutabl
     const stem=new Mesh(new CylinderGeometry(.035,.035,.26),brass);
     stem.position.y=.08;
     lens.add(rim,stem);
-    return { rig, tool, paper, lens };
+    return { rig, tool, paper, lens, baseScale: rig.root.scale.clone() };
   }, [who]);
+  const props=useMemo(()=>propsFor(rig,lens),[rig,lens]);
   const motion = useRef<Motion & { still: number }>({ phase: 0, offset: 0, still: 0 });
+  const act = useMemo(()=>actor(rig),[rig]);
+  const meal = useMemo(()=>action("maize","eat",0,0,()=>{}),[rig]);
   const swing = useRef(0);
   const pivot=useMemo(()=>new Group(),[]);
   useImperativeHandle(ref, () => pivot, [pivot]);
@@ -66,7 +74,7 @@ export const PlayerCharacter = forwardRef<Group, { who: CastId; speedRef: Mutabl
     const yaw = Math.max(-0.95, Math.min(0.95, Math.atan2(Math.sin(diff), Math.cos(diff))));
     m.gesture = undefined;
     if (m.still > 0) {
-      if (since("piano")<2 && !w.talk) m.gesture="piano";
+      if (performanceState.current?.pose==="piano" && !w.talk) m.gesture="piano";
       else if (since("dog") < 1.3 || since("pet-animal")<1.25) m.gesture = "pet";
       else if (w.talk?.id === "rest-bench") m.gesture = "sit";
       else if (w.talk?.id === "campfire" || w.talk?.id === "camp-v") m.gesture = "kneel";
@@ -80,10 +88,20 @@ export const PlayerCharacter = forwardRef<Group, { who: CastId; speedRef: Mutabl
         if (rest > 19 && rest < 21) m.gesture = "yawn";
       }
     }
+    const scene=performanceState.current;
+    if (scene && scene.pose!=="bench" && scene.pose!=="piano") {
+      m.gesture=["search","mourn","listen","warm","pan","touch","catch"].includes(scene.pose)
+        || ["oasis-drink","sandcastle","bones-sign"].includes(scene.id) ? "kneel" : undefined;
+    }
     paper.visible = m.gesture === "inspect";
-    animate(rig, mode, clock.elapsedTime, Math.min(dt, 0.05), m, yaw);
+    const stride = s === 1 || s === 2 ? Math.max(.55, movement.current.pace / (s === 1 ? 5 : 8.5)) : 1;
+    animate(rig, mode, clock.elapsedTime, Math.min(dt, 0.05) * stride, m, yaw);
     lens.visible=book.getState().lens&&!digging&&!paper.visible;
     if(lens.visible)rig.armL.rotation.x=(-1.94+.12*Math.sin(clock.elapsedTime*3))*Math.min(1,since("magnify")*3);
+    const { lean, impact } = movement.current;
+    const squash = .052 * impact;
+    rig.root.scale.set(1 + squash / 2, 1 - squash, 1 + squash / 2).multiply(baseScale);
+    rig.root.rotation.z = -lean;
     const seat=rideMotion.height;
     rig.root.position.y=seat*1.19+.24*Math.sin(Math.PI*seat);
     if(seat>0){
@@ -91,14 +109,22 @@ export const PlayerCharacter = forwardRef<Group, { who: CastId; speedRef: Mutabl
       rig.legL.rotation.z=.97*seat;rig.legR.rotation.z=-.97*seat;
       rig.legL.rotation.x=rig.legR.rotation.x=-.5*seat;
     }
+    const game=useGame.getState();
+    const kind=w.mapOpen?"map":game.judgeOpen?"eye":game.panel==="book"?"book":"";
+    if(kind){paper.visible=false;lens.visible=false;}
+    props.update(preferences.getState().reduced?"":kind,dt,playerPos.yaw+Math.PI-pivot.rotation.y);
+    if (w.talk?.meal) meal.time=(meal.time+dt)%meal.duration;
+    else meal.time=0;
+    if (scene || w.talk?.meal) lens.visible=paper.visible=false;
+    act(w.talk?.meal ? meal : scene, Math.min(.05,dt));
     // satu langkah tiap setengah putaran kaki
-    if (Math.floor(before / Math.PI) !== Math.floor(motion.current.phase / Math.PI)) groundStep();
+    if (!seat && Math.floor(before / Math.PI) !== Math.floor(motion.current.phase / Math.PI)) groundStep();
     tool.visible = digging;
     const c = digSwing(clock.elapsedTime);
     if (digging && swing.current < DIG_HIT && c >= DIG_HIT) sfx("dig", 0.92 + Math.random() * 0.16);
     swing.current = c;
   });
-  return <primitive object={pivot}><primitive object={rig.root} dispose={null} /></primitive>;
+  return <primitive object={pivot}><primitive object={props.turn}><primitive object={rig.root} dispose={null} /></primitive></primitive>;
 });
 
 const SEE = 7; // jarak NPC mulai menoleh ke pemain
@@ -177,7 +203,9 @@ export function Npc({ p, ground, nervous = false }: { p: Person; ground?: (x: nu
     const talking = useWorld.getState().talk;
     // terlalu jauh, atau menghalangi kamera di belakang pemain: tidak digambar
     const toCam = Math.hypot(camera.position.x - g.position.x, camera.position.z - g.position.z);
-    const blocking = toCam < 3.6 && toCam < Math.hypot(camera.position.x - playerPos.x, camera.position.z - playerPos.z) - 0.5;
+    const distance=Math.hypot(camera.position.x-playerPos.x,camera.position.z-playerPos.z);
+    const across=Math.abs(dx*(camera.position.z-playerPos.z)-dz*(camera.position.x-playerPos.x))/Math.max(.1,distance);
+    const blocking = toCam < distance-.35 && across < (performanceState.current?1.28:.83) && toCam < 5;
     g.visible = d < FAR && (talking?.id === p.id || !blocking);
     const speaking = talking?.id === p.id && !talking.lines[talking.i].startsWith("*");
     const near = d < GREET;
@@ -244,6 +272,20 @@ export function Npc({ p, ground, nervous = false }: { p: Person; ground?: (x: nu
     } else if (plan.rest && !near) {
       rig.head.rotation.x = .24 + .04 * Math.sin(t * 1.4);
       rig.face({blink: 1, brow: 0, worry: 0, mouth: 0, look: [0,0]});
+    }
+    const scene = performanceState.current;
+    if (rig.hammer) rig.hammer.visible=scene?.pose!=="forge" || scene.time<.15 || scene.time>2.72;
+    if (scene && d<6 && !walking && !speaking) {
+      const u = scene.time;
+      if (p.id==="annie" && scene.id==="anvil") {
+        rig.head.rotation.y = u<1.95 ? yaw : .64*Math.sin(14*u);
+        rig.head.rotation.x = .25;
+        rig.armR.rotation.x = -1.27*Math.max(0,1-u*1.45);
+        rig.face({blink:0,brow:-.45,worry:.62,mouth:.28,look:[-.4,-.42]});
+      } else if (d<4 && ["kick","bell","toss","horn","tree","whistle","dance"].includes(scene.pose)) {
+        rig.head.rotation.x = -.18*Math.sin(4*u);
+        rig.face({blink:0,brow:.62,worry:0,mouth:.42,look:[yaw,.1]});
+      }
     }
     pick.visible = mode === "dig";
     const c = digSwing(t + motion.current.offset);

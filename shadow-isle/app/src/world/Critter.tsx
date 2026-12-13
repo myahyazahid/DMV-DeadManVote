@@ -1,4 +1,5 @@
 // Hewan yang hidup sendiri: merumput, jalan-jalan, kabur, datang saat diberi makan, dan bersuara.
+import { useCutscene } from "../cutscene/store";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { Group } from "three";
@@ -10,6 +11,7 @@ import type { LocationDef } from "./places/kit";
 import { playerPos, useWorld, type Interactable } from "./store";
 import {detailRange} from "./quality";
 import {rough} from "./Weather";
+import { performanceState } from "./actions";
 import { animateBeast, buildBeast, type BeastId } from "./toon/animals";
 
 type Temper = {
@@ -101,6 +103,7 @@ export function Critter({ p, def }: { p: Pet; def: () => LocationDef }) {
   const seed = Math.abs(p.x * 3.7 + p.z * 1.9);
   const budget=useRef(0);
   const motion = useRef({ phase: 0, offset: seed % 7, graze: 0 });
+  const logged = useRef(false);
   const s = useRef({ x: p.x, z: p.z, y: 0, tx: p.x, tz: p.z, wait: (seed * 1.3) % 4, flee: 0, air: 0, next: 4 + ((seed * 2.1) % 14), eat: true });
   useFrame(({ clock, camera }, rawDt) => {
     const dt = Math.min(budget.current+rawDt, 0.12);
@@ -109,6 +112,10 @@ export function Critter({ p, def }: { p: Pet; def: () => LocationDef }) {
     const dx = m.x - playerPos.x;
     const dz = m.z - playerPos.z;
     const d = Math.hypot(dx, dz);
+    if(!logged.current && d<5 && !useWorld.getState().trip && !useWorld.getState().scenic && !useCutscene.getState().active){
+      logged.current=true;
+      try {localStorage.setItem("dmv.wildlife."+p.kind,"1")} catch { /* optional field guide */ }
+    }
     const size = p.scale ?? 1;
     // hewan kecil tidak perlu digambar dari jauh, dan tidak ada yang boleh menutupi kamera
     o.visible = d < 22 + beast.top * 16 * size && Math.hypot(camera.position.x - m.x, camera.position.z - m.z) > 1.5;
@@ -216,6 +223,13 @@ export function Critter({ p, def }: { p: Pet; def: () => LocationDef }) {
     animateBeast(beast, clock.elapsedTime, dt, motion.current, {
       speed: p.swim ? 0 : speed, graze: resting && (rough() || food || (!!temper.graze && m.eat && d > 2.2)), flap: m.air > 0 ? 1 : m.flee > 0 && BIRDS.has(p.kind) ? 0.7 : 0, happy, yaw, hop: temper.hop,
     });
+    const act=performanceState.current;
+    if (p.id==="seal" && act?.id==="seal") {
+      turn(o, Math.atan2(-dx,-dz), dt, 10);
+      beast.head.rotation.x=.35*Math.sin(act.time*8);
+      const fin=beast.wings[0]??beast.legs[0];
+      if(fin)fin.rotation.z=act.time>1?-1.42*Math.sin((act.time-1)*Math.PI):0;
+    }
   });
   return <primitive object={beast.root} scale={beast.root.scale.x * (p.scale ?? 1)} dispose={null} />;
 }

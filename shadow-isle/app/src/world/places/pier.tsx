@@ -57,7 +57,7 @@ function buildVillage(g: T.Group) {
   B.netRack(g, 8.6, -7.6, -0.2);
   B.netRack(g, 11.6, -1.8, 0.3);
   B.telescope(g, -17.2, -2.6, 0.2);
-  B.bottle(g, 18.6, 0.6);
+
   B.firepit(g, 21.4, -6.4);
   B.log(g, 21.4, -8.3, 0.1);
   B.log(g, 23.3, -6, PI / 2);
@@ -126,6 +126,13 @@ const beam = () => {
   return bake(g);
 };
 
+import { performanceState } from "../actions";
+
+const letter=()=>{
+  const g=new T.Group();
+  B.bottle(g,0,0);
+  return g;
+};
 import {Float,castLine} from "../Leisure";
 
 const people: Person[] = [
@@ -202,6 +209,10 @@ export const pier = explore({
   ],
   Scene: () => (
     <>
+      <Moving make={letter} at={[18.6,0,.6]} move={o=>{
+        const a=performanceState.current;
+        o.visible=a?.id!=="bottle" || a.time<.38 || a.time>a.duration-.2;
+      }}/>
       <Float/>
       <Repairs/>
       <Static id="pier" build={buildPier} />

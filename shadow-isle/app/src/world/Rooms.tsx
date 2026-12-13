@@ -1,3 +1,6 @@
+import { actor } from "./acting";
+import { action, advance, interiors, performanceState } from "./actions";
+import { ease } from "./toon/geo";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Group } from "three";
@@ -63,6 +66,7 @@ export function useDoors() {
         !hasRoom(w.nearby.id)
       )
         return;
+      if (performanceState.current) return;
       current = w.nearby.id;
       sfx("door");
       g.setPanel("room");
@@ -130,20 +134,33 @@ function interior(id: string) {
   } else for (let i = 0; i < 4; i++) block(i % 2 ? paper : gold, 1.4, 1.24 + i * 0.085, -0.12, 0.93, 0.08, 0.56);
   return bake(g);
 }
-function View({ focus }: { focus: number }) {
+function View({ focus, take }: { focus: number; take:number }) {
+  const visitor=useMemo(()=>buildCharacter("kotak",.65),[]);
+  const perform=useMemo(()=>actor(visitor),[visitor]);
+  const step=useRef({phase:0,offset:0});
+  const act=useMemo(()=>take?action(current,interiors[current],0,0,()=>{}):null,[take]);
   const room = useMemo(() => interior(current), []);
   const host = useMemo(() => buildCharacter(rooms[current][1], 0.55), []);
   const m = useRef({ phase: 0, offset: 0 });
   useFrame(({ camera, clock }, dt) => {
+    visitor.root.rotation.z=0;
+    animate(visitor,"idle",clock.elapsedTime,dt,step.current);
+    const playing=act && !advance(act,Math.min(dt,.05),false,()=>{}) ? act : null;
+    perform(playing,dt);
+    const sleep=playing?.pose==="sleep"?ease(0,.35,playing.time)*(1-ease(3.66,4,playing.time)):0;
+    visitor.root.position.set(-.7-2.05*sleep,.07+1.32*sleep,1.12+.13*sleep);
+    visitor.root.rotation.y=(playing?1.25:2.25)*(1-sleep);
+    camera.position.z+=( (playing?4.6:6)-camera.position.z)*(1-Math.exp(-dt*4));
     camera.position.x += (focus - camera.position.x) * (1 - Math.exp(-dt * 4));
-    camera.lookAt(focus * 0.36, 1.4, -0.45);
-    animate(host, clock.elapsedTime % 7 < 2 ? "wave" : "idle", clock.elapsedTime, dt, m.current);
+    camera.lookAt(playing ? -.48-2.14*sleep : focus*.3, 1.31, playing ? .54 : -.25);
+    animate(host, playing ? "talk" : clock.elapsedTime % 7 < 2 ? "wave" : "idle", clock.elapsedTime, dt, m.current);
   });
   return (
     <>
       <hemisphereLight intensity={1.65} />
       <directionalLight position={[3, 7, 4]} intensity={2.1} color="#ffd595" />
       <primitive object={room} />
+      <primitive object={visitor.root} dispose={null} />
       <primitive object={host.root} position={[0, .31, -1.5]} />
     </>
   );
@@ -156,7 +173,9 @@ export function Room() {
   const [name, , , activity, text] = rooms[current];
   const [result, show] = useState(""),
     [focus, pan] = useState(0);
+  const [take,replay] = useState(0);
   const act = () => {
+    replay(t=>t+1);
     if (current === "hotel") {
       restAt("night");
       sfx("door");
@@ -175,7 +194,7 @@ export function Room() {
       return;
     }
     sfx("page");
-    pan(1.85);
+    pan(current==="hotel"?-1.4:1.2);
     show(text);
   };
   return (
@@ -184,7 +203,7 @@ export function Room() {
       <div style={{ width: "min(530px,76vw)", height: "min(285px,40vh)" }}>
         <Canvas dpr={1} camera={{ position: [0, 3.1, 6], fov: 42 }}>
           <color attach="background" args={["#562f29"]} />
-          <View focus={focus} />
+          <View focus={focus} take={take} />
         </Canvas>
       </div>
       <label>

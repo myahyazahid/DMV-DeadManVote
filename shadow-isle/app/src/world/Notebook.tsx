@@ -1,4 +1,6 @@
-import { useMemo, useState } from "react";
+import { Board } from "../menu/Board";
+import { sfx } from "../audio/sound";
+import { useEffect, useMemo, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { ALIBIS, objective, useGame } from "../game/store";
 import {Souvenirs} from "./Keepsakes";
@@ -14,6 +16,7 @@ import "./notebook.css";
 
 function Exhibit() {
   const paper = useMemo(ballot, []);
+  const [zoom,enlarge]=useState(1);
   const [angle, set] = useState(0);
   return (
     <div className="exhibit">
@@ -21,10 +24,11 @@ function Exhibit() {
         <Canvas dpr={1} camera={{ position: [0, 0, 1.22], fov: 41 }}>
           <ambientLight intensity={1.7} />
           <directionalLight position={[2, 3, 4]} intensity={2} />
-          <primitive object={paper} rotation={[0.1, angle * 0.01745, 0]} dispose={null} />
+          <primitive object={paper} scale={zoom} rotation={[0.1, angle * 0.01745, 0]} dispose={null} />
         </Canvas>
       </div>
       <label>
+        Zoom <input type="range" min=".65" max="2" step=".05" value={zoom} onChange={e=>enlarge(+e.target.value)}/>
         Rotate recovered paper <input type="range" min="-180" max="180" value={angle} onChange={(e) => set(+e.target.value)} />
       </label>
     </div>
@@ -44,7 +48,7 @@ export function Notebook() {
   const n = book((s) => s.notes);
   const found = useBallots((s) => s.found),
     places = usePlaces((s) => s.found);
-  const [page, flip] = useState(0),
+  const [page, setPage] = useState(0),
     [message, say] = useState("");
   const papers = Object.values(BALLOTS)
     .flat()
@@ -56,8 +60,24 @@ export function Notebook() {
       .filter(([, h]) => h === 3)
       .map(([k]) => "Recovered box · " + k),
   ];
-  const [pin, select] = useState("");
-  const chosen = pins.includes(pin) ? pin : pins[0];
+  const [selected,inspect]=useState("");
+  const item=papers.find(p=>p.id===selected)??papers[0];
+  const [photos]=useState<string[]>(()=>{
+    try {
+      const album=JSON.parse(localStorage.getItem("dmv.album")??"[]");
+      return Array.isArray(album)?album.filter(src=>typeof src==="string" && src.startsWith("data:image/jpeg;base64,")).slice(0,6):[];
+    } catch {return []}
+  });
+  const flip=(next:number)=>{setPage(next);sfx("page");document.querySelector(".spread")?.scrollTo(0,0)};
+  useEffect(()=>{
+    const key=(e:KeyboardEvent)=>{
+      if((e.target as HTMLElement)?.closest?.("textarea,input,select"))return;
+      if(e.key==="ArrowRight")flip((page+1)%6);
+      if(e.key==="ArrowLeft")flip((page+5)%6);
+    };
+    window.addEventListener("keydown",key);
+    return ()=>window.removeEventListener("keydown",key);
+  },[page]);
   const titles = ["Journal", "Witnesses", "Evidence", "Board", "Registry", "Collection"];
   return (
     <div className="notebook">
@@ -67,13 +87,44 @@ export function Notebook() {
       </header>
       <nav>
         {titles.map((v, i) => (
-          <button key={v} className={i === page ? "" : "ghost"} onClick={() => flip(i)}>
+          <button key={v} aria-pressed={i===page} className={i === page ? "" : "ghost"} onClick={() => flip(i)}>
             {v}
           </button>
         ))}
       </nav>
+      <div className="spread">
+      <aside className="folio" key={"leaf"+page}>
+        <small>SHADOW ISLE / 0{page+1}</small>
+        <h2>{titles[page]}</h2>
+        {page===0 && <>
+          <Portrait who="kotak" size={106}/>
+          <h3>Case timeline</h3>
+          {["Old Ruby Mine","Sheriff's Office","Willow Valley","Election day","Case closed"].map((name,i)=>{
+            const progress=cs?.phase===1 ? Number(!!cs.duelRound || (evidence??0)>=3) : cs?.phase===4?3:cs?.phase??0;
+            return <p key={name} className={i===progress?"current":""}>{i<progress?"✓":i===progress?"◆":"○"} {name}</p>;
+          })}
+          {cs?.phase===5&&<b className="stamp">Completed</b>}
+        </>}
+        {page===1 && <><h3>Interviews</h3><p>{known.clues.length} nightly interviews</p><p>Mark a suspect to save a theory. Make your accusation at the lab.</p>
+          {n.suspect>=0 && <b className="stamp">{NPCS[n.suspect].name}</b>}</>}
+        {page===2 && <><h3>Exhibit viewer</h3>{item?<><Exhibit/><blockquote>{item.text}</blockquote>
+          <b>{LOCATIONS[Object.keys(BALLOTS).find(id=>BALLOTS[id as LocationId].some(b=>b.id===item.id)) as LocationId].name}</b>
+          <button onClick={()=>flip(3)}>Open board</button></>:<p>Collect a burned ballot to rotate and inspect it here.</p>}</>}
+        {page===3 && <><p>Drag photos and notes. Click a witness to tie or remove a thread for the selected finding.</p><h3>Working theory</h3>
+          <textarea aria-label="My theory" placeholder="Write a theory..." value={n.memo} onChange={e=>writeNotes({memo:e.target.value})}/>
+          <p>{n.links.length} {n.links.length===1?"thread":"threads"} pinned</p></>}
+        {page===4 && <><h3>Records office</h3><p>Match a recovered signature with the date on the headstone.</p>
+          <b className="stamp">{n.leads.some(x=>x.startsWith("Registry matched"))?"Matched":"Disputed"}</b></>}
+        {page===5 && <><h3>Island album</h3><p>{places.length} landmarks / {papers.length} papers</p>
+          <p>Wildlife encountered</p>
+          {Array.from(new Set(Object.values(LOCATION_DEFS).flatMap(d=>d.pets.map(p=>p.kind)))).map(kind=>
+            <span key={kind} className="wildlife">{localStorage.getItem("dmv.wildlife."+kind)?kind:"?"}</span>)}
+          <p>Use P then O to save a photo. Your six most recent snapshots appear here.</p>
+          {photos.map((src,i)=><img className="snapshot" key={i} src={src} alt="Island snapshot"/>)}</>}
+      </aside>
       <section key={page}>
-        {page===5&&<Souvenirs/>}
+        {page===5&&<><Souvenirs/><h3>Field guide</h3>{Object.entries(LOCATIONS).map(([id,l])=>
+          <p key={id}>{l.name} / {LOCATION_DEFS[id as LocationId].landmarks.filter(m=>places.includes(m.id)).length} of {LOCATION_DEFS[id as LocationId].landmarks.length} landmarks</p>)}</>}
         {page === 0 && (
           <>
             <h3>Next lead</h3>
@@ -101,6 +152,7 @@ export function Notebook() {
                 )),
             )}
             <h3>Field observations</h3>
+            <textarea aria-label="Field notes" placeholder="Leave yourself a note..." value={n.memo} onChange={e=>writeNotes({memo:e.target.value})}/>
             {n.leads.map((x) => (
               <p key={x}>{x}</p>
             ))}
@@ -109,9 +161,13 @@ export function Notebook() {
         {page === 1 &&
           NPCS.map((p, i) => (
             <article key={p.name}>
-              <Portrait who={p.who} size={64} />
+              {n.talks?.[p.who]?.length || known.clues.some(c=>c.npc===i) ? <Portrait who={p.who} size={72}/> : <span className="unknown">?</span>}
               <div>
                 <b>{p.name}</b> · {bio[i]}
+                <p>{known.clues.some(c=>c.npc===i)?"Questioned":"Awaiting interview"}</p>
+                {n.talks?.[p.who]?.map(line=><blockquote key={line}>{line}</blockquote>)}
+                {n.links.filter(l=>l.startsWith(i+"|")).map(l=><p key={l}>Linked / {l.slice(2)}</p>)}
+                <button aria-pressed={n.suspect===i} onClick={()=>writeNotes({suspect:n.suspect===i?-1:i})}>{n.suspect===i?"Unmark suspect":"Mark suspect"}</button>
                 {known.clues
                   .filter((c) => c.npc === i)
                   .map((c) => (
@@ -136,53 +192,21 @@ export function Notebook() {
               })}
             </div>
             <h3>Recovered papers</h3>
-            {papers.length > 0 ? <Exhibit /> : <p>Find a burned ballot to inspect it here.</p>}
+            {!papers.length && <p>Find a burned ballot to inspect it here.</p>}
             {Object.entries(BALLOTS).map(([id, list]) =>
               list
                 .filter((b) => found.includes(b.id))
                 .map((b) => (
-                  <p key={b.id}>
+                  <button key={b.id} aria-pressed={item===b} onClick={()=>{inspect(b.id);sfx("page")}}>
                     <b>{LOCATIONS[id as LocationId].name}</b> · {b.text}
-                  </p>
+                  </button>
                 )),
             )}
           </>
         )}
         {page === 3 && (
           <>
-            <p>Select a finding, then a portrait to tie or remove a thread. These are your theories, not proof.</p>
-            {chosen ? (
-              <select aria-label="Finding" value={chosen} onChange={(e) => select(e.target.value)}>
-                {pins.map((x) => (
-                  <option key={x}>{x}</option>
-                ))}
-              </select>
-            ) : (
-              <p>Collect a paper or speak to a witness first.</p>
-            )}
-            <div className="threadboard">
-              <strong>{chosen ?? "No pins yet"}</strong>
-              <svg viewBox="0 0 400 50" preserveAspectRatio="none">
-                {NPCS.map(
-                  (p, i) =>
-                    n.links.includes(i + "|" + chosen) && (
-                      <line key={p.name} x1="200" y1="0" x2={50 + i * 100} y2="50" stroke="#b42924" strokeWidth="3" />
-                    ),
-                )}
-              </svg>
-              <div>
-                {NPCS.map((p, i) => (
-                  <button
-                    key={p.name}
-                    disabled={!chosen}
-                    onClick={() => writeNotes({ links: toggle(n.links, i + "|" + chosen) })}
-                  >
-                    <Portrait who={p.who} size={48} />
-                    {p.name}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <Board pins={pins}/>
             {known.clues.map((c) => (
               <label key={c.night}>
                 <input
@@ -204,12 +228,6 @@ export function Notebook() {
                 ))}
               </select>
             </label>
-            <textarea
-              aria-label="My theory"
-              placeholder="My working theory · saved on this device"
-              value={n.memo}
-              onChange={(e) => writeNotes({ memo: e.target.value })}
-            />
           </>
         )}
         {page === 4 && (
@@ -219,6 +237,9 @@ export function Notebook() {
               <p>Recover the signed paper near the graves and read Ezra’s headstone.</p>
             ) : (
               <>
+                <table><thead><tr><th>Voter</th><th>Roll</th><th>Status</th></tr></thead><tbody>
+                  {[1874,1878,1882].map(year=><tr key={year}><td>Ezra Pike</td><td>{year}</td><td>Disputed</td></tr>)}
+                </tbody></table>
                 <p>Ezra Pike appears on the rolls of 1874, 1878 and 1882. Which year did he die?</p>
                 {[1869, 1871, 1878].map((year) => (
                   <button
@@ -239,6 +260,8 @@ export function Notebook() {
           </>
         )}
       </section>
+      </div>
+      <footer><button onClick={()=>flip((page+5)%6)}>Previous</button> {page+1} / 6 <button onClick={()=>flip((page+1)%6)}>Next</button></footer>
     </div>
   );
 }

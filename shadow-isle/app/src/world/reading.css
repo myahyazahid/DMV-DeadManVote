@@ -1,0 +1,38 @@
+﻿.play-hud .reading.talk {
+  position:absolute; inset:0; z-index:30; width:100%; height:100%; transform:none;
+  box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background:#180f0980; padding:3vmin; pointer-events:auto; text-align:center; font: 17px Georgia,serif;
+  animation:read-in .32s ease-out; overflow:auto; color:#ffe4a9;
+}
+.reading section {width:min(840px,94vw);margin:auto}
+.reading header {font:bold clamp(22px,4vw,42px) Georgia; text-shadow:0 3px 4px #31190d}
+.reading small {display:block; text-transform:uppercase; font: bold 11px system-ui;letter-spacing:3px}
+.reading .sheets {display:flex;justify-content:center;gap:2%;margin:20px 0; padding:3%;
+  border:8px ridge #905333; border-radius:9px; box-shadow:0 15px 50px #160c09a8;
+  background:repeating-linear-gradient(#794327,#9e613a 45px,#572d18 47px,#4b2718 50px)}
+.reading .sheets button,.reading article {box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:9px; color:#51291d; border:none; border-radius:1px; outline:3px double currentColor;outline-offset:-9px;
+  background:linear-gradient(113deg,#e4b978,#ffefc9 49%,#f4d7a0 51%,#efc58a);box-shadow:2px 6px 9px #31160aaa;
+  width:31%; white-space:normal; padding:26px 15px;transform:rotate(-2deg);font:16px/1.3 Georgia;
+  transition:transform .22s; text-shadow:none;position:relative;}
+.reading .sheets button:before {content:"";position:absolute;top:5px;width:11px;height:11px;border-radius:50%;background:#9f361c;box-shadow:1px 2px 2px #502415}
+.reading .sheets button:nth-child(2) {transform:rotate(1.5deg);color:#22434f}
+.reading .sheets button:nth-child(3) {color:#83281f}
+.reading .sheets button:is(:hover,[aria-pressed=true]) {transform:translateY(-7px) scale(1.045);box-shadow:0 0 0 3px #ffd565,0 12px 13px #321908ad}
+.reading .sheets b,.reading h2 {font:900 clamp(20px,3vw,37px)/1 Georgia; text-transform:uppercase; border-block:3px double;padding:5px 0;margin:0}
+.reading .sheets strong {font:bold 22px Georgia}
+.reading .enlarged button[aria-pressed=false] {display:none}
+.reading .enlarged button[aria-pressed=true] {width:min(420px,94%); font-size:21px;animation:read-in .28s ease}
+.reading footer {display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.reading footer button,.reading .advance {border-radius:12px;background:#40251c;color:#ffedc9;border:1px solid #edc27e;padding:12px 17px;cursor:pointer;font:bold 15px Georgia}
+.reading article {width:min(480px,88vw);padding:38px;animation:read-in .4s ease}
+.reading article p {font:21px/1.4 Georgia}
+.reading .advance {margin-top:20px;max-width:90%;white-space:normal;z-index:2}
+.play-hud .reading.scope {background:none;justify-content:flex-end;overflow:hidden}
+.reading .sight {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76vmin;aspect-ratio:1;
+ border:7px ridge #d79c42;border-radius:50%;box-shadow:0 0 0 120vmax #140e0bf5,inset 0 0 7vmin #2d1a10ab}
+.reading .sight:before {content:"+";position:absolute;inset:0;display:grid;place-items:center;color:#31190c;font:32px monospace}
+.reading .advance span {display:block;margin-bottom:8px}
+@keyframes read-in {from{opacity:0;scale:.87;translate:0 15px}}
+@media(max-width:610px){.reading .sheets{flex-direction:column;gap:12px;align-items:center}.reading .sheets button{width:98%;padding:19px 14px;gap:4px}.reading .sheets svg{height:43px}.reading .sheets button[aria-pressed=false] :is(svg,span){display:none}}
+@media(prefers-reduced-motion:reduce){.reading,.reading *{animation:none!important;transition:none!important}}

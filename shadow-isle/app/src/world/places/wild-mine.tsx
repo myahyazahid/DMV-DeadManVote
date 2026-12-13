@@ -54,6 +54,7 @@ function build(g: Group) {
   plant(g, L, ROCKS, (p, s, i) => P.rock(p, 0, 0, s, i % 2 ? "#a96d46" : "#b5794f"));
   plant(g, L, CACTI, (p, s) => P.cactus(p, 0, 0, s));
   plant(g, L, PINES, (p, s) => N.pine(p, s, "#6a9450"));
+  N.crystal(onLand(g,L,...HOLLOW),[0,0,0],1.15,"#ab49d2",[0,0,.1]);
   plant(g, L, GEMS, (p, s, i) => {
     const c = ["#e0244a", "#b04ae0", "#ff6f91"][i % 3];
     N.crystal(p, [0, -0.1, 0], s, c, [0.12, i, 0.16]);
@@ -90,7 +91,7 @@ export const mineWild: Wild = {
     ...solidButtes(MINE_BUTTES),
     spot(0, -16.8, 10, 8), spot(-10, -13.4, 7, 6), spot(10.2, -13.4, 7, 6), // punggung tebing tambang
     spot(-25, -56.4, 24, 5), spot(-34.6, -52.6, 5, 5), spot(-15.4, -52.6, 5, 5), // tebing air terjun
-    ...solids(ROCKS, 1.1, 0.62), ...solids(CACTI, 0.7), ...trunks(PINES, 0.5), ...solids(GEMS, 0.95),
+    ...solids(ROCKS, 1.1, 0.62), ...solids(CACTI, 0.7), ...trunks(PINES, 0.5), ...solids(GEMS, 0.95), spot(...HOLLOW,.63),
     spot(BONES[0], BONES[1], 2.4, 2.4), spot(54.5, 39.5, 2.3), spot(43, 41, 0.8, 0.8, 0.8),
     spot(2, -34.6, 1.5, 0.5, 0.5), spot(4.6, -37.4, 0.7), spot(-0.4, -36, 0.4),
   ],
@@ -131,7 +132,7 @@ export const mineWild: Wild = {
     read("bones-sign", "Study the bones", 48, 48, ["A long neck, a small head, and an enormous mouth.", "Professor Digby insists it is not related to the Governor."], 2.4),
     doIt("springs-dip", "Dip your feet", -50.2, 34.6, () => {
       splash();
-      splashAt(playerPos.x + 0.6, playerPos.z + 0.4, 10);
+      splashAt(playerPos.x - 0.58, playerPos.z - 0.39, 10);
       toast("Ahhh. Exactly the right temperature for a tired detective.");
     }, 1.7),
   ],

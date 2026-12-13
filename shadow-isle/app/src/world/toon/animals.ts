@@ -324,7 +324,10 @@ function seal() {
   b.head.position.set(0, 0.74, 0.42);
   ball(b.head, 0.27, a, [0, 0.08, 0.02], [1, 0.95, 0.98], [0, 0, 0], 7);
   for (const s of [-1, 1]) {
-    ball(b.body, 0.2, a, [s * 0.4, 0.12, 0.2], [1.2, 0.3, 0.7], [0, s * 0.5, -s * 0.3]);
+    const fin = joint(G(b.body,[s*.31,.12,.2]));
+    fin.userData.side=s;
+    b.wings.push(fin);
+    ball(fin, 0.2, a, [s*.09,0,0], [1.2, 0.3, 0.7], [0, s * 0.5, -s * 0.3]);
     ball(b.body, 0.17, a, [s * 0.14, 0.12, -0.92], [0.7, 0.3, 1.3], [0, s * 0.35, 0]);
     ball(b.head, 0.1, light, [s * 0.065, 0, 0.25], [1, 0.8, 0.8]);
     for (const y of [-0.02, 0.02]) C(b.head, cylinder(0.006, 0.006, 0.24, 4), "#f6f2ea", [s * 0.22, y, 0.28], [0, 0, PI / 2 + s * y * 5]);
