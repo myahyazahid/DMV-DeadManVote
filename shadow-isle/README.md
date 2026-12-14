@@ -18,7 +18,7 @@ Game detektif western 3D bergaya kartun bulat untuk Zama Developer Program Seaso
 
 - **THP03 (persiapan)**: task `case:mulai`, `case:status`, `case:gali` + `npm run sync` di app/ untuk menyalin alamat & ABI. Menunggu deploy Sepolia.
 - **THP04 Session key + faucet**: burner wallet di localStorage, semua tx & tanda tangan dekripsi tanpa popup. Faucet diuji di jaringan lokal (klaim, tolak saldo cukup, batas IP), burner bisa `startCase` + `dig`.
-- **THP05 Kerangka dunia 3D**: R3F + drei, Kotak (jalan/lari/E), kamera third-person, 3 lokasi (Dusty Hollow, Old Ruby Mine dengan grid galian 6×6, Willow Valley dengan 4 NPC), pindah lokasi lewat papan Peta / tombol M. Aksi gali/bicara masih toast, disambung ke kontrak di THP06.
+- **THP05 Kerangka dunia 3D**: R3F + drei, William (jalan/lari/E), kamera third-person, 3 lokasi (Dusty Hollow, Old Ruby Mine dengan grid galian 6×6, Willow Valley dengan 4 NPC), pindah lokasi lewat papan Peta / tombol M. Aksi gali/bicara masih toast, disambung ke kontrak di THP06.
 - **THP06 Sambung bab ke kontrak**: `app/src/game/` (chainApi = kontrak Sepolia, store, panel). Mulai Kasus (HUD) → gali di Old Ruby Mine → duel di Kantor Sheriff → lab Dr. Ada (3 malam, kabar dana, tuduh) + interogasi NPC → sogokan di Saloon → pemilu di Balai Kota (tally public decrypt + `recordElection`) → Berkas Kasus (`revealCase` + public decrypt semua rahasia). Progress dibaca ulang dari chain saat refresh; hasil dekripsi pribadi disimpan di localStorage. Mode `?demo` = simulasi aturan yang sama tanpa FHE/chain, hanya untuk uji alur UI (ada label merah). Satu kasus penuh lulus di mode simulasi; belum diuji di Sepolia.
 - **Tampilan kartun bulat (12-13 Des)**: menggantikan versi voxel. Semua tokoh, bangunan, dan medan dibuat dari kode three.js di `app/src/world/toon/`, tanpa aset 3D dari luar. `geo.ts` bentuk dasar dan material, `rig.ts` kerangka dan gerakan, `cast.ts` 11 tokoh, `props.ts` bangunan dan alam. Potret di panel dirender dari model yang sama. NPC yang terakhir ketahuan gelisah terlihat gemetar dan berkeringat. Build produksi di Intel UHD: 65-74 fps pada 1440x860, 44-53 fps pada 1920x1080. Butuh keyboard, jadi layar sentuh hanya menampilkan keterangan.
 - **THP07 Satu kasus penuh (13 Des)**: lulus lewat kontrak, faucet, dan aplikasi asli di chain lokal Hardhat (FHE tiruan), di Chrome dan Firefox, dua kasus berturut-turut, termasuk refresh di tengah kasus. **Di Sepolia belum bisa diuji** karena wallet deploy belum diisi. Enkripsi dan kunci dari relayer Zama yang asli sudah dites dari browser (muat kunci ±7 dtk). Dekripsi dicoba ulang otomatis 4 kali. Kalau tetap gagal muncul tombol "Try again", dan transaksi yang sudah masuk tidak dikirim dua kali.
@@ -46,7 +46,9 @@ Deploy repo ke Vercel (Hobby, gratis). `vercel.json` sudah mengatur build `app/`
 Env di Vercel: `FAUCET_PRIVATE_KEY` (wallet faucet terpisah, khusus testnet), opsional `FAUCET_AMOUNT_ETH` (default 0.02),
 `FAUCET_MAX_BALANCE_ETH` (0.005), `FAUCET_PER_IP_PER_DAY` (3), `FAUCET_PER_ADDR_PER_DAY` (2),
 `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` (Upstash free tier, supaya rate limit tidak reset tiap cold start).
-`GET /api/faucet` menampilkan saldo faucet. Dev lokal dengan faucet: `npx vercel dev` di root repo.
+`GET /api/faucet` menampilkan saldo faucet. Untuk dev lokal, jalankan `npm install` di `shadow-isle/` dan `app/`.
+Simpan `FAUCET_PRIVATE_KEY` di `shadow-isle/.env` tanpa awalan `VITE_`, lalu jalankan `npm run dev` dari `app/`.
+Gunakan localhost dan restart Vite setelah mengubah file env. Faucet lokal memakai jaringan Sepolia secara default.
 
 ## Kontrak game (`ShadowIsleCase`)
 | Fungsi | Rahasia | Siapa bisa baca | Gas (mock) | HCU global / depth |

@@ -9,7 +9,7 @@
 
 ## 1. Premis
 
-**Shadow Isle adalah wilayah merdeka di ujung peta yang bangga dengan demokrasinya: setiap 4 tahun warga memilih Gubernur dengan kotak suara kayu. Masalahnya, Gubernur Buckley Fatwell sudah menang 7 kali berturut-turut dengan 99,7% suara, termasuk suara dari 312 orang yang sudah meninggal. Kotak, detektif kelana, dan Dr. Ada Quill, ilmuwan yang diusir karena "matematika berbahaya", menyelidiki kecurangan itu, membongkar siapa dalang sebenarnya, dan akhirnya menggelar pemilu jujur pertama di pulau itu: pemilu yang suaranya bisa dihitung tapi tidak bisa dibaca siapa pun.**
+**Shadow Isle adalah wilayah merdeka di ujung peta yang bangga dengan demokrasinya: setiap 4 tahun warga memilih Gubernur dengan kotak suara kayu. Masalahnya, Gubernur Buckley Fatwell sudah menang 7 kali berturut-turut dengan 99,7% suara, termasuk suara dari 312 orang yang sudah meninggal. William, detektif kelana, dan Dr. Ada Quill, ilmuwan yang diusir karena "matematika berbahaya", menyelidiki kecurangan itu, membongkar siapa dalang sebenarnya, dan akhirnya menggelar pemilu jujur pertama di pulau itu: pemilu yang suaranya bisa dihitung tapi tidak bisa dibaca siapa pun.**
 
 Kalimat pitch: *"Selama 28 tahun, satu orang tahu isi setiap kotak suara. Kami membuat kotak suara yang bahkan pembuatnya tidak bisa intip."*
 
@@ -36,7 +36,7 @@ Kalimat pitch: *"Selama 28 tahun, satu orang tahu isi setiap kotak suara. Kami m
 
 | Tempat | Isi | Peran di cerita |
 |---|---|---|
-| **Foggy Pier** | Dermaga berkabut | Kotak tiba, kapal Syndicate datang diam-diam |
+| **Foggy Pier** | Dermaga berkabut | William tiba, kapal Syndicate datang diam-diam |
 | **Dusty Hollow** | Ibu kota kecil: Balai Kota, saloon, kantor sheriff | Pusat kampanye dan Rumah Hitung |
 | **The Counting House** | Ruang belakang Balai Kota, selalu terkunci | Tempat suara "dihitung ulang" |
 | **Boot Hill** | Kuburan di bukit | Asal 312 "pemilih hantu" |
@@ -51,7 +51,7 @@ Kalimat pitch: *"Selama 28 tahun, satu orang tahu isi setiap kotak suara. Kami m
 ### Protagonis
 | Tokoh | Siapa |
 |---|---|
-| **Kotak** | Detektif kelana dari Lantern Agency. Pendiam, topi lebar, tas pelana penuh catatan. Karakter pemain |
+| **William** | Detektif kelana dari Lantern Agency. Pendiam, topi lebar, tas pelana penuh catatan. Karakter pemain |
 | **Dr. Ada Quill** | Ilmuwan eksentrik, kacamata tebal, rambut gosong karena eksperimen. Diusir dari Akademi Ibu Kota karena "matematika berbahaya". Penemu Shadow Ink |
 
 ### Sekutu
@@ -66,7 +66,7 @@ Kalimat pitch: *"Selama 28 tahun, satu orang tahu isi setiap kotak suara. Kami m
 | Tokoh | Siapa | Rahasia |
 |---|---|---|
 | **Gubernur Buckley Fatwell** | Gubernur 28 tahun. Ramah, pandai pidato, perut buncit, suka memotong pita | Ternyata cuma boneka |
-| **Clerk Tibbs** | Kepala Rumah Hitung, birokrat "tiga stempel" | Agen ganda. Pura-pura membelot ke Kotak di Bab 3 |
+| **Clerk Tibbs** | Kepala Rumah Hitung, birokrat "tiga stempel" | Agen ganda. Pura-pura membelot ke William di Bab 3 |
 | **Cinder Jack** | Preman bayaran, satu mata | Tukang intimidasi pemilih |
 | **The Syndicate** | Bankir daratan bertopeng, tidak pernah muncul langsung | Dalang sebenarnya. Mereka mengendalikan Fatwell supaya bisa menguasai tambang dan dermaga pulau |
 
@@ -75,21 +75,21 @@ Kalimat pitch: *"Selama 28 tahun, satu orang tahu isi setiap kotak suara. Kami m
 ## 5. Alur cerita
 
 ### Prolog: Pemilu Ke-8
-- **Dibuka langsung dengan aksi.** Kotak turun dari kapal di Foggy Pier tepat di hari pemilu, dan langsung melihat Cinder Jack kabur membawa kotak suara asli setelah menukarnya dengan kotak palsu. Kejar-kejaran singkat lewat gang Dusty Hollow (tutorial jalan + lari, ±30 detik). Jack lolos, tapi menjatuhkan sesuatu.
+- **Dibuka langsung dengan aksi.** William turun dari kapal di Foggy Pier tepat di hari pemilu, dan langsung melihat Cinder Jack kabur membawa kotak suara asli setelah menukarnya dengan kotak palsu. Kejar-kejaran singkat lewat gang Dusty Hollow (tutorial jalan + lari, ±30 detik). Jack lolos, tapi menjatuhkan sesuatu.
 - Kota penuh spanduk "FATWELL: STABIL, AMAN, SELAMANYA". Granny Maize mengomel: "Kotak suaraku tadi warnanya beda."
 - Malamnya, hasil diumumkan: Fatwell 99,7%. Pesta kembang api.
-- Seorang petugas TPS tua menyelinap ke Kotak, menyerahkan **satu surat suara hangus** dengan tinta aneh yang berubah warna, lalu berbisik: *"Cari Quill. Dia tahu cara membuat suara yang tidak bisa dicuri."* Besok paginya petugas itu "pindah ke daratan" dan tidak pernah terlihat lagi.
+- Seorang petugas TPS tua menyelinap ke William, menyerahkan **satu surat suara hangus** dengan tinta aneh yang berubah warna, lalu berbisik: *"Cari Quill. Dia tahu cara membuat suara yang tidak bisa dicuri."* Besok paginya petugas itu "pindah ke daratan" dan tidak pernah terlihat lagi.
 - 🎮 *Gameplay:* tutorial jalan, ngobrol, ambil petunjuk.
 
 ### Bab 1: Pemilih dari Kuburan
-- Kotak mencocokkan daftar pemilih dengan batu nisan di Boot Hill: **312 orang mati ikut memilih**, termasuk suami Granny Maize.
+- William mencocokkan daftar pemilih dengan batu nisan di Boot Hill: **312 orang mati ikut memilih**, termasuk suami Granny Maize.
 - Petunjuk mengarah ke Willow Valley, ke laboratorium tersembunyi di bawah lumbung: Dr. Ada Quill.
 - Ada awalnya menolak ("Terakhir kali aku membantu, aku diusir dari ibu kota"), tapi setuju setelah melihat surat suara hangus. Itu prototipe Shadow Ink miliknya yang dicuri bertahun-tahun lalu.
 - **Twist:** Ada pernah menawarkan Shadow Ink untuk pemilu pulau 10 tahun lalu. Yang menolak, dan yang mengusirnya, adalah Fatwell.
 - 🎮 *Gameplay:* cari kotak suara asli yang disembunyikan di Old Ruby Mine pakai petunjuk **panas/dingin terenkripsi**. Lokasinya diacak on-chain, dan cuma pencari yang tahu hasil petunjuknya.
 
 ### Bab 2: Sheriff yang Diperas
-- Kotak dan Ada mencoba masuk Counting House, tapi dihadang Sheriff Rusty Nails.
+- William dan Ada mencoba masuk Counting House, tapi dihadang Sheriff Rusty Nails.
 - Duel di jalan utama saat matahari tepat di atas kepala.
 - Setelah duel, Rusty mengaku: dia diperas, utang ladang putrinya dipegang Fatwell. Dia memberi kunci pintu belakang Counting House.
 - Di dalam, mereka menemukan **buku besar kedua**: angka asli vs angka yang diumumkan. Selisihnya ribuan suara setiap pemilu.
@@ -105,7 +105,7 @@ Kalimat pitch: *"Selama 28 tahun, satu orang tahu isi setiap kotak suara. Kami m
 - 🎮 *Gameplay (multiplayer, mode bebas):* sama, tapi salah satu pemain manusia yang jadi Orang Dalam, dan tuduhan lewat voting terenkripsi.
 
 ### Bab 4: Ikuti Uangnya
-- Kotak lolos dari jebakan Red Canyon (bandit + kejar-kejaran).
+- William lolos dari jebakan Red Canyon (bandit + kejar-kejaran).
 - Dari saku Cinder Jack ditemukan kuitansi: **Dana Pembangunan Dermaga**. Selama 20 tahun warga iuran untuk dermaga baru, tapi dermaganya tidak pernah jadi.
 - Uangnya mengalir ke kapal-kapal tanpa bendera yang datang tengah malam ke Foggy Pier.
 - Miss Ruby Lantern akhirnya membuka rahasianya: kotak suara asli dari pemilu pertama Fatwell. Isinya: Fatwell **kalah telak** di pemilu pertamanya.
@@ -117,7 +117,7 @@ Kalimat pitch: *"Selama 28 tahun, satu orang tahu isi setiap kotak suara. Kami m
 - Pagi harinya Fatwell berpidato: *"Demi kemajuan, pemilu tahun ini memakai teknologi tinta rahasia!"* Warga bingung: itu kan ide Ada?
 - Pebble mendengar rencananya: Syndicate memakai tinta curian, tapi dengan **satu kunci tunggal** yang dipegang Fatwell. Jadi suaranya tetap terenkripsi, tapi Fatwell bisa membaca semuanya, mengancam yang memilih lawan, dan mengubah hasil.
 - Ini pelajaran inti cerita: **enkripsi saja tidak cukup kalau satu orang memegang kuncinya.**
-- Kotak menyelamatkan Ada dari kapal Syndicate di Foggy Pier. Ada menjelaskan rancangan aslinya: **Kunci Lima Penjaga**, dipecah ke lima orang yang tidak saling percaya (Granny Maize, Sheriff Rusty, Miss Ruby, Pebble mewakili anak-anak, dan satu wakil Fatwell sendiri). Tidak ada yang bisa membuka suara sendirian.
+- William menyelamatkan Ada dari kapal Syndicate di Foggy Pier. Ada menjelaskan rancangan aslinya: **Kunci Lima Penjaga**, dipecah ke lima orang yang tidak saling percaya (Granny Maize, Sheriff Rusty, Miss Ruby, Pebble mewakili anak-anak, dan satu wakil Fatwell sendiri). Tidak ada yang bisa membuka suara sendirian.
 - 🎮 *Gameplay:* kumpulkan pecahan kunci dari lima penjaga (misi jelajah), sambil dikejar anak buah Cinder Jack.
 
 ### Bab 6: Pemilu Jujur Pertama (finale)
@@ -135,7 +135,7 @@ Kalimat pitch: *"Selama 28 tahun, satu orang tahu isi setiap kotak suara. Kami m
 ### Epilog: Ular Masih di Laut
 - Pulau berpesta. Granny Maize dilantik dan langsung menyuruh semua orang bekerja bakti membangun dermaga.
 - Di laut, kapal tanpa bendera menjauh. Di dek, sosok bertopeng meremas surat: *"Pulau itu sudah punya tinta. Kita butuh pulau lain."*
-- Ada dan Kotak berdiri di dermaga. Ada: *"Mereka akan kembali."* Kotak memasang topi: *"Biar saja. Kali ini suaranya tidak bisa dibeli."*
+- Ada dan William berdiri di dermaga. Ada: *"Mereka akan kembali."* William memasang topi: *"Biar saja. Kali ini suaranya tidak bisa dibeli."*
 - Hook untuk lanjutan (dan untuk mode bebas multiplayer).
 
 ---

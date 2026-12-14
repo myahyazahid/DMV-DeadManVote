@@ -28,7 +28,7 @@ const scenes = [
   ["Help stack supplies", "These crates are for the dock. Much obliged."],
   ["Examine the lantern", "A cold wick. Whoever left this was walking in the dark."],
 ] as const;
-const speakers: CastId[] = ["barley", "barley", "barley", "ruby", "barley", "coral", "kotak", "barley", "kotak"];
+const speakers: CastId[] = ["barley", "barley", "barley", "ruby", "barley", "coral", "william", "barley", "william"];
 export function streetTune() {
   [330, 392, 440, 494, 440, 392, 330, 294, 262, 330, 392, 330, 294, 247, 262].forEach((f, i) => tone(f, i * 0.23, 0.31, 0.11));
 }

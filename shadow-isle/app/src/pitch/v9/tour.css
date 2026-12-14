@@ -1,0 +1,15 @@
+.island9 .film-sound9:not([hidden]){display:block;position:absolute;left:50%;transform:translateX(-50%);bottom:18%;z-index:35;pointer-events:auto;cursor:pointer;touch-action:manipulation;background:#ffd850;color:#211609;border:none;border-radius:.55em;padding:.82em 1.6em;font:800 clamp(15px,2.2vh,26px) system-ui;box-shadow:0 .32em #78421b}
+.island9 .film-sound9:hover,.island9 .film-sound9:focus-visible{outline:3px solid white;outline-offset:3px}
+.island9 .film-sound9[hidden]{display:none}
+.island9[data-phase=running] .film-sound9:not([hidden]){left:auto;right:1.5vw;bottom:2vh;transform:none;font-size:14px;opacity:0;transition:opacity .18s}
+.island9[data-phase=running] .film-sound9:is(:hover,:focus-visible){opacity:1}
+.tour9{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tour9 .v8-stage :is(.v7-time,.v7-caption){display:none}
+.tour9>.v7-caption{max-width:75vw;font-size:2.7vh}
+.tour9 .notebook9{left:3%;width:32%;top:18%;min-height:54vh}
+.tour9 .notebook9 h2{font-size:min(4.3vh,2.35vw)}
+.tour9 .notebook9 div{font-size:min(3vh,1.64vw);animation:v7-in .35s both}
+.tour9[data-act="5"] .v7-head b{font-size:0}
+.tour9[data-act="5"] .v7-head b:after{content:"DMV　 /　 05　 OLD RUBY MINE";font-size:1.68vh}
+.tour9[data-id=inspect] .v7-head b:after,.tour9[data-id=proof] .v7-head b:after{content:"DMV　 /　 05　 INSIDE A DIG"}
+.tour9[data-id=map] .v8-route{rotate:-2deg}

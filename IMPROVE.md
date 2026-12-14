@@ -2,9 +2,9 @@
 
 **13 Desember 2026 · Rencana pengembangan · 30 tahap dalam 7 bagian**
 
-Tujuannya membuat pemain akrab dengan warga Shadow Isle, merasakan dampak penyelidikan Kotak, dan punya alasan untuk kembali setelah pemilu. Pertahankan gaya kartun bulat, cerita utama, serta aturan kerahasiaan FHE.
+Tujuannya membuat pemain akrab dengan warga Shadow Isle, merasakan dampak penyelidikan William, dan punya alasan untuk kembali setelah pemilu. Pertahankan gaya kartun bulat, cerita utama, serta aturan kerahasiaan FHE.
 
-Seri `IMPROVE` berdiri sendiri. Nomor dan status tahap `THP` tetap mengikuti `URUTAN-PENGERJAAN.md`. Semua kotak di sini menandai pekerjaan yang diusulkan. Beberapa fitur sudah punya bentuk awal di game, seperti Ballot yang mengikuti Kotak sebentar, kegiatan memancing, dan dua versi akhir cerita. Checklist ini mencatat pengembangannya.
+Seri `IMPROVE` berdiri sendiri. Nomor dan status tahap `THP` tetap mengikuti `URUTAN-PENGERJAAN.md`. Semua kotak di sini menandai pekerjaan yang diusulkan. Beberapa fitur sudah punya bentuk awal di game, seperti Ballot yang mengikuti William sebentar, kegiatan memancing, dan dua versi akhir cerita. Checklist ini mencatat pengembangannya.
 
 ## Catatan pelaksanaan
 
@@ -15,7 +15,7 @@ Keempat tahap mencakup 32 butir. Tanda centang berarti fitur sudah tersedia dala
 - **IMPROVE01** — Palet tiap lokasi, bayangan lembut, dan berkas cahaya di antara pohon Willow Valley. Bayangan kontak di bawah properti menyimulasikan ambient occlusion secara ringan. Buka peta dengan M dan pilih *Lightweight lighting* untuk membatasi resolusi, menurunkan ukuran peta bayangan, dan mengurangi efek.
 - **IMPROVE02** — Waktu mengikuti kasus. Pagi saat tiba dan menjelang pemilu, siang saat menggali, sore saat duel dan sebelum malam pertama, malam selama tiga giliran investigasi, lalu senja setelah pemilu. Cutscene tetap menggunakan pencahayaan adegannya sendiri.
 - **IMPROVE03** — Rumput, tajuk, lentera, bendera, dan jemuran bergerak. Asap dan debu melengkapi tumbleweed yang sudah ada di Dusty Hollow. Willow Valley mendapat daun, kupu-kupu, dan kunang-kunang. Kilau air di kolam dan dermaga memakai animasi sederhana.
-- **IMPROVE09** — Saat diam, Kotak membetulkan topi, menyapu debu, dan menguap. Ia menoleh saat lonceng atau ledakan berbunyi, memeriksa kertas, dan bereaksi terhadap hasil galian. Gunakan E di bangku alun-alun atau api unggun untuk melihat pose duduk atau berjongkok.
+- **IMPROVE09** — Saat diam, William membetulkan topi, menyapu debu, dan menguap. Ia menoleh saat lonceng atau ledakan berbunyi, memeriksa kertas, dan bereaksi terhadap hasil galian. Gunakan E di bangku alun-alun atau api unggun untuk melihat pose duduk atau berjongkok.
 
 **Pengujian.** TypeScript dan build produksi lulus. Chrome lokal dalam mode demo menampilkan keempat lokasi, senja dan tiga malam, interaksi bangku dan api unggun, serta penyimpanan pilihan pencahayaan ringan. Pengujian mengatur bab dan posisi secara langsung. Belum ada uji kasus penuh di Sepolia, pengukuran FPS Intel UHD, atau pemeriksaan visual setiap gerakan. Build memberi peringatan ukuran bundel, impor dinamis, dan kompatibilitas worker.
 
@@ -34,12 +34,12 @@ Keempat tahap mencakup 32 butir. Tanda centang berarti fitur sudah tersedia dala
 
 ### Batch 3 · 13 Desember 2026 · Implementasi selesai
 
-- **IMPROVE11** — Kotak bisa menanyakan kehidupan Granny, masa lalu Ada, utang keluarga Rusty, serta alasan Ruby, Pebble, dan Tibbs menjaga rahasia. Pilih makan bersama Granny untuk berbagi roti jagung di kebunnya. Ballot ikut setelah berteman. Setelah pemilu, ada pilihan berpamitan.
+- **IMPROVE11** — William bisa menanyakan kehidupan Granny, masa lalu Ada, utang keluarga Rusty, serta alasan Ruby, Pebble, dan Tibbs menjaga rahasia. Pilih makan bersama Granny untuk berbagi roti jagung di kebunnya. Ballot ikut setelah berteman. Setelah pemilu, ada pilihan berpamitan.
 - **IMPROVE12** — Pilih jawaban dengan klik atau angka 1–3 di akhir dialog. E tetap menutup percakapan. Kamera berfokus pada lawan bicara. Gerak wajah, tangan, dan rekaman reaksi melengkapi dialog tanpa mengubah penilaian alibi.
 - **IMPROVE18** — Bangku dan api unggun dari Batch 1 dilengkapi gerakan tangan, animasi piano dan hewan, respons penghuni, burung bereaksi terhadap lonceng, serta ember di sisi utara sumur.
 - **IMPROVE23** — Sumber suara lokal memakai Web Audio dan mengikuti jarak serta arah. Langkah mengikuti permukaan, api berderak, piano dan suara warga terdengar di sekitar saloon. Suara alam mengikuti habitat, angin, dan bab.
 
-**Uji lokal.** Build lulus. Chrome mode demo dengan posisi uji langsung mencakup pilihan Granny, meja makan, mengambil air, piano dan dialog Rusty. Kamera awal terhalang topi Kotak dan sudah diperbaiki. Keseimbangan suara belum dinilai lewat uji dengar. Pilihan cerita tidak menambah transaksi. Berikutnya Batch 4 mulai IMPROVE13.
+**Uji lokal.** Build lulus. Chrome mode demo dengan posisi uji langsung mencakup pilihan Granny, meja makan, mengambil air, piano dan dialog Rusty. Kamera awal terhalang topi William dan sudah diperbaiki. Keseimbangan suara belum dinilai lewat uji dengar. Pilihan cerita tidak menambah transaksi. Berikutnya Batch 4 mulai IMPROVE13.
 
 ### Batch 4 · 13 Desember 2026 · Implementasi selesai
 
@@ -58,7 +58,7 @@ Keempat tahap mencakup 32 butir. Tanda centang berarti fitur sudah tersedia dala
 - **IMPROVE27** — Spanduk, percakapan antrean, kunci penjaga, reaksi berdasarkan hasil, konfeti dan kembang api.
 - **IMPROVE28** — Perayaan dermaga, hasil resmi mengatur kondisi kota dan perbaikan dermaga. Papan baru di belakang pagar masih dalam pembangunan. Makan dan pamitan tetap opsional. Sail away memutar perpisahan, Ballot mengejar kapal, kredit singkat lalu kembali ke dunia bebas.
 
-**Uji lokal.** Build lulus. Chrome demo dengan fase langsung menampilkan antrean, keberangkatan dan kembalinya kontrol setelah kredit. Arah hadap Kotak dan pesan pagar dikoreksi setelah tinjauan visual. Belum mengulang dua rute pemilu penuh. Berikutnya Batch 6.
+**Uji lokal.** Build lulus. Chrome demo dengan fase langsung menampilkan antrean, keberangkatan dan kembalinya kontrol setelah kredit. Arah hadap William dan pesan pagar dikoreksi setelah tinjauan visual. Belum mengulang dua rute pemilu penuh. Berikutnya Batch 6.
 
 ### Batch 6 · 13 Desember 2026 · Implementasi selesai
 
@@ -101,7 +101,7 @@ Jika waktunya terbatas, ambil versi ringan dari delapan tahap berikut sesuai uru
 | 2 | IMPROVE02 | Suasana malam saat tiga giliran investigasi di Willow Valley |
 | 3 | IMPROVE03 | Debu jalanan, asap cerobong, dan kunang-kunang |
 | 4 | IMPROVE07 | Reaksi warga setelah menemukan bukti dan setelah duel |
-| 5 | IMPROVE10 | Ballot menemani Kotak saat berpindah lokasi |
+| 5 | IMPROVE10 | Ballot menemani William saat berpindah lokasi |
 | 6 | IMPROVE11 | Percakapan Granny tentang mendiang suaminya |
 | 7 | IMPROVE27 | Antrean pemilih dan reaksi warga saat hasil diumumkan |
 | 8 | IMPROVE28 | Dialog penutup dan suasana kota sesuai pemenang |
@@ -112,7 +112,7 @@ Nomor tahap adalah identitas tetap. Urutan batch mengelompokkan pekerjaan berdas
 
 | Batch | Tahap IMPROVE | Fokus |
 |---|---|---|
-| 1 | 01, 02, 03, 09 | Suasana hangat dan gerak Kotak |
+| 1 | 01, 02, 03, 09 | Suasana hangat dan gerak William |
 | 2 | 05, 06, 07, 10 | Kehidupan warga dan Ballot sebagai pendamping |
 | 3 | 11, 12, 18, 23 | Kedekatan pemain dengan karakter dan lingkungan |
 | 4 | 13, 14, 15, 16, 17 | Penyelidikan dan misi utama |
@@ -180,9 +180,9 @@ Nomor tahap adalah identitas tetap. Urutan batch mengelompokkan pekerjaan berdas
 ### IMPROVE06 — NPC Personality & Memory
 
 - [x] Bedakan kepribadian dan cara bicara tiap karakter.
-- [x] Variasikan sapaan saat bertemu Kotak.
+- [x] Variasikan sapaan saat bertemu William.
 - [x] Buat warga mengingat interaksi sebelumnya.
-- [x] Buat warga mengenali pencapaian Kotak.
+- [x] Buat warga mengenali pencapaian William.
 - [x] Sesuaikan dialog dengan waktu dan cuaca.
 - [x] Selaraskan ekspresi wajah dengan emosi.
 - [x] Tambahkan reaksi ketika pemain mengganggu aktivitas warga.
@@ -214,13 +214,13 @@ Nomor tahap adalah identitas tetap. Urutan batch mengelompokkan pekerjaan berdas
 
 ## C. Karakter dan kedekatan emosional
 
-### IMPROVE09 — Kotak Character Polish
+### IMPROVE09 — William Character Polish
 
-- [x] Variasikan gerakan Kotak saat diam.
-- [x] Buat Kotak sesekali membetulkan topinya.
+- [x] Variasikan gerakan William saat diam.
+- [x] Buat William sesekali membetulkan topinya.
 - [x] Tambahkan gerakan menguap setelah lama diam.
-- [x] Buat Kotak membersihkan debu dari pakaian.
-- [x] Arahkan kepala Kotak ke sumber suara.
+- [x] Buat William membersihkan debu dari pakaian.
+- [x] Arahkan kepala William ke sumber suara.
 - [x] Tambahkan ekspresi senang, curiga, sedih, dan terkejut.
 - [x] Tambahkan animasi duduk dan berjongkok.
 - [x] Buat gerakan khusus saat memeriksa barang bukti.
@@ -228,14 +228,14 @@ Nomor tahap adalah identitas tetap. Urutan batch mengelompokkan pekerjaan berdas
 
 ### IMPROVE10 — Ballot Companion
 
-- [x] Kembangkan Ballot dari anjing yang mengikuti sebentar menjadi pendamping Kotak.
+- [x] Kembangkan Ballot dari anjing yang mengikuti sebentar menjadi pendamping William.
 - [x] Biarkan Ballot ikut berpindah lokasi.
 - [x] Buat Ballot mengendus barang bukti.
 - [x] Beri isyarat ketika benda koleksi berada di dekat pemain.
 - [x] Buat Ballot menggonggong saat bertemu karakter tertentu.
-- [x] Animasikan Kotak saat mengelus Ballot.
+- [x] Animasikan William saat mengelus Ballot.
 - [x] Tambahkan permainan lempar tongkat.
-- [x] Biarkan Ballot tidur di samping Kotak.
+- [x] Biarkan Ballot tidur di samping William.
 - [x] Beri Ballot reaksi terhadap perubahan cuaca.
 - [x] Libatkan Ballot dalam akhir cerita.
 
@@ -247,8 +247,8 @@ Nomor tahap adalah identitas tetap. Urutan batch mengelompokkan pekerjaan berdas
 - [x] Jelaskan alasan Sheriff Rusty bekerja untuk Fatwell.
 - [x] Beri setiap tersangka motivasi pribadi.
 - [x] Sisipkan percakapan personal di luar misi.
-- [x] Jadikan undangan makan Granny sebagai adegan bersama Kotak.
-- [x] Bangun persahabatan Kotak dan Ballot lewat kejadian kecil.
+- [x] Jadikan undangan makan Granny sebagai adegan bersama William.
+- [x] Bangun persahabatan William dan Ballot lewat kejadian kecil.
 - [x] Siapkan dialog perpisahan setelah kasus ditutup.
 
 ### IMPROVE12 — Dialogue & Expression
@@ -267,7 +267,7 @@ Nomor tahap adalah identitas tetap. Urutan batch mengelompokkan pekerjaan berdas
 
 ### IMPROVE13 — Detective Notebook
 
-- [x] Buat buku catatan pribadi Kotak.
+- [x] Buat buku catatan pribadi William.
 - [x] Sediakan profil seluruh tersangka.
 - [x] Tambahkan foto dan ilustrasi karakter.
 - [x] Catat barang bukti yang telah ditemukan.
@@ -289,7 +289,7 @@ Nomor tahap adalah identitas tetap. Urutan batch mengelompokkan pekerjaan berdas
 
 ### IMPROVE15 — Evidence Board
 
-- [x] Buat papan investigasi milik Kotak.
+- [x] Buat papan investigasi milik William.
 - [x] Tempelkan foto tersangka dan barang bukti.
 - [x] Biarkan pemain menghubungkan petunjuk dengan benang merah.
 - [x] Sediakan cara membandingkan alibi.
@@ -324,14 +324,14 @@ Nomor tahap adalah identitas tetap. Urutan batch mengelompokkan pekerjaan berdas
 
 ### IMPROVE18 — Physical Interaction
 
-- [x] Biarkan Kotak duduk di kursi.
-- [x] Animasikan tangan Kotak saat menghangatkan diri di api unggun.
-- [x] Tampilkan gerakan Kotak memainkan piano.
+- [x] Biarkan William duduk di kursi.
+- [x] Animasikan tangan William saat menghangatkan diri di api unggun.
+- [x] Tampilkan gerakan William memainkan piano.
 - [x] Animasikan interaksi mengelus hewan.
-- [x] Beri respons penghuni ketika Kotak mengetuk pintu.
+- [x] Beri respons penghuni ketika William mengetuk pintu.
 - [x] Buat burung beterbangan saat lonceng dibunyikan.
 - [x] Tambahkan interaksi mengambil air dari sumur.
-- [x] Buat warga sekitar bereaksi terhadap tindakan Kotak.
+- [x] Buat warga sekitar bereaksi terhadap tindakan William.
 - [x] Lengkapi interaksi yang hanya memunculkan teks dengan gerak, suara, atau perubahan di lingkungan.
 
 ### IMPROVE19 — Building Interiors
@@ -365,7 +365,7 @@ Nomor tahap adalah identitas tetap. Urutan batch mengelompokkan pekerjaan berdas
 - [x] Sediakan tempat untuk menikmati matahari terbenam.
 - [x] Biarkan pemain bermalam di penginapan.
 - [x] Tambahkan aktivitas memesan minuman di saloon.
-- [x] Biarkan Kotak makan roti jagung bersama Granny.
+- [x] Biarkan William makan roti jagung bersama Granny.
 - [x] Sediakan kesempatan mendengarkan musik jalanan.
 - [x] Tambahkan waktu istirahat di api unggun.
 - [x] Sediakan mode foto untuk mengabadikan pemandangan dan momen bersama warga.
@@ -379,7 +379,7 @@ Nomor tahap adalah identitas tetap. Urutan batch mengelompokkan pekerjaan berdas
 - [x] Tambahkan koleksi benda bersejarah.
 - [x] Ungkap cerita tambahan melalui benda koleksi.
 - [x] Berikan hadiah kosmetik.
-- [x] Tambahkan variasi topi Kotak.
+- [x] Tambahkan variasi topi William.
 - [x] Sisipkan kejutan tersembunyi atau easter egg.
 - [x] Catat pencapaian pemain secara lokal.
 
@@ -411,7 +411,7 @@ Nomor tahap adalah identitas tetap. Urutan batch mengelompokkan pekerjaan berdas
 
 ### IMPROVE25 — Game Feel & Camera
 
-- [x] Perhalus pergerakan kamera saat mengikuti Kotak.
+- [x] Perhalus pergerakan kamera saat mengikuti William.
 - [x] Dekatkan kamera saat pemain menemukan bukti.
 - [x] Gunakan getaran kamera ringan sesuai kejadian.
 - [x] Tambahkan efek partikel untuk interaksi penting.
@@ -431,7 +431,7 @@ Nomor tahap adalah identitas tetap. Urutan batch mengelompokkan pekerjaan berdas
 - [x] Seragamkan ikon interaksi.
 - [x] Selaraskan animasi notifikasi dengan adegan.
 - [x] Sederhanakan HUD secara otomatis saat pemain menjelajah.
-- [x] Sesuaikan teks status transaksi dengan tindakan Kotak dalam cerita.
+- [x] Sesuaikan teks status transaksi dengan tindakan William dalam cerita.
 - [x] Pertahankan akses ke detail teknis FHE melalui Judge's Eye.
 
 ### IMPROVE27 — Election Festival
@@ -454,8 +454,8 @@ Nomor tahap adalah identitas tetap. Urutan batch mengelompokkan pekerjaan berdas
 - [x] Tunjukkan perkembangan dermaga setelah pemilu.
 - [x] Siapkan dialog penutup untuk seluruh karakter utama.
 - [x] Beri pemain kesempatan makan bersama Granny setelah penghitungan.
-- [x] Buat adegan perpisahan Kotak dengan warga Shadow Isle.
-- [x] Tampilkan Ballot mengejar kapal saat Kotak berangkat.
+- [x] Buat adegan perpisahan William dengan warga Shadow Isle.
+- [x] Tampilkan Ballot mengejar kapal saat William berangkat.
 - [x] Susun kredit penutup sinematik.
 - [x] Sediakan kesempatan menjelajah bebas setelah cerita selesai.
 

@@ -1,0 +1,35 @@
+main.wide:has(.auto-movie) { width:100%; max-width:none; margin:0; padding:0; height:100dvh; overflow:hidden }
+main.wide .world.auto-movie { background:#100d0b; width:100%; height:100dvh; margin:0; border-radius:0; min-height:0; }
+.auto-frame .play-hud { position:absolute; inset:0; }
+.auto-frame .pitch-copy strong { text-shadow:0 2px 8px #160800,0 0 22px #140800; }
+.auto-movie[data-phase=running] {cursor:none;user-select:none}
+.auto-frame,.auto-slate,.auto-proof { position:absolute; inset:0; }
+.auto-frame { pointer-events:none; }
+.auto-frame .pitch-fade { z-index:20; }
+.auto-frame .auto-label { position:absolute; top:2.3vh; left:4vw; z-index:13; color:#f6dfb4; font:600 1.57vh system-ui; letter-spacing:.18em; }
+.auto-frame .play-hud .hud-map { z-index:8; inset:7.5vh 0; padding:0; overflow:hidden; background:#25100747; }
+.auto-frame .game-card { zoom:clamp(.64,calc(100vh / 780px),1.6); }
+.auto-frame .game-card :is(.close,.ghost),.auto-frame .game-card .checks small { display:none; }
+.auto-frame[data-id=duel] .game-card :is(.warn,.handle),
+.auto-frame[data-id=bribe] .game-card .handle,
+.auto-frame[data-result=true] .game-card :is(table,.handle),
+.auto-frame .game-card .verify>strong { display:none; }
+.auto-frame[data-select=true][data-id=duel] .game-card>button:nth-of-type(2),
+.auto-frame[data-select=true][data-id=bribe] .game-card button:not(.ghost),
+.auto-frame[data-select=true][data-id=vote] .choice:first-child,
+.auto-frame[data-select=true] .verify button {
+  background:#ffcf38; color:#392219; outline:3px solid #4b2b1d; transform:translateY(-4px);
+  transition:.3s; box-shadow:0 5px 15px #71330855;
+}
+.auto-slate,.auto-proof {
+  z-index:11; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:2vh; color:#fff0d2; background:radial-gradient(ellipse at center,#39251c,#100e0c 78%);
+}
+.auto-slate b,.auto-proof b { font:700 1.85vh system-ui; letter-spacing:.2em; color:#ffda60 }
+.auto-slate strong,.auto-proof strong { font:700 5.4vh Georgia,serif }
+.auto-slate button { background:#ffd850; color:#211609; padding:12px 26px; border:none; }
+.auto-proof a { display:flex; justify-content:space-between; width:min(60vw,95vh); font:600 2.65vh system-ui; border-bottom:1px solid #ffe1a74a; color:#fff1ce; padding:.5em; }
+.auto-proof code { color:#ffdb7c; }
+.auto-slate .auto-proof { position:static; background:transparent; }
+.auto-slate .auto-proof a { font-size:min(1.55vw,2vh); width:90vw; }
+.auto-slate .auto-proof code { font-size:min(1.45vw,1.95vh); }

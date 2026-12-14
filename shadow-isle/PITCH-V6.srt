@@ -1,0 +1,203 @@
+1
+00:00:00,000 --> 00:00:03,550
+You’re Detective William.
+The morning after the
+
+2
+00:00:03,615 --> 00:00:06,935
+election, Granny Maize
+knocks on your door.
+
+3
+00:00:07,000 --> 00:00:11,935
+She points to the voter list. “My
+husband voted yesterday.”
+
+4
+00:00:12,000 --> 00:00:14,935
+“That’s him. That’s Eli.”
+
+5
+00:00:15,000 --> 00:00:18,935
+“He died twelve years ago.”
+
+6
+00:00:19,000 --> 00:00:21,935
+Dead Men Vote.
+
+7
+00:00:22,000 --> 00:00:25,471
+You check the archives. One
+governor, seven wins.
+
+8
+00:00:25,536 --> 00:00:28,935
+Fatwell’s been in power for
+twenty-eight years.
+
+9
+00:00:29,000 --> 00:00:31,487
+Then you spot a familiar signature.
+
+10
+00:00:31,552 --> 00:00:35,935
+Every ballot box goes through
+Jack, Fatwell’s own assistant.
+
+11
+00:00:36,000 --> 00:00:39,935
+Here’s how he does it. Jack swaps the box…
+
+12
+00:00:40,000 --> 00:00:43,935
+…and burns the real ballots
+before the count.
+
+13
+00:00:44,000 --> 00:00:48,935
+The town calls a new election.
+Granny decides to run.
+
+14
+00:00:49,000 --> 00:00:54,935
+But what stops Fatwell from doing it
+again? The sheriff has an idea.
+
+15
+00:00:55,000 --> 00:00:58,018
+Think of a blockchain like this telegraph.
+
+16
+00:00:58,083 --> 00:01:02,935
+Every station keeps a copy. Fatwell
+can’t change the record alone.
+
+17
+00:01:03,000 --> 00:01:09,935
+But if we put each choice out in the
+open, Fatwell can read it too.
+
+18
+00:01:10,000 --> 00:01:13,935
+Who would dare vote against him?
+
+19
+00:01:14,000 --> 00:01:19,935
+So you visit Dr. Ada. She can count
+votes without reading them.
+
+20
+00:01:20,000 --> 00:01:24,935
+With Zama, the game can do
+math on encrypted data.
+
+21
+00:01:25,000 --> 00:01:30,935
+That protects the next vote. Now you need
+proof. One scrap survived the fire.
+
+22
+00:01:31,000 --> 00:01:33,935
+That stamp leads to Ruby Mine.
+
+23
+00:01:34,000 --> 00:01:36,384
+Jack buried the evidence here.
+
+24
+00:01:36,449 --> 00:01:41,935
+In an on-chain game, public
+coordinates would give the answer away.
+
+25
+00:01:42,000 --> 00:01:44,454
+Zama keeps the location encrypted.
+
+26
+00:01:44,519 --> 00:01:47,935
+The contract only tells you
+how close you are.
+
+27
+00:01:48,000 --> 00:01:50,935
+One square north. Dig again.
+
+28
+00:01:51,000 --> 00:01:54,935
+Jack’s ledger! Fatwell paid
+him to switch the boxes.
+
+29
+00:01:55,000 --> 00:01:58,935
+More evidence makes voters more
+likely to support Granny.
+
+30
+00:01:59,000 --> 00:02:02,935
+Another entry shows money missing
+from her campaign fund.
+
+31
+00:02:03,000 --> 00:02:05,935
+The thief’s identity is encrypted too.
+
+32
+00:02:06,000 --> 00:02:11,935
+Question one suspect each night. Watch
+their faces. Who looks nervous?
+
+33
+00:02:12,000 --> 00:02:14,935
+It’s Pebble. The town believes you.
+
+34
+00:02:15,000 --> 00:02:18,935
+Fatwell might lose. He sends
+Jack with an offer.
+
+35
+00:02:19,000 --> 00:02:23,935
+“Fifty gold. Vote for Fatwell.
+Then show me the receipt.”
+
+36
+00:02:24,000 --> 00:02:27,935
+Let’s take the money.
+
+37
+00:02:28,000 --> 00:02:29,935
+Your balance stays private.
+
+38
+00:02:30,000 --> 00:02:33,935
+Now let’s vote for Granny.
+
+39
+00:02:34,000 --> 00:02:36,935
+Your device encrypts the vote.
+
+40
+00:02:37,000 --> 00:02:39,435
+Jack wants proof.
+
+41
+00:02:39,500 --> 00:02:42,935
+He can see you voted. That’s it.
+
+42
+00:02:43,000 --> 00:02:48,935
+Twenty-one votes, counted under
+encryption. Sixteen to five. Granny wins!
+
+43
+00:02:49,000 --> 00:02:51,735
+Check the case. Your vote stays sealed.
+
+44
+00:02:51,800 --> 00:02:57,535
+“We won, dear. And this time,
+you didn’t have to vote.”
+
+45
+00:02:57,600 --> 00:02:59,935
+Powered by Zama.

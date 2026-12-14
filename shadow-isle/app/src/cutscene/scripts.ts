@@ -62,7 +62,7 @@ const countdown: Shot[] = [
     cam: [[-2.4, 1.9, 8.6], [-4.5, 1.6, 7.5]],
     big: "3",
     sfx: [["cock", 0]],
-    actors: { kotak: { at: [-4.5, 7.5], rot: E }, rusty: { at: [4.5, 7.5], rot: W } },
+    actors: { william: { at: [-4.5, 7.5], rot: E }, rusty: { at: [4.5, 7.5], rot: W } },
   },
   { dur: .92, to: [[3,1.8,8.3],[4.5,1.6,7.5]], cam: [[2.4, 1.9, 8.6], [4.5, 1.6, 7.5]], big: "2", sfx: [["cock", 0]] },
   {
@@ -89,13 +89,13 @@ const countdown: Shot[] = [
 export const CUTSCENES = {
   farewell:{set:"pierDay",music:"music-theme",amb:"amb-waves",shots:[
     {dur:5,cam:[[-5,2.4,7],[0,1.3,3]],to:[[-4,2,6],[0,1.3,3]],
-     actors:{maize:{at:[-.8,3],mode:"wave"},kotak:{at:[.8,3],rot:-1.5},ruby:{at:[-1,1],mode:"wave"},rusty:{at:[1,1],mode:"wave"},ship:{at:[4.4,9.5]}},
+     actors:{maize:{at:[-.8,3],mode:"wave"},william:{at:[.8,3],rot:-1.5},ruby:{at:[-1,1],mode:"wave"},rusty:{at:[1,1],mode:"wave"},ship:{at:[4.4,9.5]}},
      line:{who:"maize",text:"I packed you two slices. The little one’s for Ballot. He’ll see you off."}},
     {dur:6,cam:[[-7,4,5],[2,1,6]],to:[[-10,5,11],[3,1,12]],
-     actors:{ship:{to:[4.4,19]},kotak:{at:[3.6,7.7],to:[3.6,17.2],y:1.13,rot:-2.3,mode:"wave"}},
-     line:{text:"Ballot ran the length of the pier. For a moment Kotak thought he might keep going."}},
+     actors:{ship:{to:[4.4,19]},william:{at:[3.6,7.7],to:[3.6,17.2],y:1.13,rot:-2.3,mode:"wave"}},
+     line:{text:"Ballot ran the length of the pier. For a moment William thought he might keep going."}},
     {dur:6,cam:[[-10,5,11],[3,1,12]],to:[[-13,9,8],[3,1,17]],
-     actors:{ship:{to:[4.4,28]},kotak:{to:[3.6,26.2]}},
+     actors:{ship:{to:[4.4,28]},william:{to:[3.6,26.2]}},
      title:{name:"Dead Men Vote",tagline:"Music by shalpin · DaGameKnower · Tozan · Full credits in the menu"}}
   ]},
   /** Film pembuka saat game dibuka: layar judul, lalu kisah pulau. Setelahnya kamera terbang ke kota (Player.tsx). */
@@ -205,7 +205,7 @@ export const CUTSCENES = {
           ada: { hidden: true },
           ballot: { hidden: true },
           ship: { at: [4.4, 9.5] },
-          kotak: { at: [0, 10.6], to: [0, 4.6], mode: "walk" },
+          william: { at: [0, 10.6], to: [0, 4.6], mode: "walk" },
         },
         line: { voice: "morning", text: "All the island needed was someone to ask the right questions. One foggy morning, a detective stepped off the boat." },
       },
@@ -213,7 +213,7 @@ export const CUTSCENES = {
         dur: 5,
         cam: [[-1.5, 1.2, 0.9], [0, 1.6, 4.6]],
         to: [[-0.8, 1.35, 1.6], [0, 1.65, 4.6]],
-        actors: { kotak: { rot: N + 0.15, mode: "idle" } },
+        actors: { william: { rot: N + 0.15, mode: "idle" } },
         line: { voice: "hereWeGo", text: "That detective is you. Find the truth, and give the island one honest count." },
       },
     ],
@@ -230,7 +230,7 @@ export const CUTSCENES = {
         cam: [[1.0, 2.0, 12.0], [0.1, 1.2, 7]],
         to: [[0.6, 1.9, 11.4], [0.1, 1.2, 7]],
         actors: {
-          kotak: { at: [1.8, 6.5], rot: -0.9, mode: "idle" },
+          william: { at: [1.8, 6.5], rot: -0.9, mode: "idle" },
           stand: { at: [0, 7] },
           box: { at: [0, 7], y: 0.75 },
           maize: { at: [-1.3, 7], rot: 0.7 },
@@ -265,7 +265,7 @@ export const CUTSCENES = {
           box: { hidden: true },
           stand: { hidden: true },
           maize: { at: [-4.2, 1.8], rot: 0.4, mode: "idle" },
-          kotak: { at: [-5.6, 2.4], rot: 1.2 },
+          william: { at: [-5.6, 2.4], rot: 1.2 },
           fatwell: { at: [0, 7], rot: 0.1 },
         },
         line: { voice: "alright", who: "fatwell", text: "99.7 percent! What a surprise. Again!" },
@@ -284,7 +284,7 @@ export const CUTSCENES = {
         actors: {
           maize: { hidden: true },
           fatwell: { hidden: true },
-          kotak: { at: [-2.8, 9], rot: -1.2 },
+          william: { at: [-2.8, 9], rot: -1.2 },
           petugas: { at: [-7.2, 11], to: [-4.7, 9.2], rot: 1.2, mode: "walk" },
           ballot: { carriedBy: "petugas" },
         },
@@ -318,7 +318,7 @@ export const CUTSCENES = {
         cam: [[-7.6, 1.8, 10.6], [0, 1.3, 7.4]],
         to: [[-7.0, 1.6, 10.2], [0, 1.3, 7.4]],
         actors: {
-          kotak: { at: [-4.5, 7.5], rot: E },
+          william: { at: [-4.5, 7.5], rot: E },
           rusty: { at: [4.5, 7.5], rot: W },
           tumbleweed: { at: [6, 11], to: [-3, 5.4] },
         },
@@ -339,7 +339,7 @@ export const CUTSCENES = {
       {
         dur: 4.5,
         cam: [[-2.8, 1.9, 2.0], [-3.2, 1.3, -2.4]],
-        actors: { ada: { at: [-4.2, -2.4], rot: 0.9 }, kotak: { at: [-2.0, -2.4], rot: -1.1 } },
+        actors: { ada: { at: [-4.2, -2.4], rot: 0.9 }, william: { at: [-2.0, -2.4], rot: -1.1 } },
         line: { voice: "outcome", who: "ada", text: "{verdict}" },
       },
       {
@@ -381,7 +381,7 @@ export const CUTSCENES = {
         sfx: [["coins", 0.7]],
         cam: [[8.7, 1.9, 4.2], [8.0, 1.3, -1.3]],
         to: [[8.5, 1.8, 3.6], [8.0, 1.3, -1.3]],
-        actors: { jack: { at: [8.9, -1.7], rot: -0.9 }, kotak: { at: [7.0, -0.9], rot: 2.0 } },
+        actors: { jack: { at: [8.9, -1.7], rot: -0.9 }, william: { at: [7.0, -0.9], rot: 2.0 } },
         line: { voice: "heyYou", who: "jack", text: "Fifty GOLD, detective. All you do is vote Fatwell tomorrow." },
       },
       {
@@ -474,7 +474,7 @@ export const CUTSCENES = {
           ribbon: { hidden: true },
           maize: { at: [0.3, 0.6], rot: -0.2 },
           ada: { at: [1.9, 0.1], rot: -0.3 },
-          kotak: { at: [-1.4, 0.1], rot: 0.5 },
+          william: { at: [-1.4, 0.1], rot: 0.5 },
         },
         line: { voice: "thankYouMaize", who: "maize", text: "Right. Who here can hold a hammer? That dock will not build itself." },
       },
@@ -504,7 +504,7 @@ export const CUTSCENES = {
           fatwell: { at: [0, 0.9], rot: 0 },
           maize: { at: [-2.9, -0.2], rot: 1.0 },
           ada: { at: [3.1, 0.2], rot: -0.9 },
-          kotak: { at: [4.4, 0.9], rot: -1.1 },
+          william: { at: [4.4, 0.9], rot: -1.1 },
         },
         line: { voice: "isThatSo", who: "fatwell", text: "They chose me! And I did not even have to cheat! Wait, how did that happen?" },
       },
@@ -514,7 +514,7 @@ export const CUTSCENES = {
         rate: 0.8,
         amb: "amb-waves",
         cam: [[2.1, 1.7, 4.7], [3.6, 1.05, 0.4]],
-        line: { voice: "sigh", who: "ada", text: "Democracy does not promise a good choice, Kotak. Only that the choice is really yours." },
+        line: { voice: "sigh", who: "ada", text: "Democracy does not promise a good choice, William. Only that the choice is really yours." },
       },
       {
         dur: 4.6,

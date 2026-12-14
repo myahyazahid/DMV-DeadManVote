@@ -97,7 +97,7 @@ export const PlayerCharacter = forwardRef<Group, { who: CastId; speedRef: Mutabl
     }
     paper.visible = m.gesture === "inspect";
     const stride = s === 1 || s === 2 ? Math.max(.55, movement.current.pace / (s === 1 ? 5 : 8.5)) : 1;
-    const answering = w.talk?.who === "kotak" || (w.talk?.playerOpens && w.talk.i === 0);
+    const answering = w.talk?.who === "william" || (w.talk?.playerOpens && w.talk.i === 0);
     animate(rig, answering ? "talk" : mode, clock.elapsedTime, Math.min(dt, 0.05) * stride, m, yaw);
     lens.visible=book.getState().lens&&!digging&&!paper.visible;
     if(lens.visible)rig.armL.rotation.x=(-1.94+.12*Math.sin(clock.elapsedTime*3))*Math.min(1,since("magnify")*3);

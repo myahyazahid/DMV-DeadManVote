@@ -1,0 +1,169 @@
+1
+00:00:00,000 --> 00:00:04,000
+Welcome to Shadow Isle.
+
+2
+00:00:04,000 --> 00:00:08,000
+A quiet little island with a very strange
+election.
+
+3
+00:00:08,000 --> 00:00:12,000
+See that name? Ezra Pike voted in 1882.
+
+4
+00:00:12,000 --> 00:00:16,000
+He died eleven years earlier.
+
+5
+00:00:16,000 --> 00:00:21,000
+Now imagine putting this mystery on a
+public blockchain.
+
+6
+00:00:21,000 --> 00:00:28,000
+What’s the point of a detective game if
+anyone can look up the answer?
+
+7
+00:00:28,000 --> 00:00:35,000
+That’s why we built Dead Men Vote. Zama
+keeps the answers encrypted.
+
+8
+00:00:35,000 --> 00:00:41,000
+I’m Detective William. The election clerk
+tells me someone switched the ballot boxes.
+
+9
+00:00:41,000 --> 00:00:46,000
+They buried the originals in Old Ruby Mine.
+
+10
+00:00:46,000 --> 00:00:51,000
+If I find them, I can prove the election
+was rigged.
+
+11
+00:00:51,000 --> 00:00:56,000
+Three boxes. Twelve chances to dig. Let’s
+start here.
+
+12
+00:00:56,000 --> 00:01:01,000
+Hot! That means I’m just one square away.
+
+13
+00:01:01,000 --> 00:01:06,000
+But which way? Let’s check the other
+corners.
+
+14
+00:01:06,000 --> 00:01:11,000
+I’ll try the middle. There! A real ballot
+box.
+
+15
+00:01:11,000 --> 00:01:15,000
+How did the game know I was close?
+
+16
+00:01:15,000 --> 00:01:22,000
+With Zama, the contract checks my guess
+while the hiding spots stay encrypted.
+
+17
+00:01:22,000 --> 00:01:30,000
+That dig is on Ethereum Sepolia. Everyone
+sees my guess. Only I get the hint.
+
+18
+00:01:30,000 --> 00:01:34,000
+Back in town, Dr. Ada has bad news.
+
+19
+00:01:34,000 --> 00:01:38,000
+Someone’s stealing from Granny Maize’s
+campaign fund.
+
+20
+00:01:38,000 --> 00:01:43,000
+Four suspects. Three nights. I can question
+one person each night.
+
+21
+00:01:43,000 --> 00:01:49,000
+Only I see their reactions. A nervous
+suspect might be lying.
+
+22
+00:01:49,000 --> 00:01:54,000
+Say Pebble looks nervous. It’s a clue, but
+it’s no guarantee.
+
+23
+00:01:54,000 --> 00:01:57,000
+I’ll take the risk. I accuse Pebble.
+
+24
+00:01:57,000 --> 00:02:00,000
+I was right! Two more evidence points.
+
+25
+00:02:00,000 --> 00:02:05,000
+The more evidence I find, the more voters
+lean toward Granny.
+
+26
+00:02:05,000 --> 00:02:10,000
+Governor Fatwell gets worried. He sends
+Jack to buy my vote.
+
+27
+00:02:10,000 --> 00:02:14,000
+Fifty gold? Let’s take it.
+
+28
+00:02:14,000 --> 00:02:16,000
+My balance stays private.
+
+29
+00:02:16,000 --> 00:02:21,000
+But can Fatwell check if I kept my promise?
+
+30
+00:02:21,000 --> 00:02:26,000
+Say I vote for Granny instead.
+
+31
+00:02:26,000 --> 00:02:33,000
+Zama encrypts my vote in the browser.
+Fatwell can see I voted, but not who I
+picked.
+
+32
+00:02:33,000 --> 00:02:37,000
+Granny wins, fifteen to six!
+
+33
+00:02:37,000 --> 00:02:44,000
+Now the case opens. We can check the hiding
+spots and confirm Pebble was the insider.
+
+34
+00:02:44,000 --> 00:02:49,000
+We can even verify the signed proof and
+replay all six digs.
+
+35
+00:02:49,000 --> 00:02:52,000
+Twenty-two transactions. My vote stays
+secret.
+
+36
+00:02:52,000 --> 00:02:56,000
+With Zama, everyone can verify the game.
+
+37
+00:02:56,000 --> 00:03:00,000
+But you still have to solve the mystery.

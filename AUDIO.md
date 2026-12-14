@@ -41,7 +41,7 @@ Legenda: ✅ CC0 (bebas, tanpa kredit) · 🅱️ CC-BY (bebas, **wajib kredit**
 | Status | Nama | Pembuat | Lisensi | Isi | Dipakai untuk |
 |---|---|---|---|---|---|
 | ✅ | [Interface Sounds](https://kenney.nl/assets/interface-sounds) | Kenney | CC0 | 100 suara klik/tombol | Tombol UI, panel Mata Juri, notifikasi petunjuk |
-| ✅ | [RPG Audio](https://kenney.nl/assets/rpg-audio) | Kenney | CC0 | 50 suara foley, langkah kaki, senjata | Langkah Kotak, interaksi, pintu/peti |
+| ✅ | [RPG Audio](https://kenney.nl/assets/rpg-audio) | Kenney | CC0 | 50 suara foley, langkah kaki, senjata | Langkah William, interaksi, pintu/peti |
 | ✅ | [Casino Audio](https://kenney.nl/assets/casino-audio) | Kenney | CC0 | 50 suara kartu, dadu, chip | Koin sogokan, dana disetor, saloon |
 | 🅱️ | [Free Crowd Cheering Sounds](https://gregor-quendel.itch.io/free-crowd-cheering-sounds) | Gregor Quendel | CC-BY 4.0 | 11 rekaman sorak penonton + ambience (download $0) | Pengumuman 99,7% (C1), hasil pemilu (C11/C12) |
 | ✅ | [Freesound](https://freesound.org) | banyak | **Filter License: Creative Commons 0 saja** | Rekaman per suara | Tembakan, kembang api, kunci diputar, cangkul di kerikil, stempel, taji sepatu, angin, ombak, camar, api, borgol, jangkrik |

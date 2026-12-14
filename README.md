@@ -13,7 +13,7 @@ Deadline submit: **14 Des 2026, 23:59 AOE** (≈ Selasa 15 Des siang WIB) · Sep
 | `RESOURCES.md` | Aset 3D, audio, dan contoh kode FHEVM gratis | Referensi |
 | `resource-board.html` | Papan resource (versi visual) | Referensi |
 | `shadow-isle-karakter-v2.html` | Preview 3 gaya karakter. **Opsi A (kartun bulat) yang dipakai** | Referensi |
-| `shadow-isle-karakter.html` | Preview Kotak versi voxel lama | Arsip |
+| `shadow-isle-karakter.html` | Preview William versi voxel lama | Arsip |
 
 ## Arsip (`arsip/`)
 Konsep lama sebelum pivot ke cerita pemilu. Jangan dipakai sebagai acuan.
@@ -23,4 +23,4 @@ Konsep lama sebelum pivot ke cerita pemilu. Jangan dipakai sebagai acuan.
 - `voxel-v1/` (kode tampilan voxel sebelum diganti ke kartun bulat, 12 Des 2026)
 
 ## Ringkasan satu kalimat
-Detektif kelana **Kotak** dan ilmuwan **Dr. Ada Quill** membongkar pemilu curang Gubernur Fatwell, lalu menggelar pemilu jujur pertama yang suaranya dihitung terenkripsi dengan FHE: bisa dihitung, tidak bisa dibaca siapa pun.
+Detektif kelana **William** dan ilmuwan **Dr. Ada Quill** membongkar pemilu curang Gubernur Fatwell, lalu menggelar pemilu jujur pertama yang suaranya dihitung terenkripsi dengan FHE: bisa dihitung, tidak bisa dibaca siapa pun.

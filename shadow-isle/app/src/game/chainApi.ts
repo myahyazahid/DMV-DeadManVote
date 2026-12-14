@@ -5,6 +5,7 @@ import { abi as goldAbi } from "../contracts/GoldToken.abi";
 import { CASE_ADDRESS, GOLD_ADDRESS, KMS_VERIFIER } from "../config";
 import { encryptBool, encryptU8, getFhevm, publicDecrypt, userDecrypt } from "../fhe/relayer";
 import { ensureGas, publicClient, type Session } from "../fhe/session";
+import { stage } from "./presentation";
 import { sendTx, submitTx } from "../fhe/tx";
 import { createDig } from "./dig";
 import type { CaseFile, CaseState, GameApi } from "./types";
@@ -98,7 +99,10 @@ export function createChainApi(session: Session): GameApi {
 
   const raw = async () => (await read(CASE_ADDRESS, caseAbi, "getCase")) as RawCase;
 
-  const mine = async (handles: Hex[]) => userDecrypt(session, CASE_ADDRESS, handles);
+  const mine = async (handles: Hex[]) => {
+    stage("Decrypting your result");
+    return userDecrypt(session, CASE_ADDRESS, handles);
+  };
 
   const toState = (v: RawCase): CaseState => ({
     phase: Number(v.phase),
@@ -208,6 +212,7 @@ export function createChainApi(session: Session): GameApi {
       step(
         `duel ${round} ${move}`,
         async () => {
+          stage("Encrypting your move");
           const enc = await encryptU8(CASE_ADDRESS, me, move);
           return tx("duelMove", [enc.handle, enc.inputProof]);
         },
@@ -254,6 +259,7 @@ export function createChainApi(session: Session): GameApi {
     acceptBribe: () =>
       step("acceptBribe", () => tx("acceptBribe"), async (t) => {
         const bal = (await read(GOLD_ADDRESS, goldAbi as unknown as Abi, "confidentialBalanceOf")) as Hex;
+        stage("Decrypting your GOLD balance");
         const r = await userDecrypt(session, GOLD_ADDRESS, [bal]);
         return { tx: t, gold: BigInt(r[bal] as bigint), goldHandle: bal };
       }),
@@ -262,11 +268,13 @@ export function createChainApi(session: Session): GameApi {
       step(
         `vote ${maize}`,
         async () => {
+          stage("Encrypting your ballot");
           const enc = await encryptBool(CASE_ADDRESS, me, maize);
           return { tx: await tx("castVote", [enc.handle, enc.inputProof]), voteHandle: enc.handle };
         },
         async (out) => {
           const v = await raw();
+          stage("Opening the vote totals");
           const r = await publicDecrypt([v.maizeVotes, v.fatwellVotes]);
           lastTally = { abi: r.abiEncodedClearValues, proof: r.decryptionProof };
           return { ...out, maize: Number(r.clearValues[v.maizeVotes]), fatwell: Number(r.clearValues[v.fatwellVotes]) };
@@ -297,6 +305,7 @@ export function createChainApi(session: Session): GameApi {
         { label: "Evidence count", handle: v.evidence },
         { label: "Campaign fund", handle: v.fund },
       ];
+      stage("Opening the case secrets");
       const r = await publicDecrypt(list.map((l) => l.handle));
       const val = (h: Hex) => Number(r.clearValues[h]);
       const file: CaseFile = {
@@ -313,8 +322,10 @@ export function createChainApi(session: Session): GameApi {
     async verifyProof() {
       const v = await raw();
       const handles = [...v.evX, ...v.evY, ...v.npcMoves, v.moleIdx, v.evidence, v.fund];
+      stage("Requesting the decryption proof");
       const r = await publicDecrypt(handles);
       // eth_call: kontraknya sendiri yang memutuskan, tanpa gas
+      stage("Checking KMS signatures");
       const kmsValid = await publicClient
         .simulateContract({
           address: KMS_VERIFIER,

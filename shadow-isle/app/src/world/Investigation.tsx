@@ -3,7 +3,7 @@ import { useFrame } from "@react-three/fiber";
 import { Group } from "three";
 import { useGame } from "../game/store";
 import { Phase } from "../game/types";
-import { book, lead, reports, trail, ash } from "./casebook";
+import { book, lead, reports, trail, ash, nextTownClue, townClues } from "./casebook";
 import { useWorld, playerPos } from "./store";
 import { NPCS } from "./locations";
 import { buildCharacter } from "./toon/cast";
@@ -20,11 +20,12 @@ const route = [
   [2.3, 16],
   [1.6, 19],
 ];
-function Tracks() {
+function Tracks({ full }: { full: boolean }) {
+  const points = full ? route : [[2.3, 5.3], [2.3, 6.7]];
   return (
     <group>
-      {route.slice(1).map(([x, z], i) => {
-        const [a, b] = route[i];
+      {points.slice(1).map(([x, z], i) => {
+        const [a, b] = points[i];
         return (
           <group key={i} position={[(a + x) / 2, 0.068, (z + b) / 2]} rotation={[0, Math.atan2(x - a, z - b), 0]}>
             {[-0.39, 0.39].map((q) => (
@@ -71,6 +72,10 @@ export function Investigation() {
     tail = book((s) => s.tail);
   const location = useWorld((s) => s.location);
   const cs = useGame((s) => s.cs);
+  const clue = book(s => nextTownClue(s.notes.leads));
+  useEffect(() => {
+    if (lens) pulse("magnify");
+  }, [lens]);
   const marker = useRef<Group>(null);
   const finish = () => book.setState({ tail: null });
   useEffect(
@@ -87,8 +92,7 @@ export function Investigation() {
       if (e.code === "KeyV") {
         const on = !book.getState().lens;
         book.setState({ lens: on, tail: null });
-        pulse("magnify");
-        w.showToast(on ? "Detective mode · Look for violet ink. V to leave." : "Lens put away.");
+        if (!on) w.showToast("Lens put away.");
       }
       if (
         book.getState().tail === null &&
@@ -114,57 +118,46 @@ export function Investigation() {
     if (marker.current) marker.current.position.y = 0.14 + 0.07 * Math.sin(clock.elapsedTime * 3);
     if (location !== "dusty") return;
     const { x, z } = playerPos;
-    if (Math.hypot(x - 2.3, z - 6) < 1.8 && !book.getState().notes.leads.includes(trail)) {
+    const [wheels, fire] = townClues;
+    const { leads } = book.getState().notes;
+    if (!leads.includes(trail) && Math.hypot(x - wheels.x, z - wheels.z) < 1.8) {
       lead(trail);
-      w.showToast("Wheel marks. Follow the grooves south past the bench.");
+      w.showToast(leads.includes(ash) ? "Cart trail complete · N to review notes." : "Wheel marks logged · Follow the cart to the fire.");
     }
-    if (Math.hypot(x - 0.4, z - 20.4) < 2.4 && !book.getState().notes.leads.includes(ash)) {
-      const linked = book.getState().notes.leads.includes(trail);
+    if (!leads.includes(ash) && Math.hypot(x - fire.x, z - fire.z) < 2.4) {
       lead(ash);
-      w.showToast(
-        linked
-          ? "Oil on the axle and the ash. Ask the suspects about the cart."
-          : "A burned corner. Trace the wheels back to Town Hall.",
-      );
+      w.showToast(leads.includes(trail)
+        ? "Oily paper logged · Ask the suspects about the cart."
+        : "Oily paper logged · Check the wheel marks near Town Hall.");
     }
   });
   if (!lens) return null;
-  const dusty = location === "dusty",
-    valley = location === "valley";
-  const marks = dusty
-    ? [
-        [0.4, 20.4],
-        [-31, 4.5],
-        [2.3, 6],
-      ]
-    : valley
-      ? [[4, 10]]
-      : location === "mine"
-        ? [[0, -2]]
-        : [[-4, 0]];
+  const dusty = location === "dusty";
+  const following = location === "valley" && tail !== null;
+  const cart = dusty && clue?.line === ash;
+  const mark = dusty ? clue : following ? { x: 4, z: 10 } : null;
   return (
     <>
-      {dusty && <Tracks />}
-      {(dusty || valley) &&
-        Array.from({ length: 18 }, (_, i) => (
-          <mesh
-            key={i}
-            position={[(valley ? 4 : 1.4) + 0.14 * (i % 2), 0.082, (valley ? -3 : 8) + i * 0.7]}
-            scale={[0.09, 0.02, 0.17]}
-          >
-            <sphereGeometry args={[1, 6, 4]} />
-            <meshBasicMaterial color="#692e88" />
-          </mesh>
-        ))}
-      <group ref={marker}>
-        {marks.map(([x, z]) => (
-          <mesh key={x} position={[x, 0, z]} rotation={[-Math.PI / 2, 0, 0]}>
-            <ringGeometry args={[0.87, 1, 36]} />
-            <meshBasicMaterial color="#c458ff" toneMapped={false} />
-          </mesh>
-        ))}
-      </group>
-      {tail !== null && valley && <Shadow key={tail} npc={tail} finish={finish} />}
+      {dusty && (clue?.line === trail || cart) && <Tracks full={cart} />}
+      {(cart || following) &&
+        Array.from({ length: 18 }, (_, i) => {
+          const t = i / 17;
+          const x = following ? 4 : 2.3 - Math.max(0, t - .7) * 5;
+          return (
+            <mesh key={i} position={[x + (i % 2 ? .08 : -.08), .082, following ? -3 + t * 13 : 7 + t * 13]}
+              scale={[.09, .02, .17]}>
+              <sphereGeometry args={[1, 6, 4]} />
+              <meshBasicMaterial color="#692e88" />
+            </mesh>
+          );
+        })}
+      {mark && <group ref={marker} position={[mark.x, .14, mark.z]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.87, 1, 36]} />
+          <meshBasicMaterial color="#c458ff" toneMapped={false} />
+        </mesh>
+      </group>}
+      {following && <Shadow key={tail} npc={tail} finish={finish} />}
     </>
   );
 }

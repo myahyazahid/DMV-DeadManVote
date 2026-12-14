@@ -1,3 +1,4 @@
+import { stage } from "../game/presentation";
 import type { Abi, Address, Hex } from "viem";
 import { sepolia } from "viem/chains";
 import { publicClient, type Session } from "./session";
@@ -22,8 +23,11 @@ export async function submitTx(
 
 export async function sendTx(...args: Parameters<typeof submitTx>) {
   const t0 = performance.now();
+  stage(`Submitting ${args[3]}`);
   const hash: Hex = await submitTx(...args);
+  stage("Waiting for Sepolia confirmation");
   const rc = await publicClient.waitForTransactionReceipt({ hash });
   if (rc.status !== "success") throw new Error(`transaction ${args[3]} failed (${hash})`);
+  stage(`${args[3]} confirmed · block ${rc.blockNumber}`);
   return { hash, blockNumber: rc.blockNumber, gasUsed: rc.gasUsed, seconds: (performance.now() - t0) / 1000 };
 }

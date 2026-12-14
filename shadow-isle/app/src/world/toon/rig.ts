@@ -464,7 +464,7 @@ export function animate(r: Rig, mode: Mode, t: number, dt: number, m: Motion, he
   let bend = 0;
   const pose = m.gesture;
   if (mode === "idle" && pose) {
-    // Diterapkan hanya pada Kotak. Titik panggul turun mengikuti proyeksi kaki.
+    // Diterapkan hanya pada William. Titik panggul turun mengikuti proyeksi kaki.
     switch (pose) {
       case "sit":
         bend = 1.48;

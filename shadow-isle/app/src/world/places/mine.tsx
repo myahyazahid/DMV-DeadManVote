@@ -73,7 +73,7 @@ function Dirt() {
   );
 }
 
-function MineGrid() {
+export function MineGrid() {
   const dug = useWorld((s) => s.dugCells);
   const hints = useWorld((s) => s.cellHints);
   const nearby = useWorld((s) => s.nearby);
@@ -144,7 +144,7 @@ const colliders: Collider[] = [
   ...solids(CACTI, 0.7), ...solids(ROCKS, 1.1, 0.62),
 ];
 
-function buildMine(g: Group) {
+export function buildMine(g: Group) {
   MINE_LAND.build(g);
   P.path(g, [[-3.4, 25.5], [-3, 14], [0, 6], [0, -11]], 9.8, "#d09a68");
   P.path(g, [[2, 13], [7, 16.5], [15, 17], [21, 4], [21.5, -1]], 2.4, "#d09a68", 0.018);
@@ -248,7 +248,7 @@ export const mine = explore({
   sky: ["#e88f6b", "#ffd9a3"],
   fog: [48, 160],
   sun: "#ffdcae",
-  view: [6.3, 8.2], // lebih tinggi supaya petak galian di depan Kotak terlihat
+  view: [6.3, 8.2], // lebih tinggi supaya petak galian di depan William terlihat
   dust: "#d9a878",
   colliders,
   people,

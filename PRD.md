@@ -12,7 +12,7 @@
 
 ## 1. Ringkasan
 
-**DMV: Dead Men Vote** adalah game detektif western 3D bergaya kartun bulat di browser. Gubernur Buckley Fatwell sudah 28 tahun menang pemilu yang diakali. Pemain jadi **Kotak**, detektif kelana, yang bersama **Dr. Ada Quill** (penemu *Shadow Ink*, tinta yang bisa dihitung tapi tidak bisa dibaca) mengumpulkan bukti, menghadapi duel, membongkar orang dalam, lalu menggelar **pemilu jujur pertama** di pulau itu.
+**DMV: Dead Men Vote** adalah game detektif western 3D bergaya kartun bulat di browser. Gubernur Buckley Fatwell sudah 28 tahun menang pemilu yang diakali. Pemain jadi **William**, detektif kelana, yang bersama **Dr. Ada Quill** (penemu *Shadow Ink*, tinta yang bisa dihitung tapi tidak bisa dibaca) mengumpulkan bukti, menghadapi duel, membongkar orang dalam, lalu menggelar **pemilu jujur pertama** di pulau itu.
 
 Setiap rahasia di game (lokasi bukti, pilihan duel, siapa orang dalam, isi suara) disimpan terenkripsi di smart contract fhEVM. Tidak ada server, frontend, atau developer yang bisa membacanya.
 
@@ -148,7 +148,7 @@ Prioritas: **P0** = wajib untuk submit · **P1** = sangat diinginkan · **P2** =
 
 ### F10. Dunia 3D (P0)
 - 3 lokasi: **Dusty Hollow** (alun-alun, Balai Kota, saloon), **Old Ruby Mine** (grid galian), **Willow Valley** (lab Ada di bawah lumbung, ruang interogasi).
-- Kotak koboi bisa jalan, lari, interaksi (`E`). Kamera orbit third-person.
+- William koboi bisa jalan, lari, interaksi (`E`). Kamera orbit third-person.
 - Pindah lokasi lewat peta/papan arah (tanpa dunia mulus), supaya hemat waktu.
 
 ### F11. Mode Bebas multiplayer (P2)
@@ -222,7 +222,7 @@ Detail di `TECH-STACK.md`.
 | 1 | Sab 5 | Setup template, deploy kontrak kosong ke Sepolia, frontend connect relayer-sdk, session key + faucet | Bisa encrypt/decrypt 1 nilai dari browser |
 | 2 | Min 6 | Kontrak: `startCase`, `dig`, `duelMove` + test | Test mock lulus |
 | 3 | Sen 7 | Kontrak: orang dalam, sogokan, vote, reveal + GoldToken + test | Satu kasus lengkap jalan di test |
-| 4 | Sel 8 | Dunia 3D: 3 lokasi, Kotak koboi jalan, interaksi | Bisa jalan-jalan di 3 lokasi |
+| 4 | Sel 8 | Dunia 3D: 3 lokasi, William koboi jalan, interaksi | Bisa jalan-jalan di 3 lokasi |
 | 5 | Rab 9 | Sambung Bab 1 + Bab 2 ke kontrak di Sepolia | Gali & duel jalan on-chain |
 | 6 | Kam 10 | Sambung Bab 3 + Finale + reveal | **Satu kasus penuh end-to-end di Sepolia** (milestone wajib) |
 | 7 | Jum 11 | Panel Mata Juri, `CutscenePlayer`, cutscene MVP | Demo bisa dipahami tanpa penjelasan |
@@ -255,7 +255,7 @@ Detail di `TECH-STACK.md`.
 |---|---|---|
 | Aset 3D | Semua dibuat dari kode three.js, gaya kartun bulat (sejak 12 Des) | Original. Daftar aset cadangan ada di `RESOURCES.md` |
 | Audio | Kenney CC0, opengameart CC0/CC-BY, Gregor Quendel CC-BY, Freesound CC0 | Lihat `AUDIO.md` |
-| Karakter Kotak | Dibuat dari kode (three.js, kartun bulat) | Original |
+| Karakter William | Dibuat dari kode (three.js, kartun bulat) | Original |
 | Library | fhevm-hardhat-template, `@fhevm/solidity`, OpenZeppelin Confidential Contracts, relayer-sdk, three.js/R3F, React, Vite, viem, howler.js | Semua open source |
 | Jaringan | Sepolia testnet + Zama Protocol testnet | Gas pakai Sepolia ETH dari faucet gratis |
 | Hosting frontend + faucet | Vercel Hobby (gratis) | Cadangan: GitHub Pages (frontend) + Cloudflare Workers free (faucet) |

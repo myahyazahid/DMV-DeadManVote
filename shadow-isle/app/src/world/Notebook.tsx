@@ -84,7 +84,7 @@ export function Notebook() {
     <div className="notebook">
       <header>
         FIELD NOTES · {cs?.caseNumber ? "Case " + cs.caseNumber : "Shadow Isle"}
-        <h2>Kotak’s notebook</h2>
+        <h2>William’s notebook</h2>
       </header>
       <nav>
         {titles.map((v, i) => (
@@ -98,7 +98,7 @@ export function Notebook() {
         <small>SHADOW ISLE / 0{page+1}</small>
         <h2>{titles[page]}</h2>
         {page===0 && <>
-          <Portrait who="kotak" size={106}/>
+          <Portrait who="william" size={106}/>
           <h3>Case timeline</h3>
           {["Old Ruby Mine","Sheriff's Office","Willow Valley","Election day","Case closed"].map((name,i)=>{
             const progress=cs?.phase===1 ? Number(mineDone(cs, evidence)) : cs?.phase===5 && cs.electionRecorded ? 4 : Math.min(cs?.phase??0,3);

@@ -128,11 +128,11 @@ export function Stage() {
         root.position.y = Math.abs(Math.sin(c.t * 3.2)) * 0.45;
       }
       if (rig) {
-        if (shot.gate && !preferences.getState().reduced && id === "kotak") {
+        if (shot.gate && !preferences.getState().reduced && id === "william") {
           const glance = Math.max(0, Math.sin(c.t * .55)) ** 4;
           root.rotation.y += glance * (view === "pier" ? .82 : -.36);
         }
-        if(a.id==="farewell"&&id==="kotak"&&a.shot>0)root.rotation.y=-2.35;
+        if(a.id==="farewell"&&id==="william"&&a.shot>0)root.rotation.y=-2.35;
         const speaking = shot.line?.who === id;
         const walking = p.from !== p.to && moved < 1 && a.id!=="farewell";
         const rest = p.mode === "walk" || p.mode === "run" ? "idle" : p.mode;

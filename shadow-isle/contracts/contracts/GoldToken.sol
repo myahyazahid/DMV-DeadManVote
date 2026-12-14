@@ -6,7 +6,7 @@ import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 import {ERC7984} from "@openzeppelin/confidential-contracts/token/ERC7984/ERC7984.sol";
 
 /// @title GoldToken (GOLD)
-/// @notice Emas di tas pelana Kotak. Token rahasia ERC-7984: saldo tiap pemain terenkripsi.
+/// @notice Emas di tas pelana William. Token rahasia ERC-7984: saldo tiap pemain terenkripsi.
 ///         Hanya kontrak kasus (`minter`) yang boleh mencetak, misalnya untuk sogokan Fatwell.
 contract GoldToken is ERC7984, ZamaEthereumConfig {
     /// @notice Alamat yang boleh mint (ShadowIsleCase). Diset sekali oleh deployer.

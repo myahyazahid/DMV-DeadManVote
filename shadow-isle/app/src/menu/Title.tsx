@@ -7,7 +7,7 @@ import { useGame } from "../game/store";
 import { mineDone, Phase } from "../game/types";
 import { chooseQuality, presets, useLightMode } from "../world/quality";
 import { useReady } from "../world/warm";
-import { changeMode, DEMO, deployed, pendingStart } from "./mode";
+import { changeMode, DEMO, deployed, pendingStart, PRESENTATION } from "./mode";
 import { preferences } from "./preferences";
 import "./title.css";
 
@@ -51,7 +51,7 @@ export function Settings() {
 
 export function Guide() {
   return <>
-    <p>As Kotak, search Old Ruby Mine for 3 evidence boxes in 12 digs. Click the mission card for your checklist. Yellow marks the main lead, blue marks optional activities, and ✓ means completed.</p>
+    <p>As Detective William, search Old Ruby Mine for 3 evidence boxes in 12 digs. Click the mission card for your checklist. Yellow marks the main lead, blue marks optional activities, and ✓ means completed.</p>
     <p>Finish three rounds with Rusty, interview one suspect per night in Willow Valley, then vote at Town Hall. Burned ballots are optional collectibles.</p>
     <dl>
       <dt>W A S D</dt><dd>Move. Hold Shift to sprint or X to walk.</dd>
@@ -61,6 +61,7 @@ export function Guide() {
       <dt>H</dt><dd>Call, mount or leave Clover. W/S ride or brake, A/D steer.</dd>
       <dt>E</dt><dd>Talk, inspect or dig</dd>
       <dt>Q</dt><dd>Pause and menus. Esc releases the mouse.</dd>
+      {PRESENTATION && <><dt>L</dt><dd>Toggle Zama captions</dd><dt>P / U</dt><dd>Orbit camera / toggle film title during orbit</dd></>}
       <dt>Z</dt><dd>Toggle immersive mode</dd>
       <dt>J</dt><dd>Judge's Eye / case privacy</dd>
       <dt>H / B</dt><dd>Call or mount Clover / feed on foot</dd>
@@ -147,7 +148,7 @@ export function Title({ name, tagline }: { name: string; tagline: string }) {
           <option value="demo">Local Demo</option>
           <option disabled={!deployed} value="chain">Sepolia{!deployed && " (unavailable)"}</option>
         </select>
-        <span>{DEMO ? "No FHE · This tab only" : "Zama FHE · Testnet"}</span>
+        <span>{PRESENTATION && "Presentation · "}{DEMO ? "No FHE · This tab only" : "Zama FHE · Testnet"}</span>
         {restoring && late && <button onClick={() => location.reload()}>Retry connection</button>}
       </footer>
     </div>

@@ -73,7 +73,7 @@ export function Journey({ trip, overlay }: { trip: Trip } & Overlay) {
   const { root, ride, particles } = scenes.get(id)!;
   const gold = useBallots((s) => hasAllBallots(s.found));
   const hat = collection(s => s.hat);
-  const who = hat === "zama" || hat === "juniper" || hat === "plum" ? hat : gold ? "goldie" : "kotak";
+  const who = hat === "zama" || hat === "juniper" || hat === "plum" ? hat : gold ? "goldie" : "william";
   if (!riders.has(who)) riders.set(who, buildCharacter(who));
   const rider = riders.get(who)!;
   const def = LOCATION_DEFS[id];

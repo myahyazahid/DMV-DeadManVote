@@ -170,7 +170,7 @@ function BribePanel() {
       </p>
       <button className="ghost" disabled={!!busy} onClick={()=>ask({ question: "Double it?", reply: "A hundred? He barely paid me for the walk here. Fifty, take it or leave it." })}>Double it?</button>
       <button className="ghost" disabled={!!busy} onClick={()=>ask({ question: "How would he know?", reply: "Proof? He can count the votes, but he can’t tell which was yours. Don’t tell him I said that." })}>How would he know?</button>
-      <p aria-live="polite">{exchange && <><b>Kotak</b> · {exchange.question}<br/><b>Jack</b> · {exchange.reply}</>}</p>
+      <p aria-live="polite">{exchange && <><b>William</b> · {exchange.question}<br/><b>Jack</b> · {exchange.reply}</>}</p>
       <button disabled={!!busy} onClick={acceptBribe}>
         Take the 50 GOLD
       </button>
@@ -253,7 +253,7 @@ function FilePanel() {
   return (
     <>
       <h2>Case File</h2>
-      <p className="handle">The case is closed, so every secret is now open to everyone.</p>
+      <p className="handle">The evidence, duel moves and insider are now public. Your ballot stays sealed.</p>
       <table className="file">
         <tbody>
           <tr>

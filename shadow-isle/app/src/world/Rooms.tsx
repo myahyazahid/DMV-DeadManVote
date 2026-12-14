@@ -135,7 +135,7 @@ function interior(id: string) {
   return bake(g);
 }
 function View({ focus, take }: { focus: number; take:number }) {
-  const visitor=useMemo(()=>buildCharacter("kotak",.65),[]);
+  const visitor=useMemo(()=>buildCharacter("william",.65),[]);
   const perform=useMemo(()=>actor(visitor),[visitor]);
   const step=useRef({phase:0,offset:0});
   const act=useMemo(()=>take?action(current,interiors[current],0,0,()=>{}):null,[take]);

@@ -17,16 +17,16 @@ const pose = (at: P2, rot = 0, y = 0, mode?: FullPose["mode"]): FullPose =>
 
 export const scenes = {
   pier: {
-    actors: { ship: pose([4.6, 8]), kotak: pose([.36, 10.5], 2.74, .08) },
+    actors: { ship: pose([4.6, 8]), william: pose([.36, 10.5], 2.74, .08) },
     distance: 6.7, height: 2.45, z: 10.5, x: .2,
   },
   town: {
-    actors: { kotak: pose([.5, 9], -.45), maize: pose([-2.2, 8.1], 1.1, 0, "talk"),
+    actors: { william: pose([.5, 9], -.45), maize: pose([-2.2, 8.1], 1.1, 0, "talk"),
       ruby: pose([4, 6], -.6, 0, "wave"), rusty: pose([-.85, 3.6], .32) },
     distance: 8, height: 2.8, z: 9, x: .4,
   },
   office: {
-    actors: { kotak: pose([.5, 0], -.35, .43), box: pose([1.65, .92], -.34, 1.02) },
+    actors: { william: pose([.5, 0], -.35, .43), box: pose([1.65, .92], -.34, 1.02) },
     distance: 6.3, height: 2.6, z: 0, x: .25,
   },
 } satisfies Record<ReturnType<typeof backdrop>, { actors: Frame["actors"]; distance: number; height: number; z: number; x: number }>;

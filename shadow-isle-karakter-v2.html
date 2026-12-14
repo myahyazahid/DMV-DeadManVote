@@ -49,7 +49,7 @@ button{font-size:14px;padding:8px 10px}.ctl,body[data-view=all] .ctl{display:gri
   </section>
   <div class="card ctl">
     <div class="row styles" role="group" aria-label="Gaya"><button data-v="a">A. Kartun</button><button data-v="b">B. Boneka</button><button data-v="c">C. Benda</button><button data-v="all">Bandingkan</button></div>
-    <div class="row who" role="group" aria-label="Tokoh"><button data-w="duo">Berdua</button><button data-w="kotak">Kotak</button><button data-w="ada">Dr. Ada</button></div>
+    <div class="row who" role="group" aria-label="Tokoh"><button data-w="duo">Berdua</button><button data-w="kotak">William</button><button data-w="ada">Dr. Ada</button></div>
     <div class="row" role="group" aria-label="Gerakan"><button data-m="diam">Diam</button><button data-m="jalan">Jalan</button><button data-m="sapa">Sapa</button><button data-m="kaget">Kaget</button></div>
   </div>
 </div>
@@ -4885,7 +4885,7 @@ const slab = (w, h, r) => new T.ExtrudeGeometry(rrect(w, h, r), { depth: 0.01, b
 const noShadow = (m) => { m.castShadow = false; return m; };
 function buildObject() {
   const brass = metal('#d9a441', 0.32);
-  // ----- Kotak: kepalanya kotak suara
+  // ----- William: kepalanya kotak suara
   const k = human({ coat: soft('#24746f'), cuff: soft('#174f4c'), pants: soft('#343a55'), boot: soft('#5e3420', { roughness: 0.4 }), hand: soft('#c98a4e') });
   const H = G(k.head, [0, 0.5, 0]), wood = woodMat('#b9773f', '#5b2f14'), dark = woodMat('#8a5128', '#3f1f0c');
   M(H, new T.RoundedBoxGeometry(1.1, 0.9, 0.88, 6, 0.1), wood);
@@ -5225,7 +5225,7 @@ const COPY = {
   },
   c: {
     n: 'Kepala benda',
-    d: 'Kepala Kotak adalah kotak suara. Kepala Dr. Ada Quill adalah botol Shadow Ink dengan pena bulu. Ada yang mengintip dari dalam, tapi isinya tidak bisa kamu baca.',
+    d: 'Kepala William adalah kotak suara. Kepala Dr. Ada Quill adalah botol Shadow Ink dengan pena bulu. Ada yang mengintip dari dalam, tapi isinya tidak bisa kamu baca.',
     p: 'Tema game menempel di desainnya. Nama tokoh lain juga cocok: Ruby Lantern jadi lentera, Granny Maize jagung, Pebble kerikil.',
     m: 'Paling aneh dari ketiganya. Emosi hanya lewat mata, gerak, dan kertas suara.',
   },

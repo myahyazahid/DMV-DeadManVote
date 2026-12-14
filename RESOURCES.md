@@ -27,7 +27,7 @@ Legenda: ✅ dipakai (CC0 / gratis & boleh komersial) · ❌ tidak dipakai (berb
 | ❌ | [Voxel West: Cowboys](https://mstanimirov.itch.io/voxel-west-cowboys) | mstanimirov | $8,99 | Komersial OK, tanpa atribusi | FBX, VOX, BLEND | 7 koboi rigged, 4 topi, pistol, 4 animasi (idle, tembak, tertembak, mati). Bagus untuk NPC buronan |
 | ❌ | [Low poly western horse](https://sketchfab.com/3d-models/low-poly-western-horse-0995712a05a64d5b9b41ba3bda9da63a) | NHMLA | Gratis | CC BY-NC-SA (non-komersial) | Sketchfab | Rekonstruksi kuda purba, bukan kuda game. Lewati |
 
-Kotak dan semua NPC dibuat dari kode. Definisinya ada di `shadow-isle/app/src/world/toon/cast.ts`.
+William dan semua NPC dibuat dari kode. Definisinya ada di `shadow-isle/app/src/world/toon/cast.ts`.
 
 ## Alam & medan
 | Status | Nama | Pembuat | Harga | Lisensi | Isi |

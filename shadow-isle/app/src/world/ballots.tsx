@@ -1,4 +1,4 @@
-// Rahasia kecil di luar kasus: 12 surat suara hangus tersebar di empat tempat. Lengkap = topi emas untuk Kotak.
+// Rahasia kecil di luar kasus: 12 surat suara hangus tersebar di empat tempat. Lengkap = topi emas untuk William.
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import type { Group } from "three";

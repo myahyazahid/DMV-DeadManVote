@@ -8,7 +8,10 @@ import { talkReaction } from "../audio/reactions";
 import { Field } from "../audio/Field";
 import { Soundtrack } from "../audio/Soundtrack";
 import { Arrival, Overlay, Typed } from "../cutscene/Overlay";
-import { backdrop } from "../menu/mode";
+import { Presentation } from "../game/PresentationOverlay";
+import { Director, PitchStage } from "../pitch/Director";
+import { usePitch } from "../pitch/timeline";
+import { PITCH, PRESENTATION, backdrop } from "../menu/mode";
 import { dusk } from "../menu/scenery";
 import { SETS } from "../cutscene/sets";
 import { Stage } from "../cutscene/Stage";
@@ -142,13 +145,15 @@ function Town({ at, hidden }: { at: LocationId; hidden: boolean }) {
  */
 export default function World({
   onAction,
-  hud,
+  hud, pitchStart,
 }: {
   /** return true kalau aksi sudah ditangani (toast bawaan dilewati) */
   onAction?: (i: Interactable) => boolean;
   /** HUD tambahan (status kasus, panel) */
   hud?: React.ReactNode;
+  pitchStart?: () => Promise<void>;
 }) {
+  const filming = usePitch(s => s.film);
   const paused = useGame(s => s.panel === "pause");
   const immersive = useHud(s => s.immersive);
   const [dpr, setDpr] = useState(() => Math.max(1, Math.min(window.devicePixelRatio, 1.75)));
@@ -262,7 +267,7 @@ export default function World({
 
   return (
     <div
-      className="world"
+      className="world" data-filming={filming || undefined} data-presentation={PRESENTATION || undefined}
       // tombol HUD melepas fokus setelah diklik, supaya Spasi tetap untuk melompat
       onClick={(e) => e.detail > 0 && (document.activeElement?.closest(".world button") as HTMLElement | null)?.blur()}
     >
@@ -273,6 +278,7 @@ export default function World({
         dpr={Math.min(dpr,lite?.85:quality==="Medium"?1.2:1.75)}
         gl={{ toneMapping: NeutralToneMapping }}
       >
+        {filming ? <PitchStage /> : <>
         <color attach="background" args={[env.sky[1]]} />
         <fog attach="fog" args={[env.sky[1], env.fog[0], env.fog[1]]} />
         {/* laptop lemah: turunkan resolusi gambar 3D sedikit demi sedikit selama fps di bawah 55 */}
@@ -301,9 +307,10 @@ export default function World({
             <BallotDog key={location} at={location} def={def} />
           </>
         )}
+        </>}
       </Canvas>
       <div ref={fade} className="travel-fade" />
-      <div className="play-hud" hidden={!!setId || !!trip || scenic}>
+      <div className="play-hud" hidden={filming || !!setId || !!trip || scenic}>
         <HudFrame>
           {!setId && !trip && !scenic && <MenuButton time={lightTime}/>}
           <Hud />
@@ -311,9 +318,11 @@ export default function World({
           {!setId && !trip && !scenic && <PlaceBanner />}
         </HudFrame>
       </div>
-      {scenic && !setId && (arriving ? <Arrival /> : <Scenic />)}
+      {scenic && !setId && (arriving ? <Arrival /> : !PRESENTATION && <Scenic />)}
       {trip && <JourneyOverlay trip={trip} skip={skip} overlay={overlay} />}
       <Overlay />
+      {PRESENTATION && !filming && <Presentation />}
+      {PITCH && <Director start={pitchStart!} />}
       <Soundtrack />
     </div>
   );
@@ -334,7 +343,7 @@ function TalkBox() {
     return <Reading key={talk.id} talk={talk} onPage={()=>sfx("page")}/>;
   const raw = talk.lines[talk.i];
   const player = talk.playerOpens && talk.i === 0;
-  const who = player ? "kotak" : talk.who;
+  const who = player ? "william" : talk.who;
   const speaker = raw.startsWith("*") && who ? "narrator" : who ?? (talk.id === "call-out" ? "narrator" : undefined);
   const voice = player || !talk.who || raw.startsWith("*") ? undefined
     : talk.i === 0 && talk.reaction ? talk.reaction : talkReaction(talk.who, talk.i - Number(!!talk.playerOpens), raw);
@@ -344,7 +353,7 @@ function TalkBox() {
       <div className="cut-line" aria-live="polite">
         {who && <Portrait who={who} size={76} />}
         <div>
-          <strong>{player ? "Kotak" : talk.name}</strong>
+          <strong>{player ? "William" : talk.name}</strong>
           <Typed key={`${talk.id}${talk.i}${raw}`} speaker={speaker} text={raw.replace(/^\*/, "")} voice={voice} />
         </div>
         {last && talk.choices && <div className="answers">{talk.choices.map((a,i)=><button key={a.label} onClick={e=>{e.stopPropagation();useWorld.getState().answer(i)}}>{i+1} · {a.label}</button>)}</div>}

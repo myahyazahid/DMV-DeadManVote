@@ -10,7 +10,7 @@ export const book = create(() => ({ key: "", notes: blank(), lens: false, tail: 
 export function bindCase(key: string) {
   if (book.getState().key === key) return;
   const raw = (key.startsWith("dmv.notes.demo.")?sessionStorage:localStorage).getItem(key);
-  book.setState({ key, notes: raw ? JSON.parse(raw) : blank(), lens: false });
+  book.setState({ key, notes: raw ? JSON.parse(raw) : blank(), lens: false, tail: null });
 }
 export function writeNotes(patch: Partial<Notes>) {
   const { notes, key } = book.getState();
@@ -25,6 +25,15 @@ export function lead(line: string) {
 export const ezra = "Ezra Pike died in 1871. His name appears on three later rolls.";
 export const ash = "Oil on a scrap of paper from the fire pit.";
 export const trail = "Two narrow wheel tracks lead from Town Hall to the fire.";
+// Violet markers are journal leads. The gold beacon belongs to the chapter.
+export const townClues = [
+  { line: trail, x: 2.3, z: 6, hint: "Inspect the wheel marks near Town Hall" },
+  { line: ash, x: 0.4, z: 20.4, hint: "Follow the tracks to the ashes by the fire" },
+  { line: ezra, x: -31, z: 5, hint: "E · Read Ezra Pike’s grave in the west cemetery" },
+];
+export function nextTownClue(leads: readonly string[]) {
+  return townClues.find(clue => !leads.includes(clue.line));
+}
 export const reports = ["Rusty", "Ruby", "Pebble", "Tibbs"].map((name) => name + " visited the footbridge at dusk.");
 export const alibiFollowups = [
   "I crossed the bridge to post a letter to my daughter. Read it if you must.",

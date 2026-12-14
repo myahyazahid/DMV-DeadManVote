@@ -1,6 +1,7 @@
 // Semua suara game. Berkasnya di public/audio (sumber dan lisensi: credits.ts), diputar dengan howler.
 // Nada petunjuk dan suara hewan dibuat langsung dari osilator, tanpa berkas.
 import { preferences } from "../menu/preferences";
+import { PRESENTATION } from "../menu/mode";
 import { Howl, Howler } from "howler";
 import { create } from "zustand";
 import { REACTIONS, type Reaction } from "./reactions";
@@ -37,6 +38,7 @@ export function toggleSound() {
 function layer<N extends string>(volumes: Record<N, number>, channel: "music" | "effects") {
   const howls = new Map<N, Howl>();
   let now: N | null = null;
+  const mix = PRESENTATION && channel === "music" ? .35 : 1;
   let level = 1;
   const set = (name: N | null, rate = 1) => {
     if (name) howls.get(name)?.rate(rate);
@@ -54,7 +56,7 @@ function layer<N extends string>(volumes: Record<N, number>, channel: "music" | 
     h.off("fade");
     h.rate(rate);
     if (!h.playing()) h.play();
-    h.fade(h.volume(), volumes[name] * level * preferences.getState()[channel], FADE_MS);
+    h.fade(h.volume(), volumes[name] * mix * level * preferences.getState()[channel], FADE_MS);
   };
   /** Kecilkan lapisan ini sementara (mis. saat tokoh bicara). 1 = normal. */
   const duck = (k: number) => {
@@ -62,7 +64,7 @@ function layer<N extends string>(volumes: Record<N, number>, channel: "music" | 
     const h = now && howls.get(now);
     if (!h || !now) return;
     h.off("fade");
-    h.fade(h.volume(), volumes[now] * k * preferences.getState()[channel], 260);
+    h.fade(h.volume(), volumes[now] * mix * k * preferences.getState()[channel], 260);
   };
   preferences.subscribe((s, prev) => { if (s[channel] !== prev[channel]) duck(level); });
   return { set, duck };
@@ -191,6 +193,7 @@ function loadReactions() {
 }
 
 export async function murmur(out:AudioNode){
+ if(PRESENTATION)return;
  const ctx=ready();
  if(!ctx)return;
  const buffer=await loadReactions().catch(()=>null);
@@ -206,6 +209,7 @@ let currentVoice: AudioBufferSourceNode | undefined;
 
 /** Putar satu rekaman pada kecepatan asli. Abaikan klip yang terlambat dimuat setelah dialog berganti. */
 export function speak(clip: Reaction) {
+  if (PRESENTATION) return;
   const ctx = Howler.ctx;
   if (!ctx || !useSound.getState().on || document.hidden) return;
   const [offset, duration] = REACTIONS[clip];

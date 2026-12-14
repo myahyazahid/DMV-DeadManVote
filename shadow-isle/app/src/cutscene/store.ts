@@ -1,3 +1,4 @@
+import { PITCH } from "../menu/mode";
 import type { Reaction } from "../audio/reactions";
 import { create } from "zustand";
 import { playerPos, useWorld } from "../world/store";
@@ -19,7 +20,7 @@ type Active = {
 /** Cutscene yang sedang diputar. Dunia 3D, HUD, dan kontrol pemain mengikuti state ini. */
 export const useCutscene = create<{ active: Active | null }>(() => ({
   // game selalu dibuka dengan layar judul
-  active: { id: "opening", shot: 0, vars: {}, released: true, skipping: false, resolve: () => undefined },
+  active: PITCH ? null : { id: "opening", shot: 0, vars: {}, released: true, skipping: false, resolve: () => undefined },
 }));
 const OPENING_SEEN = "shadowisle.opening.v1";
 export const openingSeen = () => localStorage.getItem(OPENING_SEEN) !== null;
@@ -31,6 +32,7 @@ const update = (p: Partial<Active>) => {
 };
 
 function start(id: CutsceneId, vars: Vars, released: boolean): Promise<void> {
+  if (PITCH) return Promise.resolve();
   finish(); // cuma satu cutscene sekaligus
   return new Promise((resolve) => {
     // pemain kembali ke tempatnya berdiri setelah cutscene

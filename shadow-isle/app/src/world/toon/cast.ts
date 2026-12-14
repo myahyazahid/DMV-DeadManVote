@@ -16,7 +16,7 @@ const BLUE = { iris: "#4b8fc4", irisDark: "#1c3f66" };
 const HAZEL = { iris: "#a8743a", irisDark: "#4a2a12" };
 const VIOLET = { iris: "#8a5cd6", irisDark: "#3a1f70" };
 
-function kotak(hat = "#a8672f", band = "#d8402f") {
+function william(hat = "#a8672f", band = "#d8402f") {
   const r = human({ coat: "#1f9a8c", cuff: "#157468", pants: "#39405c", boot: "#7a4427", skin: LIGHT.skin });
   addHead(r, { ...LIGHT, ...GREEN, brow: "#6b3a1f" });
   hairCap(r.skull, "#6b3a1f");
@@ -360,15 +360,15 @@ function marina() {
 }
 
 export const CAST = {
-  kotak: () => kotak(),
+  william: () => william(),
   /** hadiah mengumpulkan semua surat suara hangus: topi emas */
-  juniper:()=>kotak("#22705c","#ffca57"),plum:()=>kotak("#713e76","#e8b753"),
+  juniper:()=>william("#22705c","#ffca57"),plum:()=>william("#713e76","#e8b753"),
   zama: () => {
-    const r = kotak("#ffcb24", "#271b21");
+    const r = william("#ffcb24", "#271b21");
     seal(r.hat!, [0,.18,.54], .155);
     return r;
   },
-  goldie: () => kotak("#f5c93f", "#b3263e"),
+  goldie: () => william("#f5c93f", "#b3263e"),
   ada, rusty, ruby, pebble, tibbs, petugas, mandor, maize, fatwell, jack,
   sol, digby, birch, marina,
   penny, annie, pete, moss, button, pip: () => button(true), nugget, barley, brine, coral, flint,

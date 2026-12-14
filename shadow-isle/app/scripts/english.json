@@ -68,10 +68,10 @@
       "Tibbs looks calm.",
       "Tibbs looks NERVOUS. Keep an eye on this one.",
       "Granny saves you the corner piece.",
-      "Granny breaks the loaf in two and slides the bigger half to Kotak.",
+      "Granny breaks the loaf in two and slides the bigger half to William.",
       "Dig where it is hot.",
-      "Ballot rests his chin on Kotak's boot. Granny sets a bowl of water beside him.",
-      "Ballot ran the length of the pier. For a moment Kotak thought he might keep going."
+      "Ballot rests his chin on William's boot. Granny sets a bowl of water beside him.",
+      "Ballot ran the length of the pier. For a moment William thought he might keep going."
     ]
   },
   "ada": {
@@ -82,7 +82,7 @@
       "Now for election day. My Shadow Ink lets a machine add up votes that it cannot read.",
       "But ink is worthless if one man holds the key. So I broke the key into five pieces.",
       "Granny, Rusty, Ruby, Pebble, and one of Fatwell's own. Nobody can open the count alone. Not even me.",
-      "Democracy does not promise a good choice, Kotak. Only that the choice is really yours.",
+      "Democracy does not promise a good choice, William. Only that the choice is really yours.",
       "Shadow Ink: you can count it, but you cannot read it.",
       "Bring me evidence and beat the Sheriff first. Then we hunt the Insider, right here in my lab.",
       "The ink is dry. All we need now is a town brave enough to use it.",
@@ -103,7 +103,7 @@
       "Back already? Good. Hold this.",
       "Another question? That makes two of us.",
       "Hold on to that hat! The wind's picking up.",
-      "We counted every vote, Kotak. I still don't know yours. Good."
+      "We counted every vote, William. I still don't know yours. Good."
     ]
   },
   "rusty": {
@@ -533,7 +533,7 @@
       "Shift's over. Let my hands rest till morning."
     ]
   },
-  "kotak": {
+  "william": {
     "voice": "am_liam",
     "pace": 1.04,
     "pitch": 1.08,

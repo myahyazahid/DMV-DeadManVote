@@ -55,10 +55,10 @@ export function personal(id: string, phase: Phase): Talk["choices"] {
       meal: true,
       lines: [
         "Take the end piece. The crust is the best bit.",
-        "*Granny breaks the loaf in two and slides the bigger half to Kotak.",
+        "*Granny breaks the loaf in two and slides the bigger half to William.",
         "I used to bake one loaf on Sundays. Then the neighbours got wind of it. Now it's four.",
         ...(localStorage.getItem("dmv.ballot.friend")
-          ? ["*Ballot rests his chin on Kotak's boot. Granny sets a bowl of water beside him."]
+          ? ["*Ballot rests his chin on William's boot. Granny sets a bowl of water beside him."]
           : []),
         "You'll always have a place at this table.",
       ],

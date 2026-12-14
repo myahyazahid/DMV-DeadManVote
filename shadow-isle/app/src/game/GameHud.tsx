@@ -5,7 +5,7 @@ import { useEffect,useRef,useState } from "react";
 import { DIG_TIMEOUT } from "./dig";
 import { EXPLORER } from "../config";
 import { useWorld } from "../world/store";
-import {bindCase,book} from "../world/casebook";
+import {bindCase,book,nextTownClue} from "../world/casebook";
 import { isPlaying } from "../cutscene/store";
 import { JudgePanel } from "./JudgePanel";
 import { GamePanels } from "./Panels";
@@ -28,12 +28,28 @@ function DigStatus({ step, label, since }: { step: number; label: string; since:
   </>;
 }
 
+function LensHint() {
+  const location = useWorld(s => s.location);
+  const nearby = useWorld(s => s.nearby?.id);
+  const clue = book(s => nextTownClue(s.notes.leads));
+  const tail = book(s => s.tail);
+  const canFollow = useGame(s => s.cs?.phase === Phase.Nights && s.cs.nightsDone > 0);
+  let hint = "No active trail here · N for notes";
+  if (location === "dusty") hint = clue ? "Optional · " + clue.hint : "Town clues logged · N for notes";
+  if (location === "valley" && canFollow) {
+    hint = tail !== null ? "Stay within 11 m of the suspect" :
+      nearby?.startsWith("npc-") ? "T · Follow this suspect" : "Optional · Approach a suspect to follow them";
+  }
+  return <div className="lens-hint chrome" role="status">
+    <small>Detective lens · V to close</small>{hint}
+  </div>;
+}
+
 /** HUD kasus di atas dunia 3D: tujuan, bukti, tombol Mulai Kasus, status transaksi, panel bab. */
 export function GameHud({ onStart, canStart, note }: { onStart: () => void; canStart: boolean; note?: string }) {
   const { api, cs, evidence, busy, lastTx, known, setPanel, file, reveal, error, retry, dismissError } = useGame();
 
   const lens=book(s=>s.lens);
-  const nearby=useWorld(s=>s.nearby?.id);
   useEffect(()=>{bindCase(["dmv.notes",api?.kind,api?.address,cs?.caseNumber??0].join("."))},[api,cs?.caseNumber]);
   useEffect(()=>{
     const key=(e:KeyboardEvent)=>{
@@ -76,7 +92,7 @@ export function GameHud({ onStart, canStart, note }: { onStart: () => void; canS
   return (
     <>
       <Tools />
-      {lens && <div className="lens-hint chrome">{nearby?.startsWith("npc-") && cs?.phase===Phase.Nights && cs.nightsDone>0 ? "T - Follow this suspect" : "Lens active"}</div>}
+      {lens && <LensHint />}
       <Tracker>
         <div className="objective">{objective(cs, evidence)}</div>
         {cs && phase !== Phase.None && (
@@ -115,7 +131,7 @@ export function GameHud({ onStart, canStart, note }: { onStart: () => void; canS
           <div>
             {busy}
             {progress ? <DigStatus {...progress} /> :
-              <small>{api?.kind==="demo"?"Local rehearsal · No transaction": "Kotak is waiting for the sealed reply."}</small>}
+              <small>{api?.kind==="demo"?"Local rehearsal · No transaction": "William is waiting for the sealed reply."}</small>}
           </div>
         </div>
       )}

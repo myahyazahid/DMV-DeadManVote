@@ -37,7 +37,7 @@ const farewells: Record<string, string> = {
   annie: "No more false bottoms. I can get back to horseshoes.",
   brine: "I put the count in the ship's log. This page stays put.",
   foreman: "The crew wants you in the photograph. Bring the hat.",
-  lab: "We counted every vote, Kotak. I still don't know yours. Good.",
+  lab: "We counted every vote, William. I still don't know yours. Good.",
 };
 
 // Hanya frekuensi kunjungan. Jangan simpan isi jawaban atau pilihan pemilih.

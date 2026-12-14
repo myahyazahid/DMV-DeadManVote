@@ -3,13 +3,13 @@
 import { zeroHash, type Hex } from "viem";
 import { Phase, type CaseFile, type CaseState, type GameApi, type TxInfo } from "./types";
 
-const r = (n: number) => Math.floor(Math.random() * n);
+const randomInt = (n: number) => Math.floor(Math.random() * n);
 const wait = (ms: number) => new Promise((res) => setTimeout(res, ms));
-const fakeHash = (): Hex => `0x${Array.from({ length: 64 }, () => r(16).toString(16)).join("")}` as Hex;
+const fakeHash = (): Hex => `0x${Array.from({ length: 64 }, () => randomInt(16).toString(16)).join("")}` as Hex;
 
 const zeros = (): Hex[] => [zeroHash, zeroHash, zeroHash];
 
-export function createDemoApi(delayMs = 600, storage?:Storage): GameApi {
+export function createDemoApi(delayMs = 600, storage?:Storage, r = randomInt): GameApi {
   let caseNumber = 0;
   let s = blank();
   const slot="dmv.demo.v1";

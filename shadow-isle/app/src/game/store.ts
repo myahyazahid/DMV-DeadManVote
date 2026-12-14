@@ -1,3 +1,5 @@
+import { AUTO_PITCH, PITCH } from "../menu/mode";
+import { beginShot, endShot, type Shot } from "./presentation";
 import { create } from "zustand";
 import { followup } from "../world/casebook";
 import { personal } from "../world/stories";
@@ -84,13 +86,13 @@ export const useGame = create<GameState>((set, get) => {
   const saveKnown = (k: Known) => {
     const { api, cs } = get();
     set({ known: k });
-    if (api && cs?.caseNumber)
+    if (!AUTO_PITCH && api && cs?.caseNumber)
       (api.kind==="demo"?sessionStorage:localStorage).setItem(keyFor(api, cs.caseNumber), JSON.stringify(k));
   };
   const patch = (p: Partial<Known>) => saveKnown({ ...get().known, ...p });
 
   /** Jalankan aksi: busy label, tangkap error, lalu baca ulang status dari chain. */
-  async function act(label: string, fn: (api: GameApi) => Promise<void>, isDig = false) {
+  async function act(shot: Shot, label: string, fn: (api: GameApi) => Promise<void>, isDig = false) {
     const { api, busy } = get();
     if (!api || busy) return;
     const pending = api.pendingDig?.();
@@ -99,6 +101,8 @@ export const useGame = create<GameState>((set, get) => {
       return;
     }
     const chainDig = isDig && api.kind === "chain";
+    const previousTx = get().lastTx;
+    beginShot(shot);
     set({ busy: label, error: null, retry: null });
     try {
       await fn(api);
@@ -106,7 +110,7 @@ export const useGame = create<GameState>((set, get) => {
     } catch (e) {
       const msg = (e as { shortMessage?: string; message?: string }).shortMessage ?? (e as Error).message ?? String(e);
       if (get().api !== api) return;
-      set({ error: msg.split("\n")[0].slice(0, 160), retry: chainDig && !api.pendingDig?.() ? null : () => void act(label, fn, isDig) });
+      set({ error: msg.split("\n")[0].slice(0, 160), retry: chainDig && !api.pendingDig?.() ? null : () => void act(shot, label, fn, isDig) });
       console.error(e);
       if (chainDig) return;
       // tx bisa saja sudah masuk walau dekripsinya gagal, jadi status tetap dibaca ulang
@@ -118,6 +122,8 @@ export const useGame = create<GameState>((set, get) => {
         set({ error: "Your vote is saved. Record the count to finish the election.", retry: null });
       }
     } finally {
+      const { lastTx, error } = get();
+      endShot(!error && api.kind === "chain" && lastTx !== previousTx ? lastTx?.hash : undefined);
       set({ busy: null, digProgress: null });
     }
   }
@@ -157,7 +163,7 @@ export const useGame = create<GameState>((set, get) => {
       const prev = get().cs;
       if (prev?.caseNumber !== cs.caseNumber) {
         // kasus berganti (atau baru dimuat): ambil catatan pribadi dari localStorage
-        const raw = (api.kind === "chain" ? localStorage:sessionStorage).getItem(keyFor(api, cs.caseNumber));
+        const raw = AUTO_PITCH ? null : (api.kind === "chain" ? localStorage:sessionStorage).getItem(keyFor(api, cs.caseNumber));
         const known = raw ? (JSON.parse(raw) as Known) : emptyKnown();
         const collected = Object.values(known.cells).filter(hint => hint === 3).length;
         set({ known, file: null, checks: null, evidence: cs.phase === Phase.Digging &&
@@ -177,11 +183,11 @@ export const useGame = create<GameState>((set, get) => {
     },
 
     startCase: () =>
-      act("Opening a new case", async (api) => {
+      act("start", "Opening a new case", async (api) => {
         const work = api.startCase((s) => set({ busy: `Opening the case: ${s}` }));
         // prolog hanya di kasus pertama, sekaligus menutup waktu tunggu faucet + transaksi
-        const t = localStorage.getItem(INTRO_SEEN) ? await work : await playDuring("prologue", work);
-        localStorage.setItem(INTRO_SEEN, "1");
+        const t = PITCH || localStorage.getItem(INTRO_SEEN) ? await work : await playDuring("prologue", work);
+        if (!PITCH) localStorage.setItem(INTRO_SEEN, "1");
         set({ lastTx: t, evidence: 0 });
         useWorld.setState({ dugCells: {} });
         await get().refresh();
@@ -194,7 +200,7 @@ export const useGame = create<GameState>((set, get) => {
       const pending = get().api?.pendingDig?.();
       if (pending && (pending.x !== x || pending.y !== y)) return offerResume(pending);
       if (get().known.cells[`${x},${y}`] !== undefined && !pending) return;
-      await act(`Digging square (${x},${y})`, async (api) => {
+      await act("dig", `Digging square (${x},${y})`, async (api) => {
         const key = `${x},${y}`;
         useWorld.setState((s) => ({ digging: key, dugCells: { ...s.dugCells, [key]: true } }));
         const since = Date.now();
@@ -225,7 +231,7 @@ export const useGame = create<GameState>((set, get) => {
     duel: (move) => {
       // dicatat di luar aksinya, karena ronde di chain sudah maju saat dicoba ulang
       const round = (get().cs?.duelRound ?? 0) + 1;
-      return act("Duel: 3, 2, 1, draw!", async (api) => {
+      return act("duel", "Duel: 3, 2, 1, draw!", async (api) => {
         const r = await playDuring(round === 1 ? "standoff" : "draw", api.duel(move, round), (r) => ({
           reaction: (["thinking", "touche", "tooBad"] as const)[r.result],
           result: [
@@ -245,14 +251,14 @@ export const useGame = create<GameState>((set, get) => {
     },
 
     nightDeposit: () =>
-      act("Night falls and the four suspects pay in", async (api) => {
+      act("night", "Night falls and the four suspects pay in", async (api) => {
         const r = await api.nightDeposit();
         set({ lastTx: r.tx, panel: null });
         toast("Night complete · Press E beside one suspect to question them.");
       }),
 
     interrogate: (npc) =>
-      act(`Questioning ${NPC_NAMES[npc]}`, async (api) => {
+      act("question", `Questioning ${NPC_NAMES[npc]}`, async (api) => {
         const night = get().cs?.nightsDone ?? 0;
         const r = await api.interrogate(npc, night);
         set({ lastTx: r.tx });
@@ -270,7 +276,7 @@ export const useGame = create<GameState>((set, get) => {
       }),
 
     announceFund: () =>
-      act("Announcing the state of the fund", async (api) => {
+      act("fund", "Announcing the state of the fund", async (api) => {
         const r = await api.announceFund();
         set({ lastTx: r.tx });
         patch({ fundOk: r.ok });
@@ -280,7 +286,7 @@ export const useGame = create<GameState>((set, get) => {
     accuse: async (npc) => {
       const cs = get().cs;
       if (cs?.phase !== Phase.Nights || cs.nightsDone < 3 || cs.interrogations < 3) return;
-      return act(`Accusing ${NPC_NAMES[npc]}`, async (api) => {
+      return act("accuse", `Accusing ${NPC_NAMES[npc]}`, async (api) => {
         const r = await api.accuse(npc);
         set({ lastTx: r.tx, evidence: r.evidence, panel: null });
         patch({ accused: { npc, correct: r.correct } });
@@ -296,7 +302,7 @@ export const useGame = create<GameState>((set, get) => {
     },
 
     acceptBribe: () =>
-      act("Taking the 50 GOLD", async (api) => {
+      act("bribe", "Taking the 50 GOLD", async (api) => {
         const r = await api.acceptBribe();
         set({ lastTx: r.tx, panel: null });
         patch({ gold: r.gold.toString(), goldHandle: r.goldHandle });
@@ -311,7 +317,7 @@ export const useGame = create<GameState>((set, get) => {
 
     vote: async (maize) => {
       if (get().cs?.phase !== Phase.Finale) return;
-      return act("The Five Keepers open the result", async (api) => {
+      return act("vote", "The Five Keepers open the result", async (api) => {
         if (get().cs?.phase !== Phase.Finale) return;
         const score = (r: { maize: number; fatwell: number }) => ({ maize: String(r.maize), fatwell: String(r.fatwell) });
         const r = await playDuring("fiveKeepers", api.vote(maize), score);
@@ -325,19 +331,19 @@ export const useGame = create<GameState>((set, get) => {
     },
 
     finishElection: () =>
-      act("Opening the election result", async (api) => {
+      act("count", "Opening the election result", async (api) => {
         const r = await api.recordElection();
         set({ lastTx: r.tx });
       }),
 
     reveal: () =>
-      act("Opening the Case File", async (api) => {
+      act("reveal", "Opening the Case File", async (api) => {
         const r = await api.reveal();
         set({ file: r.file, checks: null, panel: "file", ...(r.tx.seconds ? { lastTx: r.tx } : {}) });
       }),
 
     verify: () =>
-      act("Checking the decryption proof with the KMSVerifier contract", async (api) => {
+      act("verify", "Checking the decryption proof with the KMSVerifier contract", async (api) => {
         const proof = await api.verifyProof();
         await get().refresh();
         const { cs, known, file } = get();

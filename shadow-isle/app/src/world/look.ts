@@ -1,5 +1,6 @@
 // Orbit bebas: klik gambar 3D untuk "memegang" kursor, lalu gerakan mouse memutar kamera.
 // Kursor dilepas otomatis saat ada panel, peta, atau cutscene, dan dipegang lagi setelahnya.
+import { usePitch } from "../pitch/timeline";
 import { useEffect } from "react";
 import { create } from "zustand";
 import { useCutscene } from "../cutscene/store";
@@ -19,7 +20,7 @@ export const useLook = create(() => ({ locked: false, focused: false }));
 const needCursor = () => {
   const w = useWorld.getState();
   const g = useGame.getState();
-  return w.talk?.id==="notices" || !!w.talk?.choices || !!w.trip || w.mapOpen || !!g.panel || g.judgeOpen || !!g.error || !!useCutscene.getState().active || !!document.querySelector("dialog[open]");
+  return usePitch.getState().film || w.talk?.id==="notices" || !!w.talk?.choices || !!w.trip || w.mapOpen || !!g.panel || g.judgeOpen || !!g.error || !!useCutscene.getState().active || !!document.querySelector("dialog[open]");
 };
 const canvas = () => document.querySelector<HTMLCanvasElement>(".world canvas");
 async function grab() {

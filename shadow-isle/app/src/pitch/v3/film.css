@@ -1,0 +1,35 @@
+.cut3 .pitch-copy strong{font-size:clamp(20px,5.3vh,78px)}
+.cut3 .pitch-copy.hero strong{font-size:8.2vw}
+.cut3 [data-id=question] .hero strong{font-size:5vw;max-width:75vw;text-wrap:balance}
+.cut3 [data-id=question] .hero{background:#0d0b12d9}
+.cut3 [data-id=title] .hero{background:#14080380}
+.cut3-paper,.cut3-map,.cut3-board section{background:linear-gradient(110deg,#efce91,#fff2ca,#e8c38a);color:#422015;box-shadow:0 12px 26px #11030066}
+.cut3-paper{position:absolute;right:5%;top:23%;width:29%;padding:3vh;transform:rotate(3deg);display:grid;gap:2vh;animation:pitch-line .6s both}
+.cut3-paper b,.cut3-board b,.cut3-records b{font:800 1.9vh system-ui;letter-spacing:.13em}
+.cut3-paper strong{font:700 5vh Georgia,serif;border-block:1px solid #69331766;padding:.3em 0}
+.cut3-paper em{font:800 2.7vh monospace;color:#a02818}
+.cut3-paper small{font:600 2.1vh monospace}
+.cut3-map{position:absolute;inset:17% 24% 28%;padding:2vh;text-align:center;transform:rotate(-2deg);animation:pitch-line .5s both}
+.cut3-map strong{font:italic 700 5vh Georgia,serif}
+.cut3-map svg{width:100%;height:80%;font:bold 22px Georgia,serif;fill:#532413}
+.cut3-map svg path{animation:trace3 1.5s both}
+@keyframes trace3{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.cut3-board,.cut3-records{position:absolute;inset:8% 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;background:radial-gradient(ellipse,#60301c,#1a0d0b);color:#ffedc4}
+.cut3-board{padding-bottom:14vh;background:radial-gradient(ellipse,#60301ce6,#1a0d0bf5)}
+.cut3-board>div{display:flex;gap:3vw;position:relative}
+.cut3-board>div:before{content:"";height:4px;position:absolute;inset:35% 0;background:#e7482b;transform:rotate(-3deg)}
+.cut3-board section{display:grid;text-align:center;padding:1.6vh;position:relative;font:700 3.3vh Georgia,serif;animation:pitch-line .45s both}
+.cut3-board section:before{content:"";position:absolute;top:-.6vh;left:47%;width:2vh;height:2vh;background:#ac180c;border-radius:50%;box-shadow:1px 2px 3px #0007}
+.cut3-board .portrait,.cut3-board img{width:17vh!important;height:17vh!important}
+.cut3-board strong,.cut3-records strong{font:700 5vh Georgia,serif}
+.cut3-labels,.cut3-score,.cut3-math{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:3vw;text-shadow:0 2px 6px #120a10;font:700 3.3vh monospace;color:#ffdf58;white-space:nowrap}
+.cut3-labels{top:62%;gap:0}
+.cut3-labels span{width:35.4vh;text-align:center}
+.cut3-score{top:36%;gap:40vh;font:700 4.6vh Georgia,serif}
+.cut3-math{top:18%;flex-direction:column;gap:38vh}
+.cut3 [data-id=open] .cut3-math{top:35%;gap:5vh}
+.cut3-math strong{font-size:4.4vh;color:white}
+.cut3-records a{font:600 2.8vh system-ui;display:flex;justify-content:space-between;width:84vh;color:#ffe8c7;border-bottom:1px solid #fff3;padding-bottom:.4em}
+.cut3-records code{color:#ffdb5a}
+.auto-slate .cut3-records{position:static;background:none}
+.cut3 .auto-frame[data-id=file] .handle{display:none}

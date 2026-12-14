@@ -71,7 +71,7 @@ export default function WorldPage() {
   return (
     <>
       <Suspense fallback={<section>Loading the island…</section>}>
-        <World onAction={handleInteract} hud={<GameHud onStart={start} canStart note={note} />} />
+        <World pitchStart={start} onAction={handleInteract} hud={<GameHud onStart={start} canStart note={note} />} />
       </Suspense>
     </>
   );

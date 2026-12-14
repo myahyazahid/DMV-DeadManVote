@@ -161,7 +161,7 @@ document.getElementById('judge').innerHTML=J.map(([a,b])=>`<tr><td>${a}</td><td>
 const TS=[['Kontrak','fhevm-hardhat-template + @fhevm/solidity','Direkomendasikan Zama, langsung siap Sepolia'],
  ['Token emas','ERC-7984 (OpenZeppelin Confidential)','Standar token rahasia resmi; emas di tas = saldo terenkripsi'],
  ['Test','Hardhat + @fhevm/hardhat-plugin (mock)','Test cepat tanpa Sepolia'],
- ['Frontend','Vite + React + React Three Fiber','Lanjutan preview Kotak yang sudah three.js'],
+ ['Frontend','Vite + React + React Three Fiber','Lanjutan preview William yang sudah three.js'],
  ['FHE klien','@zama-fhe/relayer-sdk','Enkripsi input dan userDecrypt petunjuk/tas'],
  ['Wallet','viem + session key','Connect sekali, aksi game tanpa popup'],
  ['Realtime','PartyKit (atau Colyseus)','Cuma posisi dan animasi, tidak pegang rahasia'],
@@ -178,7 +178,7 @@ const draw=()=>{const W=s.clientWidth,H=s.clientHeight,narrow=W<600;
  let g='';
  if(!narrow){const bw=Math.min(380,W*.42),top={x:(W-bw)/2,y:6,w:bw,h:130};
   const l={x:0,y:H-140,w:Math.min(330,W*.38),h:134},r={w:Math.min(380,W*.44),h:134};r.x=W-r.w;r.y=H-140;
-  g=box(top.x,top.y,top.w,top.h,'#f6ead0','Browser pemain',['three.js / R3F: dunia 3D, Kotak','relayer-sdk: enkripsi & dekripsi','viem + session key'])+
+  g=box(top.x,top.y,top.w,top.h,'#f6ead0','Browser pemain',['three.js / R3F: dunia 3D, William','relayer-sdk: enkripsi & dekripsi','viem + session key'])+
    box(l.x,l.y,l.w,l.h,'#e8d2a6','Server presence',['PartyKit: posisi, animasi','tidak pegang rahasia'])+
    box(r.x,r.y,r.w,r.h,'#d8b77a','Sepolia + Zama FHEVM',['ShadowIsleGame.sol','GoldToken.sol (ERC-7984)','Relayer + KMS Zama'])+
    arrow(top.x+40,top.y+top.h,l.x+l.w/2,l.y-6,'posisi (cepat)',(top.x+40+l.x+l.w/2)/2-75,(top.y+top.h+l.y)/2)+

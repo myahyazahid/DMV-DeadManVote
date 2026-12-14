@@ -1,3 +1,4 @@
+import { PRESENTATION } from "../menu/mode";
 import { voiceFile } from "./voiceFile";
 import { Howl } from "howler";
 import { useLayoutEffect } from "react";
@@ -7,10 +8,10 @@ import { duckMusic, speak, useSound } from "./sound";
 import type { Reaction } from "./reactions";
 
 const KEY = "shadowisle.narration.v1";
-export const useNarration = create(() => ({ on: localStorage.getItem(KEY) !== "off" }));
+export const useNarration = create(() => ({ on: !PRESENTATION && localStorage.getItem(KEY) !== "off" }));
 export function toggleNarration() {
   const on = !useNarration.getState().on;
-  localStorage.setItem(KEY, on ? "on" : "off");
+  if (!PRESENTATION) localStorage.setItem(KEY, on ? "on" : "off");
   useNarration.setState({ on });
 }
 
@@ -107,11 +108,11 @@ export function useDialogue(text?: string, speaker?: string, reaction?: Reaction
     if (speaker && read) {
       if (!question) return narrate(text, speaker, reaction);
       let stopReply: (() => void) | undefined;
-      const stopQuestion = narrate(question, "kotak", undefined, () => {
+      const stopQuestion = narrate(question, "william", undefined, () => {
         stopReply = narrate(text, speaker, reaction);
       });
       return () => { stopQuestion?.(); stopReply?.(); };
     }
-    if (reaction) return speak(reaction);
+    if (reaction && !PRESENTATION) return speak(reaction);
   }, [text, speaker, reaction, question, sound, read]);
 }

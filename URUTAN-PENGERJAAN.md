@@ -97,10 +97,10 @@ Urutan fungsi mengikuti urutan main, supaya bisa di-test berantai:
 
 ## THP05 — Kerangka dunia 3D
 **Butuh:** — (boleh dikerjakan kapan saja, misalnya sambil menunggu deploy)
-**Selesai kalau:** Kotak bisa jalan, lari, dan interaksi di 3 lokasi, dan bisa pindah lokasi.
+**Selesai kalau:** William bisa jalan, lari, dan interaksi di 3 lokasi, dan bisa pindah lokasi.
 
 1. R3F + drei, kamera orbit third-person.
-2. Kotak (gaya kartun bulat, opsi A di `shadow-isle-karakter-v2.html`), kontrol WASD/lari/`E`.
+2. William (gaya kartun bulat, opsi A di `shadow-isle-karakter-v2.html`), kontrol WASD/lari/`E`.
 3. Dusty Hollow, Old Ruby Mine (grid 6×6), Willow Valley. Semua model dari kode.
 4. Pindah lokasi lewat papan arah/peta.
 

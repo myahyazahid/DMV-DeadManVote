@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { AUTO_PITCH, TOUR_PITCH, ISLAND_PITCH, PRODUCT_PITCH, CASE_PITCH, MYSTERY_PITCH, MACHINE_PITCH, STORY_PITCH } from "./menu/mode";
+import { lazy, Suspense, useEffect, useState } from "react";
 import CasePage from "./pages/CasePage";
 import PipaPage from "./pages/PipaPage";
 import WorldPage from "./pages/WorldPage";
@@ -11,7 +12,13 @@ const readPage = (): Page => {
   return p in PAGES ? (p as Page) : "world";
 };
 
+const Automatic = lazy(() => TOUR_PITCH ? import("./pitch/v9/Film") : ISLAND_PITCH ? import("./pitch/v8/Film") : PRODUCT_PITCH ? import("./pitch/v7/Film") : CASE_PITCH ? import("./pitch/v6/Film") : MYSTERY_PITCH ? import("./pitch/v5/Film") : MACHINE_PITCH ? import("./pitch/v4/Film") : STORY_PITCH ? import("./pitch/v3/Film") : import("./pitch/Automatic"));
 export default function App() {
+  if (AUTO_PITCH) return <main className="wide"><Suspense fallback="Loading Shadow Isle…"><Automatic /></Suspense></main>;
+  return <InteractiveApp />;
+}
+
+function InteractiveApp() {
   const [page, setPage] = useState<Page>(readPage);
   useEffect(() => {
     const onHash = () => setPage(readPage());

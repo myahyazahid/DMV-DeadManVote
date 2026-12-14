@@ -1,0 +1,137 @@
+1
+00:00:00,000 --> 00:00:06,950
+What’s the point of a detective game if anyone
+can read the answer on the blockchain?
+
+2
+00:00:07,000 --> 00:00:13,950
+The hiding spots. The criminal. Even your
+vote. Where’s the mystery?
+
+3
+00:00:14,000 --> 00:00:20,950
+This is Dead Men Vote, an on-chain detective
+game built with Zama.
+
+4
+00:00:21,000 --> 00:00:27,950
+I play Detective William. My first case? An
+election where even dead people voted.
+
+5
+00:00:28,000 --> 00:00:32,950
+Let’s replay a real case from Ethereum
+Sepolia.
+
+6
+00:00:33,000 --> 00:00:41,950
+The contract picks three hiding spots and an
+insider. All four secrets start encrypted.
+
+7
+00:00:42,000 --> 00:00:47,950
+I have twelve digs to find three boxes. I’ll
+start here.
+
+8
+00:00:48,000 --> 00:00:53,950
+Hot! That means I’m one square away, but I
+don’t know which way.
+
+9
+00:00:54,000 --> 00:01:00,950
+Each guess is public. The contract checks it
+against the encrypted locations.
+
+10
+00:01:01,000 --> 00:01:06,950
+Let’s try the middle. There! My fifth dig
+finds a box.
+
+11
+00:01:07,000 --> 00:01:11,950
+One more try before I head back.
+
+12
+00:01:12,000 --> 00:01:18,950
+Here’s that first dig again. I see a hint.
+What can everyone else see?
+
+13
+00:01:19,000 --> 00:01:24,950
+They see the square I tried, and a handle
+pointing to my encrypted hint.
+
+14
+00:01:25,000 --> 00:01:29,950
+Back in town, someone’s stealing from the
+campaign fund.
+
+15
+00:01:30,000 --> 00:01:40,950
+I get one interview each night. Only the
+player can read the replies. And the suspects
+can lie.
+
+16
+00:01:41,000 --> 00:01:46,950
+I accuse Pebble. We’ll check that choice when
+the case opens.
+
+17
+00:01:47,000 --> 00:01:52,950
+Every piece of evidence makes voters more
+likely to support Granny Maize.
+
+18
+00:01:53,000 --> 00:01:58,950
+So Fatwell offers me fifty gold for my vote.
+Let’s take it.
+
+19
+00:01:59,000 --> 00:02:03,950
+The deal is public. My token balance stays
+encrypted.
+
+20
+00:02:04,000 --> 00:02:08,950
+But can Fatwell check if I kept my promise?
+
+21
+00:02:09,000 --> 00:02:14,950
+Say I vote for Granny instead. Watch what
+happens.
+
+22
+00:02:15,000 --> 00:02:22,950
+My choice is encrypted in the browser. Even in
+this replay, you can’t read the original vote.
+
+23
+00:02:23,000 --> 00:02:28,950
+Twenty townspeople and one detective. Maize
+wins, fifteen to six.
+
+24
+00:02:29,000 --> 00:02:36,950
+Now we can open the case. Pebble was the
+insider. Here are the three hiding spots.
+
+25
+00:02:37,000 --> 00:02:43,950
+We can reconstruct every dig and check the
+signed decryption proof.
+
+26
+00:02:44,000 --> 00:02:49,950
+All twenty-two transactions are here to
+inspect. My own ballot stays sealed.
+
+27
+00:02:50,000 --> 00:02:55,950
+That’s Dead Men Vote. A mystery you actually
+have to solve.
+
+28
+00:02:56,000 --> 00:02:59,950
+Play it on Shadow Isle.

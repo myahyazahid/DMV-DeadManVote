@@ -276,7 +276,7 @@ export function Player({ def, onInteract }: { def: LocationDef; onInteract: (i: 
       look.yaw += dt * 0.09;
       look.pitch += (0.13 - look.pitch) * (1 - Math.exp(-dt * 1.5));
     }
-    // Cari jalur di bawah atau di samping tajuk sebelum mendekat ke Kotak.
+    // Cari jalur di bawah atau di samping tajuk sebelum mendekat ke William.
     const frame = framing.current;
     frame.focus += (Number(focus) - frame.focus) * damp(12, dt);
     frame.speed += (Math.min(1, m.pace / 8.5) - frame.speed) * damp(5, dt);
@@ -393,5 +393,5 @@ export function Player({ def, onInteract }: { def: LocationDef; onInteract: (i: 
     setNearby(act || dig || w.talk || w.scenic ? null : best);
   });
 
-  return <PlayerCharacter who={hat==="zama"||hat==="juniper"||hat==="plum"?hat:golden ? "goldie" : "kotak"} ref={body} speedRef={speed} movement={motion} />;
+  return <PlayerCharacter who={hat==="zama"||hat==="juniper"||hat==="plum"?hat:golden ? "goldie" : "william"} ref={body} speedRef={speed} movement={motion} />;
 }

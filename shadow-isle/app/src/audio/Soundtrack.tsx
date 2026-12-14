@@ -1,4 +1,5 @@
 // Pengarah suara: menentukan musik, suasana, dan efek dari keadaan game. Tidak menggambar apa pun.
+import { usePitch } from "../pitch/timeline";
 import { backdrop } from "../menu/mode";
 import { useEffect } from "react";
 import { shotsOf, useCutscene } from "../cutscene/store";
@@ -19,6 +20,7 @@ const PLACE: Record<LocationId, { music: Music | null; amb: Ambience }> = {
 };
 
 export function Soundtrack() {
+  const film = usePitch(s=>s.film ? s.clip : null);
   const location = useWorld((s) => s.trip?.to ?? s.location);
   const id = useCutscene((s) => s.active?.id);
   const shot = useCutscene((s) => s.active?.shot ?? 0);
@@ -63,6 +65,12 @@ export function Soundtrack() {
   }, [location, id, search, night, election, granny]);
   // musik + suasana: cutscene > panel tegang > lokasi
   useEffect(() => {
+    if (film) {
+      setMusic(film==="sunset" || film==="arrival" ? "music-theme" :
+        film==="offer" || film==="standoff" ? "music-duel" : null);
+      setAmbience(film==="earth" ? "amb-cave" : film==="leak" || film==="offer" ? "amb-crickets" : "amb-wind");
+      return;
+    }
     const theme: Music | null = tense
       ? "music-duel"
       : granny || search || night || location === "valley"
@@ -84,7 +92,7 @@ export function Soundtrack() {
         };
     setMusic(s.music, s.rate);
     setAmbience(id === "opening" && shot === 0 && view !== "pier" ? view === "town" ? "amb-wind" : null : s.amb);
-  }, [id, shot, tense, location, night, granny, search, election, view]);
+  }, [film, id, shot, tense, location, night, granny, search, election, view]);
 
   // efek milik satu shot
   useEffect(() => {

@@ -8,7 +8,7 @@ Dirancang supaya memenuhi semua syarat wajib Zama Season 5 (lihat `ATURAN-ZAMA.m
 
 ```
 ┌─────────────────────────── Browser pemain ───────────────────────────┐
-│  three.js (React Three Fiber)  ← dunia 3D kartun, Kotak koboi        │
+│  three.js (React Three Fiber)  ← dunia 3D kartun, William koboi        │
 │  React HUD + Mata Juri + cutscene ← petunjuk, duel, voting, ciphertext │
 │  @zama-fhe/relayer-sdk         ← enkripsi input & dekripsi milik sendiri │
 │  viem + session key (burner)   ← kirim tx tanpa popup wallet         │
@@ -101,7 +101,7 @@ shadow-isle/
 │  ├─ test/          test mock FHEVM per fungsi
 │  └─ deploy/
 ├─ app/              Vite + React + R3F
-│  ├─ src/world/     3 lokasi, Kotak, kamera (toon/ = model kartun)
+│  ├─ src/world/     3 lokasi, William, kamera (toon/ = model kartun)
 │  ├─ src/cutscene/  CutscenePlayer + file JSON cutscene
 │  ├─ src/fhe/       wrapper relayer-sdk, session key
 │  └─ src/ui/        HUD, duel, interogasi, voting, Mata Juri, Berkas Kasus

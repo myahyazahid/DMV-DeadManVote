@@ -1,0 +1,202 @@
+1
+00:00:00,000 --> 00:00:02,500
+On Shadow Isle, everybody votes.
+
+2
+00:00:02,500 --> 00:00:06,000
+For twenty-eight years,
+the same man has won.
+
+3
+00:00:06,000 --> 00:00:10,000
+Governor Fatwell calls that loyalty.
+
+4
+00:00:10,000 --> 00:00:14,000
+But last night, someone
+switched the ballot boxes.
+
+5
+00:00:14,000 --> 00:00:18,000
+By dawn, the real ballots were ashes.
+
+6
+00:00:18,000 --> 00:00:22,000
+Even Eli Cole voted.
+We buried Eli years ago.
+
+7
+00:00:22,000 --> 00:00:25,000
+Who can we trust?
+
+8
+00:00:25,000 --> 00:00:31,000
+The town has an idea. Put the
+election on a public blockchain.
+
+9
+00:00:31,000 --> 00:00:33,800
+Now anyone can check the record.
+
+10
+00:00:33,800 --> 00:00:38,000
+But what if we write
+every vote in plain sight?
+
+11
+00:00:38,000 --> 00:00:40,800
+Fatwell could check who obeyed him.
+
+12
+00:00:40,800 --> 00:00:45,000
+In a detective game, anyone
+could look up the answers.
+
+13
+00:00:45,000 --> 00:00:48,000
+Can we verify the count
+and protect voters?
+
+14
+00:00:48,000 --> 00:00:53,300
+Here’s how Zama helps. Take
+three votes. One means Maize.
+
+15
+00:00:53,300 --> 00:00:55,000
+Zero means Fatwell.
+
+16
+00:00:55,000 --> 00:00:59,000
+Each voter encrypts their
+choice before sending it.
+
+17
+00:00:59,000 --> 00:01:05,000
+With fully homomorphic encryption, the contract
+adds those numbers while they stay encrypted.
+
+18
+00:01:05,000 --> 00:01:10,000
+Open just the total. Two
+for Maize. One for Fatwell.
+
+19
+00:01:10,000 --> 00:01:14,300
+Now I’m William, the detective.
+The sheriff has one burnt ballot.
+
+20
+00:01:14,300 --> 00:01:16,000
+Three boxes are missing.
+
+21
+00:01:16,000 --> 00:01:19,000
+That stamp! Old Ruby Mine.
+
+22
+00:01:19,000 --> 00:01:21,300
+In this simulation, I’ll dig here.
+
+23
+00:01:21,300 --> 00:01:27,000
+On Sepolia, the contract draws hidden locations
+using Zama’s encrypted randomness.
+
+24
+00:01:27,000 --> 00:01:32,500
+It checks my guess against the
+hidden spots. My clue says hot.
+
+25
+00:01:32,500 --> 00:01:35,000
+One square away. I dig again.
+
+26
+00:01:35,000 --> 00:01:40,000
+A ledger! Someone’s stealing from
+the campaign fund. Four suspects.
+
+27
+00:01:40,000 --> 00:01:45,000
+Rusty demands a duel. His
+moves were sealed at the start.
+
+28
+00:01:45,000 --> 00:01:49,000
+I choose Dodge. The contract
+compares our encrypted moves.
+
+29
+00:01:49,000 --> 00:01:55,000
+Three interviews later, Pebble looks
+nervous. I name him. He’s the insider.
+
+30
+00:01:55,000 --> 00:02:01,000
+Word gets back to Fatwell.
+He sends his man to the saloon.
+
+31
+00:02:01,000 --> 00:02:06,000
+The offer? Fifty GOLD for my vote.
+
+32
+00:02:06,000 --> 00:02:10,000
+I’ll take the gold.
+
+33
+00:02:10,000 --> 00:02:15,300
+The payment is public. My ERC-7984
+balance stays encrypted.
+
+34
+00:02:15,300 --> 00:02:17,000
+Did he buy my vote?
+
+35
+00:02:17,000 --> 00:02:22,000
+Twenty townspeople
+and I head to the polls.
+
+36
+00:02:22,000 --> 00:02:27,000
+I vote for Granny Maize.
+
+37
+00:02:27,000 --> 00:02:32,000
+Fatwell checks the ledger. This
+time, my choice is encrypted.
+
+38
+00:02:32,000 --> 00:02:36,500
+Remember our three ballots? Same
+calculation. Twenty-one votes.
+
+39
+00:02:36,500 --> 00:02:38,000
+Only the totals open.
+
+40
+00:02:38,000 --> 00:02:42,000
+Sixteen to five. Fatwell finally loses.
+
+41
+00:02:42,000 --> 00:02:46,000
+We can replay the clues
+and check the evidence.
+
+42
+00:02:46,000 --> 00:02:50,000
+Here’s a separate case
+you can verify on Sepolia.
+
+43
+00:02:50,000 --> 00:02:56,000
+After twenty-eight years, Shadow
+Isle wakes up to a new governor.
+
+44
+00:02:56,000 --> 00:03:00,000
+Dead Men Vote. Count every
+vote. Read none of them.
