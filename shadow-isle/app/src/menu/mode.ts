@@ -8,7 +8,9 @@ export const CASE_PITCH = new URLSearchParams(location.search).get("pitch") === 
 export const PRODUCT_PITCH = new URLSearchParams(location.search).get("pitch") === "v7";
 export const ISLAND_PITCH = new URLSearchParams(location.search).get("pitch") === "v8";
 export const TOUR_PITCH = new URLSearchParams(location.search).get("pitch") === "v9";
-export const AUTO_PITCH = TOUR_PITCH || ISLAND_PITCH || PRODUCT_PITCH || CASE_PITCH || MYSTERY_PITCH || MACHINE_PITCH || STORY_PITCH || new URLSearchParams(location.search).get("pitch") === "v2";
+export const READER_PITCH = new URLSearchParams(location.search).get("pitch") === "v10";
+export const CLEAN_PITCH = READER_PITCH && new URLSearchParams(location.search).get("clean") === "1";
+export const AUTO_PITCH = READER_PITCH || TOUR_PITCH || ISLAND_PITCH || PRODUCT_PITCH || CASE_PITCH || MYSTERY_PITCH || MACHINE_PITCH || STORY_PITCH || new URLSearchParams(location.search).get("pitch") === "v2";
 export const PITCH = new URLSearchParams(location.search).has("pitch");
 export const PRESENTATION = PITCH || new URLSearchParams(location.search).has("presentation");
 export const deployed = isSet(CASE_ADDRESS);

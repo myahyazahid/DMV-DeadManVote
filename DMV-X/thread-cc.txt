@@ -1,0 +1,57 @@
+1/6
+A detective game on a public blockchain has a pretty obvious problem.
+
+Anyone can open a block explorer and solve the case.
+
+So I built Dead Men Vote, a 3D western detective game where the answers stay encrypted.
+
+Built with @zama FHE 💛
+
+#ZamaDeveloperProgram
+
+🧵👇
+
+2/6
+It's 1882. Ezra Pike just voted in the local election.
+
+He's been dead for 11 years.
+
+You play as Detective William, investigating election fraud on Shadow Isle. Somewhere on the island are three stolen ballot boxes and an insider who knows what happened.
+
+3/6
+How do you play hot and cold on a public blockchain?
+
+The contract uses FHE to check how close each dig is to a buried ballot box without decrypting its coordinates.
+
+36 tiles. 3 boxes. 12 attempts. Good luck.
+
+cc: @Pascal_paillier @binoua_cml
+
+4/6
+The insider is randomly selected onchain at the start of each case.
+
+You have three nights to investigate four suspects, gather clues and make an accusation.
+
+Even if you read the contract storage, you'll still have to do the detective work.
+
+5/6
+My favorite mechanic is bribery.
+
+The governor offers you 50 gold for your vote. You can accept it and vote against him anyway.
+
+Your balance stays encrypted. Your ballot stays private. Only the final tally becomes public.
+
+Good luck enforcing that deal.
+
+6/6
+Case closed? Check where the boxes were buried and who the insider was. Your vote stays private.
+
+🎮 Play on Sepolia (desktop)
+https://deadmanvote.whitescaleapps.com/
+
+💻 GitHub
+https://github.com/myahyazahid/DMV-DeadManVote
+
+Count every vote. Read none of them.
+
+cc: @randhindi @FahimSach @jeremyzacch

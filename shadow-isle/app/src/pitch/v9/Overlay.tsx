@@ -1,3 +1,4 @@
+import {CLEAN_PITCH} from "../../menu/mode";
 import {Overlay as Previous} from "../v8/Overlay";
 import {edit,frame} from "./story";
 const cuts=[3,6,12,15,25,28,32,46,50];
@@ -25,7 +26,7 @@ export function Overlay({s}:{s:number}){
       {id==="title"&&<div className="v7-title"><b>★　 SHADOW ISLE　 ★</b><h1>Dead Men Vote</h1><p>Powered by Zama FHE</p></div>}
       <div className="v8-dip" style={{opacity:dip}}/>
     </div>}
-    <div key={id} className="v7-caption">{caption}</div>
-    <div className="v7-time" style={{width:s/1.8+"%"}}/>
+    {!CLEAN_PITCH&&<div key={id} className="v7-caption">{caption}</div>}
+    {!CLEAN_PITCH&&<div className="v7-time" style={{width:s/1.8+"%"}}/>}
   </div>
 }

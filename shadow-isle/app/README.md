@@ -1,17 +1,36 @@
-# app/ (Vite + React + TS)
+# Dead Men Vote · Frontend
 
-- Halaman utama: game. klik dunia lalu gerakkan mouse untuk menoleh (Esc melepas kursor), WASD jalan dan geser, Shift lari, Spasi lompat, E atau klik interaksi, M peta, J Judge's Eye. Di cutscene: ketuk Spasi lanjut, tahan Spasi atau tombol Skip scene untuk melewati. `?demo` = simulasi tanpa FHE dan tanpa chain.
-  - `src/world/` dunia 3D (isi tiap peta di `places/`, hewan di `toon/animals.ts`), `src/game/` aturan dan panel, `src/cutscene/` cutscene (isi ceritanya di `scripts.ts`), `src/audio/` suara.
-- `#case` (THP04, halaman uji, tidak ditautkan dari game): **Mulai Kasus** → burner wallet dibuat di browser → faucet isi gas → `startCase` → grid galian 6×6, petunjuk didekripsi tanpa popup. Ada opsi "Pakai MetaMask sendiri".
-- `#pipa` (THP01, halaman uji): uji pipa FHE (roll, user decryption, input terenkripsi, public decryption + verifikasi).
+[Play](https://deadmanvote.whitescaleapps.com/) · [Developer guide](../README.md) · [Game contract](../contracts/contracts/ShadowIsleCase.sol)
 
-```bash
-npm install
-npm run sync      # salin ABI + alamat dari ../contracts (setelah compile/deploy)
-npm run dev
-```
+> This project is not audited, endorsed or operated by Zama. Use at your own risk.
 
-Kode FHE yang dipakai ulang: `src/fhe/relayer.ts` (enkripsi, userDecrypt, publicDecrypt), `src/fhe/session.ts` (burner, MetaMask, faucet), `src/fhe/tx.ts`.
+The browser renders Shadow Isle with React Three Fiber and Three.js. Vite builds the client. Start with the [local setup](../README.md#run-locally), including the parent package for the faucet.
+
+## Choose a mode
+
+| Route | Purpose | Chain behavior |
+| --- | --- | --- |
+| `/` | Start or resume the investigation on Sepolia | Uses the configured case contract and browser wallet |
+| `/?demo` | Practice the full game without funding | Simulated rules and tab-local progress |
+| `/?pitch=v9` | Watch the three-minute Case 02 reconstruction | Reads archived data without signing transactions |
+| `/#case` | Developer page for starting a case and testing a dig | Can send Sepolia transactions |
+| `/#pipa` | Developer page for testing encryption and decryption | Uses the separate PipaFHE contract |
+
+The [mode selector](src/menu/mode.ts) falls back to simulation if no case address is configured. Confirm that the title screen says **Sepolia** when checking the deployment.
+
+## Follow a dig through the code
+
+1. The [mission tracker](src/game/mission.ts) directs the player to the mine. The [interaction handler](src/game/interact.ts) connects the world to game actions.
+2. The [store](src/game/store.ts) uses the [chain adapter](src/game/chainApi.ts) or [local simulation](src/game/demoApi.ts). A real dig submits the selected tile and reads the resulting hint and evidence handles.
+3. The [session](src/fhe/session.ts) manages the test wallet and gas. The [relayer wrapper](src/fhe/relayer.ts) requests decryption for the authorized player. The browser retains observations for the [Case File checks](src/game/verify.ts).
+4. Press **J** for [Judge’s Eye](src/game/JudgePanel.tsx). After the reveal, compare saved hints with the distances calculated from the opened coordinates.
+
+## Troubleshooting
+
+- **No gas** — check the [faucet configuration](../README.md#sepolia-and-hosting) or use Local Demo to try the controls.
+- **Result pending** — wait for the receipt and decryption. If the mission card says **Record result**, the vote has already been cast. Use that action to record the totals.
+- **Skipped checks** — use the same browser profile from the start of a case through the reveal. A separate browser lacks earlier private observations.
+- **Slow rendering** — lower Graphics in Settings. Hold Space to skip a scene and use M to travel.
 
 ## English dialogue
 

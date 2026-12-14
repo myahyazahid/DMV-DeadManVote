@@ -150,6 +150,7 @@ export function Title({ name, tagline }: { name: string; tagline: string }) {
         </select>
         <span>{PRESENTATION && "Presentation · "}{DEMO ? "No FHE · This tab only" : "Zama FHE · Testnet"}</span>
         {restoring && late && <button onClick={() => location.reload()}>Retry connection</button>}
+        <p className="testnet-disclaimer">This project is not audited, endorsed or operated by Zama. Use at your own risk.</p>
       </footer>
     </div>
     <dialog ref={dialog} aria-labelledby="menu-panel" className="title-dialog">

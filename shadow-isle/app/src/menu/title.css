@@ -44,7 +44,11 @@ main.wide:has(.title-screen) { padding: 0; height: 100dvh; }
 .title-layout nav .title-primary:before { content: "▶"; color: inherit; opacity: 1; }
 .title-layout nav .title-primary:disabled:before { content: "⚓"; }
 .title-layout small { letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; }
-.title-layout footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 13px; }
+.title-layout footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 13px; max-width: min(88vw, 540px); }
+.title-layout .testnet-disclaimer {
+  flex-basis: 100%; margin: 0; color: #fff5dd; line-height: 1.45;
+  text-shadow: 0 1px 3px #170b10, 0 0 5px #170b10;
+}
 .title-layout select { border: 1px solid #f5c57f99; background: #331d23; color: #ffe3a6; padding: 8px; border-radius: 5px; font: inherit; }
 .title-dialog { width: min(460px,94vw); max-height: 90dvh; padding: 26px; border: 5px double #8a583a; background: var(--paper); color: var(--ink); border-radius: 12px; }
 .title-dialog::backdrop { background: #210e1da8; }

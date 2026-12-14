@@ -1,0 +1,21 @@
+.reader10 {
+  position:fixed; inset:0; background:#0d1319; color:#fffdf5;
+  font:600 clamp(12px,1.25vw,22px)/1.35 system-ui,sans-serif;
+  text-align:center; font-variant-numeric:tabular-nums;
+}
+.r10-top {display:flex; justify-content:space-between; padding:4vh 5vw; color:#a9b6c4; letter-spacing:.07em}
+.r10-center {position:absolute; top:50%; left:50%; width:88%; transform:translate(-50%,-50%); text-wrap:balance}
+.r10-line {font-size:min(4.65vw,7.6vh); line-height:1.19; font-weight:700; letter-spacing:-.025em}
+.r10-status,.r10-next,.r10-track {position:absolute; width:100%; left:0}
+.r10-status {bottom:calc(100% + 4vh); color:#ffce70; letter-spacing:.14em}
+.r10-track {top:calc(100% + 3vh); height:4px; left:25%; width:50%; background:#34404a}
+.r10-track div {height:100%; background:#ffce70; transform-origin:left}
+.r10-next {top:calc(100% + 6vh); color:#91a0ae; font-size:min(2.25vw,3.5vh)}
+.r10-controls {position:absolute; bottom:4vh; display:flex; width:100%; justify-content:center; gap:1vw}
+.reader10 button {background:#24313e; border:0; color:white; margin:0; padding:.6em 1em; font:inherit; min-height:0}
+.reader10 .r10-play {background:#ffce70; color:#17130a}
+.reader10 button:hover,.reader10 button:focus-visible {outline:2px solid white}
+@media (max-aspect-ratio: 1/1) {
+  .r10-line {font-size:6.5vw}
+  .r10-next {font-size:4vw}
+}
