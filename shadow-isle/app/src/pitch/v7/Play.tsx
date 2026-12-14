@@ -9,8 +9,8 @@ import {animate} from "../../world/toon/rig";
 import {useWorld} from "../../world/store";
 import {Gameplay} from "../Gameplay";
 import {Set} from "../Set";
-import {Scenes} from "../v3/Scenes";
-import {Mystery} from "../v5/Mystery";
+import {Scenes} from "./Scenes";
+import {Mystery} from "../Mystery";
 import {clock} from "../timeline";
 import {digs,times,hints,type Shot} from "./replay";
 

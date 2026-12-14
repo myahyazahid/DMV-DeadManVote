@@ -59,4 +59,4 @@ The [three-minute in-engine replay](https://deadmanvote.whitescaleapps.com/?pitc
 - [Setup, architecture, tests and deployment](shadow-isle/README.md)
 - [Smart contracts and Sepolia addresses](shadow-isle/contracts/README.md)
 - [Frontend, game modes and audio](shadow-isle/app/README.md)
-- [Asset credits](shadow-isle/docs/CREDITS.md) · [Original planning notes in Indonesian](PROJECT-INDEX.md)
+- [Asset credits and licenses](shadow-isle/docs/CREDITS.md)

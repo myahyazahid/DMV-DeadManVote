@@ -4,6 +4,8 @@ import { createServer } from "vite";
 
 const server = await createServer({
   configFile: false,
+  // Keep this test's dependency optimizer out of the running dev server's cache.
+  cacheDir: "node_modules/.vite-check-demo",
   server: { middlewareMode: true, hmr: false, watch: null },
   appType: "custom",
 });

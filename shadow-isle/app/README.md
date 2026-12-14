@@ -13,10 +13,14 @@ The browser renders Shadow Isle with React Three Fiber and Three.js. Vite builds
 | `/` | Start or resume the investigation on Sepolia | Uses the configured case contract and browser wallet |
 | `/?demo` | Practice the full game without funding | Simulated rules and tab-local progress |
 | `/?pitch=v9` | Watch the three-minute Case 02 reconstruction | Reads archived data without signing transactions |
+| `/?pitch=v10` | Read the timed narration for the film | No wallet, game audio or transactions |
+| `/?pitch=v10&clean=1` | Watch the replay without narration captions | Uses the same archive as V9 |
 | `/#case` | Developer page for starting a case and testing a dig | Can send Sepolia transactions |
 | `/#pipa` | Developer page for testing encryption and decryption | Uses the separate PipaFHE contract |
 
 The [mode selector](src/menu/mode.ts) falls back to simulation if no case address is configured. Confirm that the title screen says **Sepolia** when checking the deployment.
+
+Older automatic film links from V2 through V6 now play V9. V7 and V8 retain their original edits and share scenes with the current replay.
 
 ## Follow a dig through the code
 

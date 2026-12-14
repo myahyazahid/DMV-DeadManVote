@@ -1,1 +1,26 @@
 .env
+*.tsbuildinfo
+
+# Local planning, reference material and prototypes
+/arsip/
+/ATURAN-ZAMA.md
+/AUDIO.md
+/CERITA-PEMILU.md
+/IMPROVE.md
+/PRD.md
+/PROJECT-INDEX.md
+/RESOURCES.md
+/TECH-STACK.md
+/URUTAN-PENGERJAAN.md
+/resource-board.html
+/shadow-isle-karakter*.html
+/package-lock.json
+
+# Local recording notes and social media exports
+/DMV-X/
+/DMV-X*.zip
+/DMV-preview.jpg
+/shadow-isle/PITCH*.md
+/shadow-isle/PITCH*.srt
+/shadow-isle/REKAM-DMV.md
+/shadow-isle/contracts/reports/thp07-*.json

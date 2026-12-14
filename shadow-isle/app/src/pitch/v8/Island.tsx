@@ -7,7 +7,7 @@ import {animate,type Mode} from "../../world/toon/rig";
 import {gravestone} from "../../world/toon/things";
 import {bake} from "../../world/toon/geo";
 import {cloud,tree,signBoard} from "../../world/toon/props";
-import {Mystery} from "../v5/Mystery";
+import {Mystery} from "../Mystery";
 import {Gameplay} from "../Gameplay";
 import {clock} from "../timeline";
 import {Play,sync} from "../v7/Play";
