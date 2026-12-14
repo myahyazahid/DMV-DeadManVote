@@ -1,7 +1,7 @@
 import { AUTO_PITCH, PITCH } from "../menu/mode";
 import { beginShot, endShot, type Shot } from "./presentation";
 import { create } from "zustand";
-import { followup } from "../world/casebook";
+import { book, followup } from "../world/casebook";
 import { personal } from "../world/stories";
 import { playerPos } from "../world/store";
 import { burst, pulse } from "../world/fx";
@@ -77,7 +77,7 @@ export const ALIBIS = [
   ["I was asleep, mister! I dream about shoes.", "I d-didn't see any money! Nobody said money? Oh no."],
   ["At my desk. I have the receipt, and a receipt for the receipt.", "My papers are in order! Do not look at the papers!"],
 ];
-const INTRO_SEEN = "shadowisle.prologue.v1";
+const INTRO_SEEN = "shadowisle.prologue.v2";
 const emptyKnown = (): Known => ({ cells: {}, duel: [], clues: [] });
 const keyFor = (api: GameApi, n: number) => `shadowisle.known.${api.kind}.${api.address}.${n}`.toLowerCase();
 const toast = (t: string) => useWorld.getState().showToast(t);
@@ -193,7 +193,7 @@ export const useGame = create<GameState>((set, get) => {
         await get().refresh();
         const h = get().cs?.handles;
         if (h) patch({ sealed: [...h.evX, ...h.evY, ...h.npcMoves, h.moleIdx] });
-        toast("Case opened. Chapter 1: find 3 pieces of evidence in Old Ruby Mine.");
+        toast("Investigate Old Ruby Mine · Find the three original ballot boxes.");
       }),
 
     dig: async (x, y) => {
@@ -325,7 +325,13 @@ export const useGame = create<GameState>((set, get) => {
         patch({ votedMaize: maize, voteHandle: r.voteHandle, tally: { maize: r.maize, fatwell: r.fatwell } });
         const rec = api.recordElection();
         rec.catch(() => undefined); // ditangani di await bawah, setelah cutscene
-        await play(r.maize > r.fatwell ? "endingMaize" : "endingFatwell", score(r));
+        const { cells, accused } = get().known;
+        await play(r.maize > r.fatwell ? "endingMaize" : "endingFatwell", {
+          ...score(r),
+          boxes: String(Object.values(cells).filter(h => h === 3).length),
+          insider: accused?.correct ? NPC_NAMES[accused.npc] : "Unconfirmed",
+          registry: book.getState().notes.leads.some(l => l.startsWith("Registry matched")) ? "3 false entries" : "Disputed",
+        });
         set({ lastTx: (await rec).tx });
       });
     },

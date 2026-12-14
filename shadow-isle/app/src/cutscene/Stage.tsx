@@ -1,3 +1,4 @@
+import { Island } from "./Island";
 import { PierGate } from "../world/places/pier";
 import { useGame } from "../game/store";
 import { backdrop } from "../menu/mode";
@@ -5,7 +6,7 @@ import { preferences } from "../menu/preferences";
 import { MenuWeather } from "../menu/MenuWeather";
 import { office, scenes } from "../menu/scenery";
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useEffect, useMemo, useRef, useState } from "react";
 import { Group, Vector3, type Object3D } from "three";
 import { isNarrating } from "../audio/narration";
 import { footstep } from "../audio/sound";
@@ -46,7 +47,11 @@ export function Stage() {
   const active = useCutscene((s) => s.active)!;
   const camera = useThree((s) => s.camera);
   const frames = useMemo(() => timeline(active.id), [active.id]);
-  const cast = useMemo(() => [...new Set(frames.flatMap((f) => Object.keys(f.actors) as ActorId[]))].map((id) => ({ id, ...actor(id) })), [frames]);
+  const cast = useMemo(() => {
+    const poses = active.id === "opening" ? Object.values(scenes) : frames;
+    const ids = new Set(poses.flatMap(f => Object.keys(f.actors) as ActorId[]));
+    return [...ids].map(id => ({ id, ...actor(id) }));
+  }, [frames, active.id]);
   const roots = useMemo(() => cast.map((c) => c.root), [cast]);
   const sky = useMemo(() => fireworks(), []);
   const clock = useRef({ shot: -1, t: 0 });
@@ -54,7 +59,14 @@ export function Stage() {
   const holder = useRef<Group>(null);
   const frame = frames[active.shot];
   const prepared = useReady(s => s.stage);
-  const gate = shotsOf(active.id)[active.shot].gate;
+  const current = shotsOf(active.id)[active.shot];
+  const { gate, tour } = current;
+  const touring = !!tour;
+  useLayoutEffect(() => {
+    if (!touring || !("fov" in camera)) return;
+    const original = camera.fov;
+    return () => { camera.fov = original; camera.updateProjectionMatrix(); };
+  }, [camera, touring]);
   const view = useGame(s => backdrop(s.cs?.phase));
   const menu = scenes[view];
   const set = gate && view === "town" ? SETS.dusty : SETS[frame.set];
@@ -73,7 +85,7 @@ export function Stage() {
 
   useFrame(({ clock: time, size }, rawDt) => {
     const a = useCutscene.getState().active;
-    if (!a) return;
+    if (!a || a !== active) return;
     const dt = Math.min(rawDt, 0.1);
     const c = clock.current;
     if (c.shot !== a.shot) {
@@ -85,6 +97,10 @@ export function Stage() {
     const text = shot.line && fill(shot.line.text, a.vars);
     const seconds = shotSeconds(shot, text);
 
+    if (shot.tour) {
+      if (c.t >= seconds && !isNarrating()) next();
+      return;
+    }
     // kamera: satu gerakan halus per shot. Adegan tunggu bergerak bolak-balik.
     const u = shot.hold || shot.gate ? 0.5 - 0.5 * Math.cos((c.t / shot.dur) * Math.PI) : ease(0, 1, Math.min(1, c.t / seconds));
     const [p0, l0] = shot.cam;
@@ -161,6 +177,11 @@ export function Stage() {
 
   return (
     <group ref={holder}>
+      {tour ? <Island game id={tour.id} speaking={current.line?.who} seconds={() => {
+        const elapsed = clock.current.shot === active.shot ? clock.current.t : 0;
+        const t = preferences.getState().reduced ? .5 : Math.min(1, elapsed / shotSeconds(current, current.line?.text));
+        return tour.from + (tour.until - tour.from) * t;
+      }} /> : <>
       {gate && <MenuWeather view={view} />}
       {gate && view === "office" ? <>
         <Static id="title-office" build={office} />
@@ -176,6 +197,7 @@ export function Stage() {
         <primitive key={c.id} object={c.root} dispose={null} />
       ))}
       <primitive object={sky.group} />
+      </>}
     </group>
   );
 }

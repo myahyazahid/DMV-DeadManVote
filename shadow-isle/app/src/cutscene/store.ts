@@ -22,7 +22,7 @@ export const useCutscene = create<{ active: Active | null }>(() => ({
   // game selalu dibuka dengan layar judul
   active: PITCH ? null : { id: "opening", shot: 0, vars: {}, released: true, skipping: false, resolve: () => undefined },
 }));
-const OPENING_SEEN = "shadowisle.opening.v1";
+const OPENING_SEEN = "shadowisle.opening.v2";
 export const openingSeen = () => localStorage.getItem(OPENING_SEEN) !== null;
 export const isPlaying = () => useCutscene.getState().active !== null || !!useWorld.getState().trip;
 export const shotsOf = (id: CutsceneId): Cutscene["shots"] => CUTSCENES[id].shots;

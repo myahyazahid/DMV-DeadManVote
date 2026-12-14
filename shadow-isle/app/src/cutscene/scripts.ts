@@ -23,10 +23,10 @@ export type Pose = {
   /** jumlah kunci yang sudah diputar (khusus mesin) */
   lit?: number;
 };
-export type Shot = {
+type Tour = { id: "pier" | "valley" | "street" | "hall" | "roll" | "grave" | "william" | "swap" | "clerk" | "sunset" | "end"; from: number; until: number };
+export type Shot = ({ tour: Tour; cam?: never } | { tour?: never; cam: [pos: P3, look: P3] }) & {
   /** lama shot dalam detik (minimal; teks panjang otomatis diberi waktu baca) */
   dur: number;
-  cam: [pos: P3, look: P3];
   to?: [pos: P3, look: P3];
   actors?: Partial<Record<ActorId, Pose>>;
   line?: { who?: CastId; text: string; voice?: Reaction | "outcome" };
@@ -112,114 +112,23 @@ export const CUTSCENES = {
         actors: { ship: { at: [4.4, 9.5] } },
         title: { name: "DMV: Dead Men Vote", tagline: "Count every vote. Read none of them." },
       },
-      {
-        set: "dusty",
-        dur: 6,
-        music: "music-town",
-        amb: "amb-wind",
-        cam: [[7.4, 2.9, 14.4], [1.2, 1.2, 7]],
-        to: [[5.2, 2.5, 13.2], [0.9, 1.2, 7]],
-        actors: {
-          ship: { hidden: true },
-          stand: { at: [0, 7] },
-          box: { at: [0, 7], y: 0.75 },
-          maize: { at: [-1.25, 7.1], rot: 1.1, mode: "talk" },
-          ruby: { at: [1.35, 7.2], rot: W },
-          pebble: { at: [2.6, 7.5], rot: W },
-          rusty: { at: [3.8, 7.1], rot: W },
-        },
-        line: { voice: "remember", text: "Long ago, the people of Shadow Isle made a promise. Every four years, every voice counts." },
-      },
-      {
-        dur: 5.5,
-        sfx: [["cheer", 0.2]],
-        cam: [[1.9, 1.9, 13.4], [0.1, 1.7, 7]],
-        to: [[0.9, 1.6, 11.2], [0, 1.75, 7]],
-        actors: {
-          stand: { hidden: true },
-          box: { hidden: true },
-          rusty: { hidden: true },
-          maize: { at: [-2.3, 9.4], rot: 2.6, mode: "idle" },
-          pebble: { at: [-1.2, 9.9], rot: 2.9 },
-          ruby: { at: [2.6, 9.2], rot: -2.5 },
-          fatwell: { at: [0, 7], rot: 0.1, mode: "wave" },
-        },
-        line: { voice: "thankYou", text: "Then Buckley Fatwell won the vote. And won. And won again. Seven times in a row." },
-      },
-      {
-        set: "dustyNight",
-        dur: 6,
-        music: null,
-        amb: "amb-crickets",
-        cam: [[-25.2, 2.5, 14.2], [-28.6, 0.7, 5.6]],
-        to: [[-26.6, 2.0, 13], [-28.6, 0.8, 5.6]],
-        actors: {
-          fatwell: { hidden: true },
-          maize: { hidden: true },
-          ruby: { hidden: true },
-          pebble: { hidden: true },
-          jack: { at: [-33, 6.7], to: [-26.6, 6.5], mode: "walk" },
-          realBox: { carriedBy: "jack" },
-          graves: { at: [0, 0] },
-        },
-        line: { voice: "thinking", text: "Ninety-nine point seven percent, every single time. Even the graveyard voted for him." },
-      },
-      {
-        dur: 5.5,
-        sfx: [["page", 0.4]],
-        cam: [[1.5, 1.5, 23.9], [0.1, 1.0, 20.2]],
-        to: [[1.0, 1.4, 23.0], [0, 1.1, 20.0]],
-        actors: {
-          realBox: { hidden: true },
-          graves: { hidden: true },
-          jack: { at: [-0.75, 18.9], rot: 0.35, mode: "idle" },
-          bonfire: { at: [0.75, 20.1] },
-          ballot: { carriedBy: "jack" },
-        },
-        line: { voice: "theyLie", text: "And anyone who asked to see the count was shown a fire instead." },
-      },
-      {
-        set: "valley",
-        dur: 6.5,
-        music: "music-town",
-        sfx: [["key", 0.5]],
-        cam: [[-1.6, 2.2, 3.4], [-3.6, 1.5, -2.4]],
-        to: [[-2.4, 1.9, 1.5], [-3.6, 1.5, -2.4]],
-        actors: {
-          jack: { hidden: true },
-          ada: { at: [-4.2, -2.4], rot: 0.5, mode: "wave" },
-          bonfire: { hidden: true },
-          ballot: { at: [-2.75, -1.9], y: 1.45, rot: 0.25, carriedBy: undefined },
-        },
-        line: { voice: "hmm", text: "Far away, a banished scientist invented a strange new ink. A machine can count it. Nobody can read it." },
-      },
-      {
-        set: "pier",
-        dur: 5.5,
-        music: "music-theme",
-        amb: "amb-waves",
-        sfx: [["gull", 0.4]],
-        cam: [[-4.2, 2.3, 6.2], [0, 1.4, 9]],
-        to: [[-3.4, 2.0, 2.6], [0, 1.5, 5.4]],
-        actors: {
-          ada: { hidden: true },
-          ballot: { hidden: true },
-          ship: { at: [4.4, 9.5] },
-          william: { at: [0, 10.6], to: [0, 4.6], mode: "walk" },
-        },
-        line: { voice: "morning", text: "All the island needed was someone to ask the right questions. One foggy morning, a detective stepped off the boat." },
-      },
-      {
-        dur: 5,
-        cam: [[-1.5, 1.2, 0.9], [0, 1.6, 4.6]],
-        to: [[-0.8, 1.35, 1.6], [0, 1.65, 4.6]],
-        actors: { william: { rot: N + 0.15, mode: "idle" } },
-        line: { voice: "hereWeGo", text: "That detective is you. Find the truth, and give the island one honest count." },
-      },
+      { dur: 3, tour: { id: "pier", from: 0, until: 3 }, line: { text: "Welcome to Shadow Isle." } },
+      { dur: 3, set: "valley", amb: "amb-wind", tour: { id: "valley", from: 3, until: 6 },
+        line: { text: "A beautiful little island." } },
+      { dur: 3, set: "dusty", tour: { id: "street", from: 6, until: 9 },
+        line: { text: "Friendly faces. Quiet streets." } },
+      { dur: 3, tour: { id: "hall", from: 9, until: 12 },
+        line: { text: "And a very strange election." } },
+      { dur: 3, tour: { id: "roll", from: 12, until: 15 },
+        line: { text: "Ezra Pike voted in 1882." } },
+      { dur: 4, music: null, tour: { id: "grave", from: 15, until: 19 },
+        line: { text: "Just one problem. He was already dead." } },
+      { dur: 6, music: "music-town", tour: { id: "william", from: 19, until: 25 },
+        line: { who: "william", text: "I'm Detective William. And someone owes me an explanation." } },
     ],
   },
 
-  /** C1 + C2: suara ditukar, surat suara hangus. Menutup startCase. */
+  /** The clerk points William to the mine while the case opens. */
   prologue: {
     set: "dusty",
     music: "music-town",
@@ -238,16 +147,8 @@ export const CUTSCENES = {
         line: { voice: "hmm", who: "maize", text: "Funny. My ballot box was a different colour this morning." },
       },
       {
-        dur: 3.5,
-        music: "music-chase",
-        sfx: [["crate", 0.1]],
-        cam: [[3.6, 1.6, 14], [0.6, 1.2, 7.6]],
-        to: [[4.6, 1.6, 13.8], [7.4, 1.2, 8.6]],
-        actors: {
-          jack: { at: [0.2, 8.2], to: [9.0, 8.8], rot: E, mode: "run" },
-          realBox: { carriedBy: "jack" },
-          maize: { rot: 0.9, mode: "nervous" },
-        },
+        dur: 4.2, set: "dustyNight", music: "music-chase", sfx: [["crate", .3]],
+        tour: { id: "swap", from: 54, until: 58.2 },
         line: { voice: "comingThrough", who: "jack", text: "Out of the way! Official election business!" },
       },
       {
@@ -260,8 +161,6 @@ export const CUTSCENES = {
         to: [[0.8, 1.3, 11.8], [0, 1.9, 7]],
         fx: "fireworks",
         actors: {
-          jack: { hidden: true },
-          realBox: { hidden: true },
           box: { hidden: true },
           stand: { hidden: true },
           maize: { at: [-4.2, 1.8], rot: 0.4, mode: "idle" },
@@ -271,39 +170,16 @@ export const CUTSCENES = {
         line: { voice: "alright", who: "fatwell", text: "99.7 percent! What a surprise. Again!" },
       },
       {
-        dur: 4,
-        cam: [[-3.4, 1.9, 5.2], [-4.9, 1.5, 2]],
-        fx: "fireworks",
-        actors: { maize: { rot: -0.45 } },
-        line: { voice: "surprised", who: "maize", text: "Even my husband voted for him. He has been dead for twelve years." },
+        dur: 3.5, cam: [[-3.4, 1.9, 5.2], [-4.9, 1.5, 2]], to: [[-4, 1.8, 4.8], [-5.4, 1.5, 2.3]],
+        fx: "fireworks", actors: { maize: { rot: -0.45 } },
+        line: { who: "william", text: "Apparently, even the dead approve." },
       },
-      {
-        dur: 3.2,
-        cam: [[-3.2, 2.0, 14.6], [-3.8, 1.3, 9.2]],
-        to: [[-3.4, 1.9, 13.8], [-3.9, 1.3, 9.2]],
-        actors: {
-          maize: { hidden: true },
-          fatwell: { hidden: true },
-          william: { at: [-2.8, 9], rot: -1.2 },
-          petugas: { at: [-7.2, 11], to: [-4.7, 9.2], rot: 1.2, mode: "walk" },
-          ballot: { carriedBy: "petugas" },
-        },
-        line: { voice: "hey", who: "petugas", text: "Psst. Detective. Over here." },
-      },
-      {
-        dur: 5,
-        cam: [[-3.7, 1.9, 12.6], [-4.3, 0.9, 9.2]],
-        to: [[-3.9, 1.8, 12.0], [-4.3, 0.9, 9.2]],
-        sfx: [["page", 0.2]],
-        actors: { petugas: { rot: 0.3, mode: "talk" } },
-        line: { voice: "nowThen", who: "petugas", text: "This ballot survived the fire. A machine can count its ink, but no one can read it." },
-      },
-      {
-        dur: 4,
-        cam: [[-4.6, 1.9, 13], [-3.7, 1.3, 9.1]],
-        actors: { petugas: { rot: 1.1 } },
-        line: { voice: "digDeep", who: "petugas", text: "The real boxes are buried in Old Ruby Mine. Then find Dr. Quill!" },
-      },
+      { dur: 4, set: "dusty", amb: "amb-wind", tour: { id: "clerk", from: 50, until: 52 },
+        line: { voice: "hey", who: "petugas", text: "Psst. Detective. They switched the boxes." } },
+      { dur: 2.6, tour: { id: "clerk", from: 52, until: 53 },
+        line: { who: "william", text: "Where are the originals?" } },
+      { dur: 5, tour: { id: "clerk", from: 53, until: 54 },
+        line: { voice: "digDeep", who: "petugas", text: "Old Ruby Mine. And please, don't tell anyone we spoke." } },
     ],
   },
 
@@ -365,7 +241,7 @@ export const CUTSCENES = {
         dur: 5,
         cam: [[-0.6, 2.8, 5.4], [-3.5, 1.9, -2]],
         to: [[-0.2, 3.0, 6.2], [-3.5, 2.0, -2]],
-        line: { voice: "see", text: "The blockchain works the same way. Zama splits its key across a network, and most of it must agree to open anything." },
+        line: { who: "ada", text: "When the keys turn, we see the totals. Your vote stays yours." },
       },
     ],
   },
@@ -487,6 +363,9 @@ export const CUTSCENES = {
         actors: { maize: { mode: "wave" }, ada: { mode: "wave" }, ruby:{at:[-2,-1],mode:"wave"},tibbs:{at:[2,-1],mode:"wave"},pebble:{at:[0,-1.5],mode:"wave"} },
         line: { voice: "done", text: "{maize} votes to {fatwell}. The first honest count in twenty-eight years." },
       },
+      { dur: 6, set: "dusty", amb: "amb-wind", tour: { id: "sunset", from: 172, until: 176 },
+        line: { who: "william", text: "Someone used a dead man's name. This time, only the living voted." } },
+      { dur: 4.5, tour: { id: "end", from: 176, until: 181 }, line: { text: "And Ezra Pike finally got some rest." } },
     ],
   },
   /** C12, ending satir: Fatwell menang jujur. */
@@ -525,6 +404,9 @@ export const CUTSCENES = {
         actors: { fatwell: { mode: "wave" } },
         line: { voice: "thinking", text: "{fatwell} votes to {maize}. The wrong man, perhaps. But the first honest count in twenty-eight years." },
       },
+      { dur: 6, set: "dusty", amb: "amb-wind", tour: { id: "sunset", from: 172, until: 176 },
+        line: { who: "william", text: "Someone used a dead man's name. This time, only the living voted." } },
+      { dur: 4.5, tour: { id: "end", from: 176, until: 181 }, line: { text: "For once, Fatwell won without Ezra Pike's help." } },
     ],
   },
 } satisfies Record<string, Cutscene>;

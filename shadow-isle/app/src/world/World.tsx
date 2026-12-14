@@ -15,7 +15,7 @@ import { PITCH, PRESENTATION, backdrop } from "../menu/mode";
 import { dusk } from "../menu/scenery";
 import { SETS } from "../cutscene/sets";
 import { Stage } from "../cutscene/Stage";
-import { isPlaying, useCutscene } from "../cutscene/store";
+import { isPlaying, shotsOf, useCutscene } from "../cutscene/store";
 import { timeline } from "../cutscene/timeline";
 import { useGame } from "../game/store";
 import { HINTS, mineDone, Phase } from "../game/types";
@@ -169,6 +169,7 @@ export default function World({
   const skip = useRef<typeof trip>(null);
   // selama cutscene, langit dan cahaya mengikuti latar shot yang sedang tampil
   const setId = useCutscene((s) => s.active && timeline(s.active.id)[s.active.shot].set);
+  const tour = useCutscene(s => !!(s.active && shotsOf(s.active.id)[s.active.shot].tour));
   const opening = useCutscene((s) => s.active?.id === "opening");
   const title = useCutscene(s => s.active?.id === "opening" && s.active.shot === 0);
   const view = useGame(s => backdrop(s.cs?.phase));
@@ -279,15 +280,19 @@ export default function World({
         gl={{ toneMapping: NeutralToneMapping }}
       >
         {filming ? <PitchStage /> : <>
+        {!tour && <>
         <color attach="background" args={[env.sky[1]]} />
         <fog attach="fog" args={[env.sky[1], env.fog[0], env.fog[1]]} />
+        </>}
         {/* laptop lemah: turunkan resolusi gambar 3D sedikit demi sedikit selama fps di bawah 55 */}
         <PerformanceMonitor bounds={() => [55, Infinity]} onDecline={() => setDpr((d) => Math.max(0.75, d * 0.87))} />
+        {!tour && <>
         <SoftLight power={0.5} />
         <Daylight env={env} time={title ? "sunset" : setId ? setId === "dustyNight" ? "night" : "day" : lightTime} film={!!setId} lite={lite} />
+        </>}
         {!setId && !trip && <Atmosphere at={at} def={def} time={time} lite={lite} />}
         <TravelFade {...{ trip, riding, setReady, fade, skip }} />
-        {(!setId || opening) && <Town key={at} at={at} hidden={!!setId} />}
+        {!tour && (!setId || opening) && <Town key={at} at={at} hidden={!!setId} />}
         {riding ? <Journey trip={riding} overlay={overlay} /> : setId ? (
           <Stage />
         ) : (

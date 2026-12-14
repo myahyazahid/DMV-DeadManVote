@@ -1,5 +1,6 @@
+import "./tour.css";
 import { preferences } from "../menu/preferences";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Reaction } from "../audio/reactions";
 import { useDialogue } from "../audio/narration";
 import { TYPE_S } from "../audio/sound";
@@ -16,6 +17,7 @@ function Count({score}:{score:string}){
  return <>{step===21?score:left+" : "+(step-left)}</>
 }
 const NAMES: Record<string, string> = {
+  william: "Detective William",
   maize: "Granny Maize",
   jack: "Cinder Jack",
   fatwell: "Governor Fatwell",
@@ -26,16 +28,22 @@ const NAMES: Record<string, string> = {
 };
 const HOLD_MS = 600;
 
-/** Teks mengetik huruf per huruf. Langsung penuh kalau pengguna meminta gerakan dikurangi. */
+/** Tampilkan satu baris saat suara mulai. Efek ketik hanya untuk dialog tanpa suara. */
 export function Typed({ text, voice, speaker }: { text: string; voice?: Reaction; speaker?: string }) {
-  useDialogue(text, speaker, voice);
   const [n, setN] = useState(0);
+  const reveal = useCallback(() => setN(text.length), [text]);
+  const voiced = useDialogue(text, speaker, voice, undefined, reveal);
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setN(text.length);
+    if (preferences.getState().reduced || matchMedia("(prefers-reduced-motion: reduce)").matches) return reveal();
+    if (voiced) {
+      // Keep subtitles readable even when loading stalls or local speech is unavailable.
+      const timeout = window.setTimeout(reveal, 200);
+      return () => clearTimeout(timeout);
+    }
     setN(0);
     const id = setInterval(() => setN((k) => (k >= text.length ? (clearInterval(id), k) : k + 1)), TYPE_S * 1000);
     return () => clearInterval(id);
-  }, [text]);
+  }, [text, voiced, reveal]);
   // sisa huruf tetap ada tapi transparan, supaya kotak dialog tidak berubah ukuran
   return (
     <p aria-label={text}>
@@ -111,7 +119,24 @@ export function Overlay() {
   const text = shot.line && fill(shot.line.text, active.vars);
   const waiting = shot.hold && !active.released;
   return (
-    <div className="cut" onClick={() => next()}>
+    <div className="cut" data-tour={shot.tour?.id} data-reduced={reduced} onClick={() => next()}>
+      {shot.tour?.id === "roll" && <aside className="case-paper">
+        <b>Town Hall　 /　 1882</b><h2>Voter register</h2>
+        {["R. Nails", "Ezra Pike", "D. Crane"].map(name =>
+          <div key={name} data-mark={name === "Ezra Pike"}>{name}<strong>VOTED</strong></div>)}
+      </aside>}
+      {shot.tour?.id === "william" && <aside className="case-paper notes">
+        <b>Detective William</b><h2>The dead voters</h2>
+        <div>Who voted for Ezra?</div><div>Where’s the evidence?</div><div>Who can I trust?</div>
+      </aside>}
+      {shot.tour?.id === "sunset" && <aside className="case-paper">
+        <b>Detective William　 /　 Final report</b><h2>The dead voters</h2>
+        <div>Ezra Pike<strong>{active.vars.registry}</strong></div>
+        <div>Boxes recovered<strong>{active.vars.boxes} / 3</strong></div>
+        <div>Insider<strong>{active.vars.insider}</strong></div>
+      </aside>}
+      {shot.tour?.id === "clerk" && active.shot === shotsOf(active.id).length - 1 &&
+        <div className="mine-lead">Investigate Old Ruby Mine</div>}
       <div className="cut-bar top" />
       <div className="cut-bar bottom" />
       {active.id === "fiveKeepers" && !shot.big &&

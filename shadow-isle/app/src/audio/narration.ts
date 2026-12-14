@@ -1,5 +1,6 @@
 import { PRESENTATION } from "../menu/mode";
 import { voiceFile } from "./voiceFile";
+import offsets from "./voiceOffsets.json";
 import { Howl } from "howler";
 import { useLayoutEffect } from "react";
 import { create } from "zustand";
@@ -18,7 +19,7 @@ export function toggleNarration() {
 let stopActive: (() => void) | undefined;
 export const isNarrating = () => !!stopActive;
 
-function narrate(text: string, who: string, fallback?: Reaction, done?: () => void) {
+function narrate(text: string, who: string, fallback?: Reaction, done?: () => void, started?: () => void) {
   if (document.hidden) return;
   stopActive?.();
   let clip: Howl | undefined;
@@ -33,7 +34,7 @@ function narrate(text: string, who: string, fallback?: Reaction, done?: () => vo
     document.removeEventListener("visibilitychange", hide);
     clip?.unload();
     if (utterance) {
-      utterance.onend = utterance.onerror = null;
+      utterance.onstart = utterance.onend = utterance.onerror = null;
       window.speechSynthesis.cancel();
     }
     duckMusic(1);
@@ -71,6 +72,7 @@ function narrate(text: string, who: string, fallback?: Reaction, done?: () => vo
     utterance.volume = preferences.getState().master;
     utterance.pitch = .85 + (id % 31) / 100;
     utterance.rate = (text.includes("!") ? 1.04 : .9) + (id % 12) / 100;
+    utterance.onstart = () => { if (stopActive === stop) started?.(); };
     utterance.onend = complete;
     utterance.onerror = failed;
     timer = window.setTimeout(complete, 5000 + text.length * 120);
@@ -84,29 +86,36 @@ function narrate(text: string, who: string, fallback?: Reaction, done?: () => vo
     if (stopActive !== stop) return;
     duckMusic(.25);
     timer = window.setTimeout(localSpeech, 5000);
+    const file = voiceFile(who, text);
+    const lead = (offsets as Record<string, number>)[file] / 1000;
     clip = new Howl({
-      src: [import.meta.env.BASE_URL + "audio/en/" + voiceFile(who, text)],
+      src: [import.meta.env.BASE_URL + "audio/en/" + file],
+      onload() {
+        if (!clip || stopActive !== stop) return;
+        if (lead > 0 && lead < clip.duration()) clip.seek(lead);
+        clip.play();
+      },
       onloaderror: localSpeech,
       onplayerror: localSpeech,
       onplay() {
         if (!clip || stopActive !== stop) return;
         clearTimeout(timer);
+        started?.();
         timer = window.setTimeout(complete, clip.duration() * 1000 + 2000);
       },
       onend: complete,
     });
-    clip.play();
   });
   return () => { stop(); stopReaction?.(); };
 }
 
-export function useDialogue(text?: string, speaker?: string, reaction?: Reaction, question?: string) {
+export function useDialogue(text?: string, speaker?: string, reaction?: Reaction, question?: string, started?: () => void) {
   const read = useNarration(s => s.on);
   const sound = useSound(s => s.on);
   useLayoutEffect(() => {
     if (!sound || !text) return;
     if (speaker && read) {
-      if (!question) return narrate(text, speaker, reaction);
+      if (!question) return narrate(text, speaker, reaction, undefined, started);
       let stopReply: (() => void) | undefined;
       const stopQuestion = narrate(question, "william", undefined, () => {
         stopReply = narrate(text, speaker, reaction);
@@ -114,5 +123,6 @@ export function useDialogue(text?: string, speaker?: string, reaction?: Reaction
       return () => { stopQuestion?.(); stopReply?.(); };
     }
     if (reaction && !PRESENTATION) return speak(reaction);
-  }, [text, speaker, reaction, question, sound, read]);
+  }, [text, speaker, reaction, question, sound, read, started]);
+  return !!(sound && read && speaker && text);
 }

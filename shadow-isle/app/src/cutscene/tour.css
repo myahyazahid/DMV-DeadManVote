@@ -1,0 +1,25 @@
+.cut .case-paper {
+  position:absolute; box-sizing:border-box; left:50%; top:40%; transform:translate(-50%,-50%) rotate(-2deg);
+  width:min(90vw,76vh,660px); padding:3vh min(3vw,5vh);
+  background:radial-gradient(ellipse at 52% 40%,#fff3ce,#ebbd78); color:#48250c;
+  border:.58vh double #774623; outline:.8vh solid #f5cd8a; box-shadow:0 2vh 7vh #210c0899;
+}
+.cut .case-paper b { font:900 min(1.8vh,3vw) system-ui; letter-spacing:.14em; text-transform:uppercase }
+.cut .case-paper h2 { font:bold min(4.8vh,7vw) Georgia; margin:1.6vh 0 2.5vh; color:inherit }
+.cut .case-paper div { display:flex; justify-content:space-between; align-items:center; border-top:1px solid #964b1b66; font:700 min(3vh,4vw) Georgia; padding:2vh .72vw }
+.cut .case-paper strong { font:900 min(2.6vh,3.7vw) monospace; color:#ae3419 }
+.cut .case-paper [data-mark=true] { background:#ffcd39 }
+.cut .case-paper.notes { left:4%; transform:translateY(-50%) rotate(-2deg); width:min(33vw,56vh); padding:2.4vh 2vw }
+.cut .mine-lead { position:absolute; top:4.5%; left:50%; transform:translate(-50%,-50%); width:max-content; z-index:1; color:#ffd873; font:bold min(3vh,4.5vw) Georgia }
+.cut .case-paper.notes h2 { font-size:min(4.3vh,3vw) }
+.cut .case-paper.notes div { font-size:min(3vh,2.15vw) }
+@media (max-aspect-ratio: 1/1) { .cut .case-paper.notes { display:none } }
+@media (prefers-reduced-motion:no-preference) {
+  .cut[data-reduced=false] .case-paper { animation:case-in .4s both }
+  .cut[data-reduced=false] .case-paper [data-mark=true] { animation:case-mark .32s .5s backwards }
+  .cut[data-reduced=false] .notes div { animation:case-in .35s .4s backwards }
+  .cut[data-reduced=false] .notes div:nth-of-type(2) { animation-delay:1.64s }
+  .cut[data-reduced=false] .notes div:nth-of-type(3) { animation-delay:2.88s }
+}
+@keyframes case-in { from { opacity:0; translate:0 2vh } }
+@keyframes case-mark { from { background:transparent } }

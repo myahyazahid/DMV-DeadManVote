@@ -48,6 +48,8 @@ export function BallotDog({ at, def }: { at: LocationId; def: LocationDef }) {
     x: 2,
     z: 10.5,
     stuck: 0,
+    tracking: false,
+    gaitSpeed: 0,
     rest: 0,
     bark: 0,
     scent: "",
@@ -136,11 +138,16 @@ export function BallotDog({ at, def }: { at: LocationId; def: LocationDef }) {
     const stop = chasing ? 0.3 : f ? 1.38 : m.joined ? followDistance : 0.18;
     // Only back away briefly, so walking up to a waiting dog is still possible.
     m.retreat = d >= stayDistance - .02 ? 0 : Math.max(0, m.retreat - dt);
-    const following = !m.staying && left > stop + .02 && (m.joined || d > 2) && (happy > 1.25 || f);
+    // Leave room to settle before restarting, including on the roaming path.
+    const tracking = m.joined && !f;
+    const margin = f ? .02 : m.tracking ? .02 : tracking ? .25 : .09;
+    const following = !m.staying && left > stop + margin && (m.joined || d > 2) && (happy > 1.25 || !!f);
+    m.tracking = following;
     if (m.retreat || following) {
       const a = m.retreat ? Math.atan2(m.x - x, m.z - z) : Math.atan2(tx - m.x, tz - m.z);
+      const pace = tracking ? Math.min(9, (left - stop) * 8) : f ? (left > 4 ? 9 : 5) : 1.3;
       const step = m.retreat ? Math.min(stayDistance - d, dt * 4)
-        : Math.min(left - stop, dt * (m.joined ? (left > 4 ? 9 : 5) : 1.3));
+        : Math.min(left - stop, dt * pace);
       for (const angle of [a, a + 0.58, a - 0.58, a + 1.18, a - 1.18]) {
         const nx = m.x + Math.sin(angle) * step,
           nz = m.z + Math.cos(angle) * step;
@@ -151,7 +158,7 @@ export function BallotDog({ at, def }: { at: LocationId; def: LocationDef }) {
         turn(o, angle, dt, 10);
         break;
       }
-      m.stuck = !speed || left > 4 ? m.stuck + dt : 0;
+      m.stuck = !speed ? m.stuck + dt : 0;
     } else {
       m.stuck = 0;
       if (f && left <= stop + 0.04 && f.age > 0.6) {
@@ -200,9 +207,12 @@ export function BallotDog({ at, def }: { at: LocationId; def: LocationDef }) {
       m.bark = t + 20;
       CALLS.dog(0.85);
     }
-    if (speed < 0.1) turn(o, Math.atan2((clue ? clue.at[0] : x) - m.x, (clue ? clue.at[2] : z) - m.z), dt);
+    if (!speed && (clue || m.joined || d <= 2))
+      turn(o, Math.atan2((clue ? clue.at[0] : x) - m.x, (clue ? clue.at[2] : z) - m.z), dt);
     const sleeping = m.joined && !f && m.rest > 6 && happy > 3 && !clue;
-    animateBeast(dog, t, dt, motion.current, { speed, happy, graze: !!clue || sleeping });
+    // Limit leg cadence at sprint speed and ease out the last stride.
+    m.gaitSpeed += (Math.min(speed, 3.4) - m.gaitSpeed) * (1 - Math.exp(-dt * 16));
+    animateBeast(dog, t, dt, motion.current, { speed: m.gaitSpeed, happy, graze: !!clue || sleeping });
     const k = 1 - Math.exp(-dt * 5);
     o.rotation.z += ((sleeping ? 1.29 : 0) - o.rotation.z) * k;
     if (sleeping) o.position.y += 0.12;

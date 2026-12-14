@@ -71,7 +71,15 @@
       "Granny breaks the loaf in two and slides the bigger half to William.",
       "Dig where it is hot.",
       "Ballot rests his chin on William's boot. Granny sets a bowl of water beside him.",
-      "Ballot ran the length of the pier. For a moment William thought he might keep going."
+      "Ballot ran the length of the pier. For a moment William thought he might keep going.",
+      "Welcome to Shadow Isle.",
+      "A beautiful little island.",
+      "Friendly faces. Quiet streets.",
+      "And a very strange election.",
+      "Ezra Pike voted in 1882.",
+      "Just one problem. He was already dead.",
+      "And Ezra Pike finally got some rest.",
+      "For once, Fatwell won without Ezra Pike's help."
     ]
   },
   "ada": {
@@ -103,7 +111,8 @@
       "Back already? Good. Hold this.",
       "Another question? That makes two of us.",
       "Hold on to that hat! The wind's picking up.",
-      "We counted every vote, William. I still don't know yours. Good."
+      "We counted every vote, William. I still don't know yours. Good.",
+      "When the keys turn, we see the totals. Your vote stays yours."
     ]
   },
   "rusty": {
@@ -199,7 +208,9 @@
       "Forty years of faces. Yours I remember.",
       "Hold on to that hat! The wind's picking up.",
       "You gave us a count we could trust.",
-      "That sun's baking the road. Stay in the shade."
+      "That sun's baking the road. Stay in the shade.",
+      "Psst. Detective. They switched the boxes.",
+      "Old Ruby Mine. And please, don't tell anyone we spoke."
     ]
   },
   "mandor": {
@@ -551,7 +562,11 @@
       "Stay for corn bread",
       "Say goodbye",
       "Double it?",
-      "How would he know?"
+      "How would he know?",
+      "I'm Detective William. And someone owes me an explanation.",
+      "Apparently, even the dead approve.",
+      "Where are the originals?",
+      "Someone used a dead man's name. This time, only the living voted."
     ]
   }
 }

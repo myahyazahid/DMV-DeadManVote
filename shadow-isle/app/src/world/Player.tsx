@@ -320,9 +320,9 @@ export function Player({ def, onInteract }: { def: LocationDef; onInteract: (i: 
       // baru masuk game: turun melengkung dari atas bukit ke posisi kamera biasa
       flight.current = reduced ? 1 : flight.current + dt / ARRIVE_S;
       const far = 1 - ease(0, 1, flight.current);
-      camera.position.x += far * 34 + Math.sin(far * Math.PI) * 10;
-      camera.position.y += far * far * 24 + far * 3;
-      camera.position.z += far * 46;
+      camera.position.x += far * 15 + Math.sin(far * Math.PI) * 3;
+      camera.position.y += far * far * 16 + far * 3;
+      camera.position.z += far * 24;
       camera.lookAt(p.x, a.eye + far * 1.5, p.z - far * 6);
       if ((flight.current >= 1 && !isNarrating()) || !w.scenic) {
         flight.current = 0;
